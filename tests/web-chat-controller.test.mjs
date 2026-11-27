@@ -58,3 +58,23 @@ test('most recent creation wins regardless of response order and ignores older e
   await Promise.all([a,b]);assert.equal(state.selected,'b');assert.equal(state.searchError,'');c.dispose();
  }
 });
+test('group validation, unique members, pending guard and explicit repeat',async()=>{
+ let state; const posts=[], pending=[];
+ const session={subscribe:()=>()=>{},send:()=>false,http:async(url,init)=>{if(init?.method==='POST'){posts.push(JSON.parse(init.body));return new Promise((resolve,reject)=>pending.push({resolve,reject}));}return {items:[],nextCursor:null};}};
+ const c=createChat(session,user,s=>state=s); c.openGroup(); c.setGroupName('😀'.repeat(100)); await c.createGroup(); assert.match(state.groupError,/participantes/);
+ c.addGroupMember({id:'a',username:'A'}); c.addGroupMember({id:'A',username:'A'}); c.addGroupMember(user); assert.equal(state.groupMembers.length,1);
+ const first=c.createGroup(); await c.createGroup(); assert.equal(posts.length,1); assert.deepEqual(posts[0].participantIds,['me','a']); assert.equal(posts[0].name,'😀'.repeat(100));
+ c.setGroupName('changed'); assert.equal(state.groupName,'😀'.repeat(100)); pending[0].reject(Error()); await first; assert.equal(state.groupPending,false); assert.equal(state.groupMembers.length,1);
+ const second=c.createGroup(); pending[1].resolve({id:'g',type:'group',name:'g',participantIds:['me','a']}); await second; assert.equal(state.selected,'g');
+ c.openGroup(); c.setGroupName('g'); c.addGroupMember({id:'a',username:'A'}); const third=c.createGroup(); assert.equal(posts.length,3); c.cancelGroup(); c.openGroup(); c.setGroupName('novo'); c.addGroupMember({id:'a',username:'A'}); await c.createGroup(); assert.equal(posts.length,3); assert.equal(state.groupBusy,true); pending[2].resolve({id:'old'}); await third; assert.equal(state.groupName,'novo'); assert.equal(state.groupBusy,false); assert.equal(state.selected,'g'); const fourth=c.createGroup(); assert.equal(posts.length,4); pending[3].reject(Error()); await fourth;
+ c.setGroupName('\ud800'); await c.createGroup(); assert.match(state.groupError,/nome válido/); c.dispose();
+});
+test('mixed list includes new group before earlier cursor',async()=>{
+ let state, scan=0;const conv=(id,type)=>({id,type,name:type==='group'?'grupo':null,participantIds:[],createdAt:''});
+ const session={subscribe:()=>()=>{},send:()=>false,http:async url=>url.startsWith('/api/chat/conversations?')?{items:++scan===1?[conv('b','private')]:[conv('a','group'),conv('b','private')],nextCursor:null}:{items:[],nextCursor:null}};
+ const c=createChat(session,user,s=>state=s);await tick();c.sync();await tick();assert.deepEqual(state.conversations.map(x=>x.type),['group','private']);c.dispose();
+});
+test('selection, cancellation and dispose discard obsolete group results',async()=>{
+ for(const outcome of ['success','error','dispose']) {let state, pending;const session={subscribe:()=>()=>{},send:()=>false,http:async(url,init)=>init?.method==='POST'?new Promise((resolve,reject)=>pending={resolve,reject}):{items:[],nextCursor:null}};
+ const c=createChat(session,user,s=>state=s);c.openGroup();c.setGroupName('antigo');c.addGroupMember({id:'a',username:'a'});const p=c.createGroup();c.select('private');c.openGroup();c.setGroupName('atual');if(outcome==='dispose')c.dispose();if(outcome==='error')pending.reject(Error());else pending.resolve({id:'old'});await p;assert.equal(state.selected,'private');assert.equal(state.groupName,'atual');assert.equal(state.groupError,'');c.dispose();}
+});

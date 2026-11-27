@@ -4,9 +4,10 @@ import type { createSession } from '../session';
 type Session = ReturnType<typeof createSession>;
 type Page<T> = { items: T[]; nextCursor: string | null };
 type Attempt = SendMessage & { state: 'pending' | 'uncertain' | 'error' | 'persisted'; error?: string };
-export type ChatState = { conversations: Conversation[]; users: Record<string, string>; selected: string | null; messages: Message[]; attempts: Attempt[]; results: User[]; search: string; listError: string; historyError: string; searchError: string; namesError: boolean; loading: boolean; listLoading: boolean; searchLoading: boolean; searched: boolean };
+export type ChatState = { conversations: Conversation[]; users: Record<string, string>; selected: string | null; messages: Message[]; attempts: Attempt[]; results: User[]; search: string; listError: string; historyError: string; searchError: string; namesError: boolean; loading: boolean; listLoading: boolean; searchLoading: boolean; searched: boolean; groupOpen: boolean; groupName: string; groupMembers: User[]; groupPending: boolean; groupBusy: boolean; groupError: string };
 export function createChat(session: Session, user: User, changed: (state: ChatState) => void) {
-  let state: ChatState = { conversations: [], users: { [user.id]: user.username }, selected: null, messages: [], attempts: [], results: [], search: '', listError: '', historyError: '', searchError: '', namesError: false, loading: false, listLoading: true, searchLoading: false, searched: false };
+  let state: ChatState = { conversations: [], users: { [user.id]: user.username }, selected: null, messages: [], attempts: [], results: [], search: '', listError: '', historyError: '', searchError: '', namesError: false, loading: false, listLoading: true, searchLoading: false, searched: false, groupOpen: false, groupName: '', groupMembers: [], groupPending: false, groupBusy: false, groupError: '' };
+  let groupInFlight = false;
   let disposed = false, selection = 0, searchGeneration = 0, creationGeneration = 0, listRunning = false, listAgain = false, historyRunning = false, historyAgain = false, usersRunning = false, usersAgain = false;
   const chatAbort = new AbortController();
   let historyAbort = new AbortController(), searchAbort = new AbortController();
@@ -37,7 +38,7 @@ export function createChat(session: Session, user: User, changed: (state: ChatSt
     if (listRunning) { listAgain = true; return; } listRunning = true;
     do { listAgain = false; try {
       let after: string | null = null; const conversations: Conversation[] = [];
-      do { const page: Page<Conversation> = await session.http(`/api/chat/conversations?limit=100${after ? `&after=${after}` : ''}`, { signal: chatAbort.signal }); conversations.push(...page.items.filter(c => c.type === 'private')); after = page.nextCursor; } while (after && !disposed);
+      do { const page: Page<Conversation> = await session.http(`/api/chat/conversations?limit=100${after ? `&after=${after}` : ''}`, { signal: chatAbort.signal }); conversations.push(...page.items); after = page.nextCursor; } while (after && !disposed);
       update({ conversations, listError: '', listLoading: false }); void users();
     } catch { update({ listError: 'Não foi possível atualizar as conversas.', listLoading: false }); } } while (listAgain && !disposed);
     listRunning = false;
@@ -59,7 +60,8 @@ export function createChat(session: Session, user: User, changed: (state: ChatSt
     } while (historyAgain && !disposed);
     historyRunning = false;
   }
-  function select(id: string | null) { historyAbort.abort(); historyAbort = new AbortController(); selection++; cursor = '0'; update({ selected: id, messages: [], historyError: '', loading: !!id }); if (id) void refreshHistory(); }
+  function cancelGroup() { creationGeneration++; searchGeneration++; searchAbort.abort(); update({ groupOpen: false, groupName: '', groupMembers: [], groupPending: false, groupError: '', results: [], searched: false, searchLoading: false, searchError: '' }); }
+  function select(id: string | null) { cancelGroup(); historyAbort.abort(); historyAbort = new AbortController(); selection++; cursor = '0'; update({ selected: id, messages: [], historyError: '', loading: !!id }); if (id) void refreshHistory(); }
   async function search(query: string) {
     searchAbort.abort(); searchAbort = new AbortController();
     const generation = ++searchGeneration; update({ search: query, results: [], searchError: '', searchLoading: true, searched: true });
@@ -75,6 +77,29 @@ export function createChat(session: Session, user: User, changed: (state: ChatSt
       if (disposed || generation !== selection || queryGeneration !== searchGeneration || creation !== creationGeneration) return;
       update({ users: { ...state.users, [other.id]: other.username }, results: [], search: '', searched: false }); select(conversation.id); void refreshList();
     } catch { if (!disposed && generation === selection && queryGeneration === searchGeneration && creation === creationGeneration) update({ searchError: 'Não foi possível abrir a conversa.' }); }
+  }
+  function openGroup() { cancelGroup(); update({ groupOpen: true, groupBusy: groupInFlight }); }
+  function setGroupName(name: string) { if (!state.groupOpen || state.groupPending) return; update({ groupName: name, groupError: '' }); }
+  function addGroupMember(member: User) {
+    if (!state.groupOpen || state.groupPending || member.id.toLowerCase() === user.id.toLowerCase() || state.groupMembers.some(m => m.id.toLowerCase() === member.id.toLowerCase())) return;
+    update({ groupMembers: [...state.groupMembers, member], users: { ...state.users, [member.id]: member.username }, groupError: '' });
+  }
+  function removeGroupMember(id: string) { if (!state.groupOpen || state.groupPending) return; update({ groupMembers: state.groupMembers.filter(m => m.id !== id), groupError: '' }); }
+  async function createGroup() {
+    if (!state.groupOpen || groupInFlight) return;
+    const name = state.groupName.trim(), members = state.groupMembers;
+    if (!name || [...name].length > 100 || /\u0000|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(name) || members.length < 1 || members.length > 99) {
+      update({ groupError: 'Informe um nome válido de até 100 caracteres e selecione de 1 a 99 participantes.' }); return;
+    }
+    const generation = ++creationGeneration;
+    groupInFlight = true;
+    update({ groupPending: true, groupBusy: true, groupError: '' });
+    try {
+      const conversation = await session.http<Conversation>('/api/chat/conversations', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'group', name, participantIds: [user.id, ...members.map(m => m.id)] }), signal: chatAbort.signal });
+      if (disposed || generation !== creationGeneration) { if (!disposed) void refreshList(); return; }
+      select(conversation.id); void refreshList();
+    } catch { if (!disposed && generation === creationGeneration) update({ groupPending: false, groupError: 'Não foi possível criar o grupo. Tente novamente.' }); }
+    finally { groupInFlight = false; update({ groupBusy: false }); }
   }
   function sendAttempt(attempt: Attempt) {
     const id = attempt.clientMessageId;
@@ -96,5 +121,5 @@ export function createChat(session: Session, user: User, changed: (state: ChatSt
   });
   const focus = () => sync(); window.addEventListener('focus', focus); document.addEventListener('visibilitychange', focus);
   const interval = setInterval(sync, 5000); sync();
-  return { select, search, create, send, retry: (id: string) => { const a = state.attempts.find(x => x.clientMessageId === id); if (a && a.state !== 'pending' && a.state !== 'persisted') sendAttempt(a); }, sync, dispose: () => { disposed = true; selection++; searchGeneration++; chatAbort.abort(); historyAbort.abort(); searchAbort.abort(); unsubscribe(); clearInterval(interval); timers.forEach(clearTimeout); window.removeEventListener('focus', focus); document.removeEventListener('visibilitychange', focus); } };
+  return { select, search, create, openGroup, cancelGroup, setGroupName, addGroupMember, removeGroupMember, createGroup, send, retry: (id: string) => { const a = state.attempts.find(x => x.clientMessageId === id); if (a && a.state !== 'pending' && a.state !== 'persisted') sendAttempt(a); }, sync, dispose: () => { disposed = true; selection++; searchGeneration++; chatAbort.abort(); historyAbort.abort(); searchAbort.abort(); unsubscribe(); clearInterval(interval); timers.forEach(clearTimeout); window.removeEventListener('focus', focus); document.removeEventListener('visibilitychange', focus); } };
 }

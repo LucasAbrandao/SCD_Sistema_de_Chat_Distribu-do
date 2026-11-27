@@ -135,7 +135,7 @@ Pontos de partida: `services/chat/src/index.ts`, `services/chat/migrations/`, `a
 
 ## Fase 3 — Grupos e autorização
 
-**Estado:** pendente; depende da fase 2. **Fonte:** [PDF original, página 2, seção 3](docs/enunciado/SD_TP_Final_2026.pdf), comunicação 1:N, criação de grupos e persistência de nome, participantes, data/hora e mensagens.
+**Estado:** concluída; implementação de grupos aprovada em revisão independente. **Fonte:** [PDF original, página 2, seção 3](docs/enunciado/SD_TP_Final_2026.pdf), comunicação 1:N, criação de grupos e persistência de nome, participantes, data/hora e mensagens.
 
 ### Contexto de entrada
 
@@ -156,12 +156,12 @@ Pontos de partida: módulos de conversas/mensagens criados em `services/chat`, m
 
 ### Critérios de conclusão e evidências
 
-- [ ] Três usuários autenticados conversam em grupo e veem o mesmo histórico persistido.
-- [ ] Nome, participantes, remetente, conteúdo e data/hora permanecem após reinício.
-- [ ] Quarto usuário externo não acessa histórico nem envia/recebe mensagens desse grupo.
-- [ ] Nome inválido, participantes duplicados/inexistentes e ausência do criador são tratados conforme o contrato.
-- [ ] Grupo aparece aos participantes sem exigir novo login; chat privado continua funcionando.
-- [ ] Testes de regras, integração e uso da interface passam.
+- [x] Três usuários autenticados conversam em grupo e veem o mesmo histórico persistido.
+- [x] Nome, participantes, remetente, conteúdo e data/hora permanecem após reinício.
+- [x] Quarto usuário externo não acessa histórico nem envia/recebe mensagens desse grupo.
+- [x] Nome inválido, participantes duplicados/inexistentes e ausência do criador são tratados conforme o contrato.
+- [x] Grupo aparece aos participantes sem exigir novo login; chat privado continua funcionando.
+- [x] Testes de regras, integração e uso da interface passam.
 
 **Fora desta fase:** editar grupo, remover/adicionar membros depois da criação e administração avançada. **Passagem à fase 4:** registrar evidências privadas e de grupo, especialmente entrega entre instâncias já observada.
 

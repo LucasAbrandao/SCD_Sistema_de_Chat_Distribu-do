@@ -1,6 +1,6 @@
 # Contratos REST e Socket.IO — v1
 
-Estado: healthchecks, cadastro, login, busca de usuários, resolução interna e identidade Chat implementados (fase 1, R1 I1–I4). REST e envio Socket.IO de conversas privadas e grupos estão implementados; a interface privada foi entregue em R2 e a interface de grupos permanece pendente; operações restantes respondem HTTP 501 `NOT_IMPLEMENTED`. Sem token válido retornam 401. Socket.IO aceita somente identidade JWT válida. Não existe bypass de autenticação.
+Estado: healthchecks, cadastro, login, busca de usuários, resolução interna e identidade Chat implementados (fase 1, R1 I1–I4). REST e envio Socket.IO de conversas privadas e grupos estão implementados; a interface de conversas privadas e grupos está implementada; operações restantes respondem HTTP 501 `NOT_IMPLEMENTED`. Sem token válido retornam 401. Socket.IO aceita somente identidade JWT válida. Não existe bypass de autenticação.
 
 ## Convenções
 

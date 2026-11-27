@@ -10,18 +10,22 @@ Atualizado em 27/11/2026. A e B são identificadores provisórios dos integrante
 | Validação da interpretação de disponibilidade | Ambos | pendente | Confirmar com a professora máquinas distintas e falhas de infraestrutura |
 | Ambiente e contratos | Ambos | concluído | Build, tipos, oito componentes saudáveis, migração exit 0 e smoke aprovados também em clone limpo local |
 | Auth, interface e chat privado | A / B | concluído | Fases 1 e 2 validadas; evidências R2 I4 abaixo |
-| Grupos e autorização | A / B | em andamento | Backend R3 I1 aprovado; interface R3 I2 pendente |
+| Grupos e autorização | A / B | concluído | R3 I1 e I2 concluídos e aprovados |
 | Réplicas e recuperação | B / A | pendente | Entrega entre instâncias e retomada após queda |
 | Testes e carga | A / B | pendente | 100 usuários, 20 grupos e medições |
 | Relatório e apresentação | Ambos | pendente | Até 10 páginas, URL do código e ensaio |
 
-**Agora** — Execução de código R2–R4 autorizada em subetapas sequenciais, conforme [EXECUCAO.md](EXECUCAO.md). R2 I1 integrado em `64c5f6e`; R2 I2 integrado em `347bb87`; R2 I3 integrado em `56a7759`; R2 I4 concluído e aprovado, com [plano](R2_I4.md) e evidências abaixo. Cada subetapa terá novos chats planejador/revisor Sol 6.1 médio e executor Terra 6.1 médio.
+**Agora** — R2 e R3 concluídos e aprovados. Execução de código R2–R4 em subetapas sequenciais, conforme [EXECUCAO.md](EXECUCAO.md); R4 em planejamento. Cada subetapa usa novos chats Sol 6.1 médio (planejamento/revisão) e Terra 6.1 médio (execução).
+
+### R3 I2 — interface de grupos (concluído e aprovado)
+
+Interface implementada e aprovada em revisão independente. `npm run typecheck`, `npm run build`, `npm run test:web-chat-controller` (11 testes), `npm run test:chat-rest` (11 testes) e `npm run test:chat-identity` (11 testes) passaram. A primeira execução de identity falhou porque uma corrida de teste podia gravar na conversa usada pelo assert seguinte; a fixture foi isolada e eventos correlacionados à tentativa. Chromium em `scdterra3i2b:18103` exercitou criação, remoção, falha simulada de POST, três remetentes, retry com payload idêntico e uma persistência, privado, externo HTTP/socket, reinício planejado e comparação integral de histórico. Stack encerrada sem apagar volume. Repetição `scdterra3i2c:18104` confirmou prontidão direta de cada Chat antes/depois de reinício e grupo de 100 emojis em 320px; stacks encerradas sem remover volumes. Capturas desktop/320 em `evidencias/r3-i2/` foram abertas para inspeção. A execução não representa queda de réplica nem teste de carga. Revisor repetiu tipos/build, controlador (11/11), identity/REST (22/22), diff/sintaxe e integração `scdreview3i2:18106`, com inspeção visual; projeto encerrado sem remover volume. Não repetiu R1 isolado nem clone limpo.
 
 ### R3 I1 — backend de grupos (concluído e aprovado)
 
 Em 27/11/2026, tipos, build, `test:chat-identity` (11 testes) e `test:chat-rest` (11 testes) passaram. Auth, PostgreSQL e Redis reais e duas instâncias Chat no mesmo processo exercitaram grupo, terceiro externo, eventos entre instâncias e sessões, nomes Unicode, rollback induzido, Auth inconsistente/lento, grupos idênticos distintos e idempotência cruzada. Grupo de 100 teve todos os membros listados com JWT de teste e o último autenticou no Auth e enviou; não é teste de carga simultânea. Compose isolado `scdterra3i1:18094` construiu os entrypoints, validou três remetentes e externo, histórico e privado e comparou dados após reinício planejado de PostgreSQL e ambas Chat. Projeto encerrado sem apagar volume. O runner final `scdterra3i1e:18094` também comprovou nova mensagem após restart. Revisor independente repetiu tipos, build, identity e REST (22/22), inspeção Unicode, sintaxe e diff, e Compose final `scdreview3i1c:18100`, aprovado incluindo envio após restart; ambos os projetos foram encerrados sem remover volumes. As tentativas anteriores do revisor `scdreview3i1` e `scdreview3i1b` falharam no teste de reconexão pós-restart; corrigiram-se projeto fixo e guardas, prazo/prontidão e reconsulta de portas efêmeras. Foram falhas do teste, não evidência de falha de produção. Interface de grupos permanece pendente; alta disponibilidade e carga não foram validadas neste item.
 
-**Próximo passo** — Integrar R3 I1 pelo principal; interface R3 I2 permanece pendente. Sem push/PR/publicação.
+**Próximo passo** — Iniciar R4 I1: balanceamento interno e configuração reproduzível de réplicas. Sem push/PR/publicação.
 
 **Limites** — Usuário delimitou R2–R4, sem R5/carga ou apresentação e sem novas perguntas. Seguir tolerância a falha de réplicas documentada e registrar limites da infraestrutura. Entrega informada para 30/11/2026. A tentativa anterior do R2 foi desfeita; suas evidências não são validação da nova execução.
 

@@ -111,6 +111,11 @@ test('R1 I3 real Auth → Chat, PostgreSQL, two Chat replicas and Redis', { time
       const alice = socketAt(bases[0], accessToken), bob = socketAt(bases[1], others[0].token), eve = socketAt(bases[1], others[1].token), alice2 = socketAt(bases[1], accessToken);
       sockets.push(alice,bob,eve,alice2); await Promise.all([alice,bob,eve,alice2].map(connect));
       const send = (socket, input) => new Promise((resolve,reject) => socket.timeout(4000).emit('message:send', input, (err,result) => err ? reject(err) : resolve(result)));
+      const waitMessage = (socket, input, onMessage = async () => {}) => new Promise((resolve, reject) => {
+        const timer = setTimeout(() => { socket.off('message:new', receive); reject(new Error('Evento esperado não chegou')); }, 4000);
+        function receive(message) { if (message.conversationId !== input.conversationId || message.clientMessageId !== input.clientMessageId) return; clearTimeout(timer); socket.off('message:new', receive); Promise.resolve(onMessage(message)).then(() => resolve(message), reject); }
+        socket.on('message:new', receive);
+      });
       // The same two live Socket.IO instances exercise group delivery and global keys.
       const carol = socketAt(bases[0], others[2].token); sockets.push(carol); await connect(carol);
       const postGroup = (body) => fetch(bases[0]+'/api/chat/conversations', {method:'POST',headers:{authorization:`Bearer ${accessToken}`,'content-type':'application/json'},body:JSON.stringify(body)});
@@ -126,10 +131,10 @@ test('R1 I3 real Auth → Chat, PostgreSQL, two Chat replicas and Redis', { time
       const outside=await fetch(bases[0]+'/api/chat/conversations',{headers:{authorization:`Bearer ${others[1].token}`}});
       assert.ok(!(await outside.json()).items.some(c=>c.id===group.id));
       let groupLeak=false; eve.on('message:new',m=>{if(m.conversationId===group.id) groupLeak=true;});
-      const groupEvents=[alice,bob,carol,alice2].map(s=>once(s,'message:new'));
       const groupInput={conversationId:group.id,clientMessageId:randomUUID(),content:'Olá grupo'};
+      const groupEvents=[alice,bob,carol,alice2].map(s=>waitMessage(s,groupInput));
       const groupAck=await send(alice,groupInput); assert.equal(groupAck.ok,true);
-      for(const e of await Promise.all(groupEvents)) assert.deepEqual(e[0],groupAck.message);
+      for(const e of await Promise.all(groupEvents)) assert.deepEqual(e,groupAck.message);
       for(const person of [{token:accessToken},others[0],others[2]]) {
         const h=await fetch(bases[1]+`/api/chat/conversations/${group.id}/messages`,{headers:{authorization:`Bearer ${person.token}`}});
         assert.deepEqual((await h.json()).items,[groupAck.message]);
@@ -140,7 +145,7 @@ test('R1 I3 real Auth → Chat, PostgreSQL, two Chat replicas and Redis', { time
       const sameGroup={...groupInput,clientMessageId:randomUUID()};
       const duplicates=await Promise.all([send(alice,sameGroup),send(alice2,sameGroup)]); assert.deepEqual(duplicates[0],duplicates[1]);
       assert.equal((await pool.query('SELECT count(*)::int n FROM chat.messages WHERE sender_id=$1 AND client_message_id=$2',[user.id,sameGroup.clientMessageId])).rows[0].n,1);
-      for (const target of [conversationId,group2.id]) {
+      for (const target of [otherConversation,group2.id]) {
         const key=randomUUID(); const race=await Promise.all([send(alice,{...groupInput,clientMessageId:key}),send(alice2,{...groupInput,conversationId:target,clientMessageId:key})]);
         assert.equal(race.filter(x=>x.ok).length,1); assert.equal(race.find(x=>!x.ok).error.code,'CONFLICT');
       }
@@ -173,9 +178,9 @@ test('R1 I3 real Auth → Chat, PostgreSQL, two Chat replicas and Redis', { time
       finally { await pool.query('DROP TRIGGER test_group_members_failure ON chat.conversation_members; DROP FUNCTION chat.test_group_members_failure()'); }
       const input = {conversationId,clientMessageId:randomUUID(),content:'  Olá 🌎\n é  '};
       let leaked = false; eve.on('message:new', () => { leaked = true; });
-      const deliveries = [once(alice,'message:new'), once(bob,'message:new'), once(alice2,'message:new')];
+      const deliveries = [alice,bob,alice2].map(s=>waitMessage(s,input));
       const first = await send(alice,input); assert.equal(first.ok,true);
-      for (const event of await Promise.all(deliveries)) assert.deepEqual(event[0],first.message);
+      for (const event of await Promise.all(deliveries)) assert.deepEqual(event,first.message);
       assert.equal(first.message.content,input.content); assert.equal(first.message.senderId,user.id); assert.equal(leaked,false);
       const history = await fetch(bases[1]+`/api/chat/conversations/${conversationId}/messages`, {headers:{authorization:`Bearer ${others[0].token}`}}); assert.deepEqual((await history.json()).items,[first.message]);
       assert.equal((await fetch(bases[0]+`/api/chat/conversations/${conversationId}/messages`, {headers:{authorization:`Bearer ${others[1].token}`}})).status,403);
@@ -203,9 +208,11 @@ test('R1 I3 real Auth → Chat, PostgreSQL, two Chat replicas and Redis', { time
       await spy.pSubscribe('socket.io-request#*',()=>{});
       const started = Date.now(); const unresponsive = await send(alice,{...input,clientMessageId:randomUUID(),content:'peer does not reply'});
       assert.equal(unresponsive.ok,true); assert.ok(Date.now()-started<4000);
-      const committedEvent = new Promise((resolve,reject) => bob.once('message:new', async message => { try { assert.equal((await pool.query('SELECT count(*)::int n FROM chat.messages WHERE id=$1',[message.id])).rows[0].n,1); resolve(message); } catch (error) { reject(error); } }));
-      const committedAck = await send(alice,{...input,clientMessageId:randomUUID(),content:'observed commit'});
+      const committedInput = {...input,clientMessageId:randomUUID(),content:'observed commit'};
+      const committedEvent = waitMessage(bob,committedInput, async message => { assert.equal((await pool.query('SELECT count(*)::int n FROM chat.messages WHERE id=$1',[message.id])).rows[0].n,1); });
+      const committedAck = await send(alice,committedInput);
       const observed = await committedEvent;
+      assert.deepEqual(observed,committedAck.message);
       assert.equal((await pool.query('SELECT count(*)::int n FROM chat.messages WHERE id=$1',[observed.id])).rows[0].n,1);
       assert.equal((await pool.query('SELECT count(*)::int n FROM chat.messages WHERE id=$1',[committedAck.message.id])).rows[0].n,1);
       // A database failure after allocating a position must roll back both writes.
