@@ -12,7 +12,7 @@ Prompt sugerido:
 
 > Leia AGENTS.md, roadmap.md, docs/ARQUITETURA.md, docs/CONTRATOS.md, docs/PROGRESSO.md e as páginas pertinentes de docs/enunciado/SD_TP_Final_2026.pdf. Quero planejar a fase N deste roadmap. Confira a implementação e as dependências, diferencie o que já existe do que falta e proponha a menor entrega integrada com validações e critérios de conclusão. Nesta mensagem estou pedindo planejamento; implementação dependerá da minha instrução. Não avance para outras fases nem faça commits, push, PR ou publicação sem pedido explícito.
 
-Ao autorizar a implementação de uma fase, delimitar seu escopo no novo chat. Este roadmap é um plano para trabalhos futuros, não uma autorização para executar todas as fases. AGENTS.md registra o marco inicial Ambiente e contratos; a autorização posterior para implementar somente a fase 1 consta em [FASE1.md](docs/FASE1.md). Fases posteriores exigem nova tarefa. Não reescrever essas instruções silenciosamente.
+Este roadmap organiza as fases e seus critérios; as autorizações posteriores constam em [FASE1.md](docs/FASE1.md) e [EXECUCAO.md](docs/EXECUCAO.md). O usuário autorizou R2–R4 em subetapas; carga, relatório e apresentação ficam para depois.
 
 ## Contexto compartilhado e fontes
 
@@ -96,11 +96,11 @@ Pontos de partida: `services/auth/src/index.ts`, `services/auth/migrations/`, `s
 - [x] Usuários persistem após reinício; migrações rodam com banco novo e já migrado.
 - [x] Testes unitários de regras e integração real de Auth → Chat passam; smoke evolui sem perder a verificação de infraestrutura.
 
-**Fora desta fase:** conversas, mensagens, grupos e carga. **Passagem à fase 2:** procedimentos de provisionamento, sessão e testes registrados no [README](README.md). Sem refresh/revogação; token em memória exige novo login após reload/expiração. Claims e expiração são verificados pelo Auth/Chat. A consulta interna segue apontando para `auth-1`; balanceamento permanece na fase 4. A fase 2 aguarda nova autorização.
+**Fora desta fase:** conversas, mensagens, grupos e carga. **Passagem à fase 2:** procedimentos de provisionamento, sessão e testes registrados no [README](README.md). Sem refresh/revogação; token em memória exige novo login após reload/expiração. Claims e expiração são verificados pelo Auth/Chat. A consulta interna segue apontando para `auth-1`; balanceamento permanece na fase 4. A fase 2 está concluída e aprovada conforme [PROGRESSO](docs/PROGRESSO.md).
 
 ## Fase 2 — Chat privado completo
 
-**Estado:** pendente; depende da fase 1. **Fonte:** [PDF original, página 2, seção 3](docs/enunciado/SD_TP_Final_2026.pdf), interface, mensagens 1:1, histórico e integração; página 1, push persistente e banco.
+**Estado:** concluído e aprovado em R2 I4, conforme [evidências](docs/PROGRESSO.md). **Fonte:** [PDF original, página 2, seção 3](docs/enunciado/SD_TP_Final_2026.pdf), interface, mensagens 1:1, histórico e integração; página 1, push persistente e banco.
 
 ### Contexto de entrada
 
@@ -124,12 +124,12 @@ Pontos de partida: `services/chat/src/index.ts`, `services/chat/migrations/`, `a
 
 ### Critérios de conclusão e evidências
 
-- [ ] Duas sessões autenticadas criam uma conversa e enviam mensagens nos dois sentidos, sem recarregar a página para receber.
-- [ ] Histórico reaparece após atualizar a página e reiniciar a aplicação, preservando o volume do banco.
-- [ ] Terceiro usuário não consegue listar, consultar, enviar ou receber conteúdo da conversa.
-- [ ] Reenvio da mesma tentativa não cria outra mensagem; conteúdo/conversa incompatível gera conflito.
-- [ ] Envio e criação concorrentes respeitam unicidade e ordenação; entradas inválidas são rejeitadas no servidor.
-- [ ] Integração interface → Auth → Chat → banco e uso em tela pequena são validados.
+- [x] Duas sessões autenticadas criam uma conversa e enviam mensagens nos dois sentidos, sem recarregar a página para receber.
+- [x] Histórico reaparece após atualizar a página e reiniciar a aplicação, preservando o volume do banco.
+- [x] Terceiro usuário não consegue listar, consultar, enviar ou receber conteúdo da conversa.
+- [x] Reenvio da mesma tentativa não cria outra mensagem; conteúdo/conversa incompatível gera conflito.
+- [x] Envio e criação concorrentes respeitam unicidade e ordenação; entradas inválidas são rejeitadas no servidor.
+- [x] Integração interface → Auth → Chat → banco e uso em tela pequena são validados.
 
 **Fora desta fase:** criação de grupos e estudo de carga. **Passagem à fase 3:** registrar o fluxo funcional, esquema, testes e limites de recuperação ainda abertos.
 

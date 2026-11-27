@@ -9,17 +9,21 @@ Atualizado em 26/11/2026. A e B são identificadores provisórios dos integrante
 | Organização do diretório principal | Ambos | concluído | Documentação em docs/ e PDF em docs/enunciado/; links locais e referências conferidos |
 | Validação da interpretação de disponibilidade | Ambos | pendente | Confirmar com a professora máquinas distintas e falhas de infraestrutura |
 | Ambiente e contratos | Ambos | concluído | Build, tipos, oito componentes saudáveis, migração exit 0 e smoke aprovados também em clone limpo local |
-| Auth, interface e chat privado | A / B | em andamento | Fase 1 autorizada; chat privado (fase 2) ainda pendente |
+| Auth, interface e chat privado | A / B | concluído | Fases 1 e 2 validadas; evidências R2 I4 abaixo |
 | Grupos e autorização | A / B | pendente | Entrega a membros e bloqueio de terceiros |
 | Réplicas e recuperação | B / A | pendente | Entrega entre instâncias e retomada após queda |
 | Testes e carga | A / B | pendente | 100 usuários, 20 grupos e medições |
 | Relatório e apresentação | Ambos | pendente | Até 10 páginas, URL do código e ensaio |
 
-**Agora** — Execução de código R2–R4 autorizada em subetapas sequenciais, conforme [EXECUCAO.md](EXECUCAO.md). R2 I1 integrado em `64c5f6e`; R2 I2 integrado em `347bb87`; R2 I3 aprovado, com [plano e passagem](R2_I3.md) e evidências abaixo. Cada subetapa terá novos chats planejador/revisor Sol 6.1 médio e executor Terra 6.1 médio.
+**Agora** — Execução de código R2–R4 autorizada em subetapas sequenciais, conforme [EXECUCAO.md](EXECUCAO.md). R2 I1 integrado em `64c5f6e`; R2 I2 integrado em `347bb87`; R2 I3 integrado em `56a7759`; R2 I4 concluído e aprovado, com [plano](R2_I4.md) e evidências abaixo. Cada subetapa terá novos chats planejador/revisor Sol 6.1 médio e executor Terra 6.1 médio.
 
-**Próximo passo** — Principal integra R2 I3 em commit local e prepara R2 I4. Sem push/PR/publicação.
+**Próximo passo** — Integração local pelo principal e preparação de R3, conforme [EXECUCAO.md](EXECUCAO.md). Sem push/PR/publicação.
 
 **Limites** — Usuário delimitou R2–R4, sem R5/carga ou apresentação e sem novas perguntas. Seguir tolerância a falha de réplicas documentada e registrar limites da infraestrutura. Entrega informada para 30/11/2026. A tentativa anterior do R2 foi desfeita; suas evidências não são validação da nova execução.
+
+## R2 I4 — concluído
+
+Em 26/11/2026: `npm run typecheck`, `npm run build`, cadastro (12), autenticação (8), identidade/mensagens (11), controlador web (8) e REST (11, duas execuções) passaram. REST sincroniza entrada nas esperas controladas antes do vencimento, mantendo 401 e o teste 503 separado. Integração `COMPOSE_PROJECT_NAME=scdterra2i4 PORT=18090 BASE_URL=http://127.0.0.1:18090 npm run test:phase-two` passou regressões R1, fluxo privado, terceiro sem acesso, retry e conflito, paginação e restart planejado de PostgreSQL e ambas Chat com o mesmo volume. HTTP comparou registros completos; Chromium exigiu novo login, recuperou histórico e trocou novas mensagens nos dois sentidos. Migrações foram reexecutadas. O projeto isolado é encerrado sem `-v`, credenciais temporárias removidas; o volume permanece. Não é teste de queda de réplica ou de alta disponibilidade. Revisor independente repetiu tipos, build, controlador (8), diff, REST (11) e integração completa em `scdreview2i4:18092`; aprovou após correções da margem de expiração e proteção contra colisão de recursos. Encerrou seu projeto sem `-v`, com volume preservado. Não repetiu isoladamente cadastro, autenticação, identidade nem inspeção visual histórica de I3.
 
 ## R2 I3 — concluído
 

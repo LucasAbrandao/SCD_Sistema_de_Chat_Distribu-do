@@ -18,6 +18,17 @@ import { createIdentityVerifier } from '../services/chat/dist/transport/identity
 import { Conversations } from '../services/chat/dist/persistence/conversations.js';
 import { migrate } from '../scripts/migrate.mjs';
 
+async function shortExpiry() {
+  const remainder=Date.now()%1000;
+  if (remainder>200) await delay(1000-remainder);
+  return Math.floor(Date.now()/1000)+1;
+}
+async function bounded(promise) {
+  let timer;
+  try { return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Espera controlada não foi alcançada')),2000);})]); }
+  finally { clearTimeout(timer); }
+}
+
 test('REST privado com PostgreSQL e Auth reais', { timeout: 120000 }, async t => {
   const name = `scdterra2i1-rest-${process.pid}-${Date.now()}`;
   const docker = (...args) => execFileSync('docker', args, { encoding:'utf8', stdio:['ignore','pipe','pipe'] }).trim();
@@ -83,7 +94,8 @@ test('REST privado com PostgreSQL e Auth reais', { timeout: 120000 }, async t =>
       await pool.query('DELETE FROM chat.conversations WHERE id<>$1',[conversation.id]);
     });
     await t.test('Auth inválido, corpo lento e expiração não criam registros', async () => {
-      let mode = 'duplicate'; let redirected = false;
+      let mode = 'duplicate'; let redirected = false; let entered; let release;
+      let enteredPromise = new Promise(resolve=>entered=resolve); let gate = new Promise(resolve=>release=resolve);
       const fake = createServer((req,res) => {
         req.resume();
         if (req.url === '/redirect-target') { redirected = true; res.writeHead(500); res.end(); return; }
@@ -95,6 +107,7 @@ test('REST privado com PostgreSQL e Auth reais', { timeout: 120000 }, async t =>
         if(mode==='invalidjson') { res.end('{'); return; }
         if(mode==='missing') { res.end(JSON.stringify({users:[{id:users[0].id,username:users[0].username}],missingIds:[users[2].id]})); return; }
         if(mode==='slow') { res.write('{'); setTimeout(()=>res.end('}'), 2400); return; }
+        if(mode==='gated') { entered(); gate.then(()=>res.end(JSON.stringify({users:[{id:users[0].id,username:users[0].username},{id:users[2].id,username:users[2].username}],missingIds:[]}))); return; }
         res.end(JSON.stringify({users:[{id:users[0].id,username:users[0].username},{id:users[0].id,username:users[0].username}],missingIds:[]}));
       });
       fake.listen(0,'127.0.0.1'); servers.push(fake); await once(fake,'listening');
@@ -105,16 +118,18 @@ test('REST privado com PostgreSQL e Auth reais', { timeout: 120000 }, async t =>
       mode='redirect'; r=await call(base,'/api/chat/conversations',users[0],body); assert.equal(r.status,503); assert.equal(redirected,false);
       mode='missing'; r=await call(base,'/api/chat/conversations',users[0],body); assert.equal(r.status,400);
       mode='slow'; const begun=Date.now(); r=await call(base,'/api/chat/conversations',users[0],body); assert.equal(r.status,503); assert.ok(Date.now()-begun<2300);
-      const exp=Math.floor(Date.now()/1000)+1;
+      mode='gated'; const exp=await shortExpiry();
       const token=await new SignJWT({sub:users[0].id,iss:'scd-auth',aud:'scd-chat',iat:exp-3600,exp}).setProtectedHeader({alg:'RS256'}).sign(keys.privateKey);
-      r=await call(base,'/api/chat/conversations',{token},body); assert.equal(r.status,401);
+      const pending=call(base,'/api/chat/conversations',{token},body);
+      try { await bounded(enteredPromise); assert.ok(Date.now()<exp*1000); await delay(Math.max(0,exp*1000-Date.now()+20)); } finally { release(); }
+      r=await pending; assert.equal(r.status,401);
       assert.equal((await pool.query('SELECT count(*)::int AS n FROM chat.conversations')).rows[0].n,1);
     });
     await t.test('expiração durante constraints adiadas antes do commit faz rollback',async()=>{
       await pool.query(`CREATE FUNCTION chat.test_commit_delay() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(1.2); RETURN NEW; END $$;
         CREATE CONSTRAINT TRIGGER test_commit_delay AFTER INSERT ON chat.conversations DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION chat.test_commit_delay()`);
       try {
-        const exp=Math.floor(Date.now()/1000)+1;
+        const exp=await shortExpiry();
         const token=await new SignJWT({sub:users[0].id,iss:'scd-auth',aud:'scd-chat',iat:exp-3600,exp}).setProtectedHeader({alg:'RS256'}).sign(keys.privateKey);
         const r=await call(bases[0],'/api/chat/conversations',{token},{type:'private',participantIds:[users[0].id,users[2].id]}); assert.equal(r.status,401);
         assert.equal((await pool.query('SELECT count(*)::int AS n FROM chat.conversations')).rows[0].n,1);
@@ -126,7 +141,7 @@ test('REST privado com PostgreSQL e Auth reais', { timeout: 120000 }, async t =>
         return { query:async(...args)=>{ const result=await client.query(...args); if(args[0]==='COMMIT') await delay(1300); return result; }, release:(...args)=>client.release(...args) };
       }};
       const base=await start(createChatApp(createIdentityVerifier(keys.publicKey),async()=>{},new Conversations(delayedPool),auth));
-      const exp=Math.floor(Date.now()/1000)+1;
+      const exp=await shortExpiry();
       const token=await new SignJWT({sub:users[0].id,iss:'scd-auth',aud:'scd-chat',iat:exp-3600,exp}).setProtectedHeader({alg:'RS256'}).sign(keys.privateKey);
       const body={type:'private',participantIds:[users[0].id,users[2].id]};
       let r=await call(base,'/api/chat/conversations',{token},body); assert.equal(r.status,401);
@@ -158,15 +173,17 @@ test('REST privado com PostgreSQL e Auth reais', { timeout: 120000 }, async t =>
     });
     await t.test('espera pelo pool revalida expiração e mantém pool utilizável', async()=>{
       const limited=new pg.Pool({connectionString:`postgres://postgres:isolated-test-only@127.0.0.1:${port}/postgres`,max:1,connectionTimeoutMillis:2000,query_timeout:2000});
-      const held=await limited.connect();
+      const held=await limited.connect(); let released=false;
       try {
-        const base=await start(createChatApp(createIdentityVerifier(keys.publicKey),async()=>{},new Conversations(limited),auth));
-        const exp=Math.floor(Date.now()/1000)+1;
+        let entered; const waiting=new Promise(resolve=>entered=resolve);
+        const observed={connect:()=>{entered(); return limited.connect();}};
+        const base=await start(createChatApp(createIdentityVerifier(keys.publicKey),async()=>{},new Conversations(observed),auth));
+        const exp=await shortExpiry();
         const token=await new SignJWT({sub:users[0].id,iss:'scd-auth',aud:'scd-chat',iat:exp-3600,exp}).setProtectedHeader({alg:'RS256'}).sign(keys.privateKey);
-        const pending=call(base,'/api/chat/conversations',{token}); await delay(1300); held.release();
+        const pending=call(base,'/api/chat/conversations',{token}); await bounded(waiting); assert.ok(Date.now()<exp*1000); await delay(Math.max(0,exp*1000-Date.now()+20)); held.release(); released=true;
         const response=await pending; assert.equal(response.status,401);
         assert.equal((await call(base,'/api/chat/conversations',users[0])).status,200);
-      } finally { await limited.end(); }
+      } finally { if (!released) held.release(); await limited.end(); }
     });
     await t.test('lock com timeout e expiração faz rollback sem registros parciais',async()=>{
       const locker=await pool.connect();
@@ -174,13 +191,17 @@ test('REST privado com PostgreSQL e Auth reais', { timeout: 120000 }, async t =>
         await locker.query('BEGIN'); await locker.query('LOCK TABLE chat.conversations IN ACCESS EXCLUSIVE MODE');
         const body={type:'private',participantIds:[users[0].id,users[2].id]};
         let r=await call(bases[0],'/api/chat/conversations',users[0],body); assert.equal(r.status,503);
-        const exp=Math.floor(Date.now()/1000)+1;
-        const token=await new SignJWT({sub:users[0].id,iss:'scd-auth',aud:'scd-chat',iat:exp-3600,exp}).setProtectedHeader({alg:'RS256'}).sign(keys.privateKey);
-        r=await call(bases[0],'/api/chat/conversations',{token},body); assert.equal(r.status,401);
-        for (const path of ['/api/chat/conversations', `/api/chat/conversations/${conversation.id}/messages`]) {
-          const end=Math.floor(Date.now()/1000)+1;
-          const short=await new SignJWT({sub:users[0].id,iss:'scd-auth',aud:'scd-chat',iat:end-3600,exp:end}).setProtectedHeader({alg:'RS256'}).sign(keys.privateKey);
-          const response=await call(bases[0],path,{token:short}); assert.equal(response.status,401);
+        await locker.query('ROLLBACK');
+        for (const [path,requestBody] of [['/api/chat/conversations',body],['/api/chat/conversations',undefined],[`/api/chat/conversations/${conversation.id}/messages`,undefined]]) {
+          await locker.query('BEGIN'); await locker.query('LOCK TABLE chat.conversations IN ACCESS EXCLUSIVE MODE');
+          let entered; const waiting=new Promise(resolve=>entered=resolve);
+          const observed={connect:async()=>{const client=await pool.connect(); return {query:(...args)=>{if (/INSERT INTO chat.conversations|FROM chat.conversation_members own|FROM chat.conversations WHERE id=/.test(String(args[0]))) entered(); return client.query(...args);},release:(...args)=>client.release(...args)};}};
+          const base=await start(createChatApp(createIdentityVerifier(keys.publicKey),async()=>{},new Conversations(observed),auth));
+          const exp=await shortExpiry();
+          const token=await new SignJWT({sub:users[0].id,iss:'scd-auth',aud:'scd-chat',iat:exp-3600,exp}).setProtectedHeader({alg:'RS256'}).sign(keys.privateKey);
+          const pending=call(base,path,{token},requestBody); await bounded(waiting); assert.ok(Date.now()<exp*1000);
+          await delay(Math.max(0,exp*1000-Date.now()+20)); await locker.query('ROLLBACK');
+          assert.equal((await pending).status,401);
         }
       } finally { await locker.query('ROLLBACK'); locker.release(); }
       assert.equal((await pool.query('SELECT count(*)::int AS n FROM chat.conversations')).rows[0].n,1);

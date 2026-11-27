@@ -8,8 +8,8 @@ Cada subetapa tem dois chats novos e independentes: planejador/revisor GPT-6.1 S
 
 | Fase | Subetapas previstas | Estado |
 |---|---|---|
-| R2 — privado | I1 persistência/REST; I2 envio/ack/eventos; I3 interface/sincronização; I4 integração/evidências | em andamento |
-| R3 — grupos | I1 regras/integração backend; I2 interface/validação de grupos | pendente |
+| R2 — privado | I1 persistência/REST; I2 envio/ack/eventos; I3 interface/sincronização; I4 integração/evidências | concluído |
+| R3 — grupos | I1 regras/integração backend; I2 interface/validação de grupos | em andamento |
 | R4 — réplicas/recuperação | I1 balanceamento interno/configuração de escala; I2 falhas/recuperação e medições | pendente |
 | R5 — testes/carga | Planejamento posterior solicitado pelo usuário; não iniciar | pendente |
 | R6 — entrega | Relatório/apresentação serão planejados posteriormente; não iniciar | pendente |

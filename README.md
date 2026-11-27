@@ -48,7 +48,7 @@ docker compose down
 
 Se `up --wait` falhar, confira `docker compose ps -a` e logs. Se a porta estiver ocupada, altere `PORT` no `.env` e use `BASE_URL` correspondente no smoke. Se houver acesso negado ao socket Docker no WSL, use um terminal com acesso ao daemon ou solicite ao administrador a configuração do usuário. Não registre o conteúdo do `.env` nos logs de evidência.
 
-Alta disponibilidade de infraestrutura e exigência de máquinas distintas aguardam confirmação da professora; isso não impede a preparação local. A fase 1 está autorizada conforme `docs/FASE1.md`; demais fases dependem de nova tarefa.
+Alta disponibilidade de infraestrutura e exigência de máquinas distintas aguardam confirmação da professora; isso não impede a preparação local. A fase 1 está concluída; a execução de R2–R4 foi autorizada em subetapas conforme [EXECUCAO](docs/EXECUCAO.md). Carga, relatório e apresentação ficam para depois.
 
 ## Cadastro e usuários fictícios
 
@@ -126,7 +126,7 @@ COMPOSE_PROJECT_NAME=scdphase1 PORT=18082 BASE_URL=http://localhost:18082 npm ru
 
 Use um nome exclusivo e uma porta livre para os testes isolados. O último comando constrói e inicia sua própria stack, habilita cadastro temporariamente, cria duas contas fictícias novas, restaura cadastro false, reexecuta migrações, reinicia PostgreSQL/Auth sem apagar volumes e confirma login após o reinício. Valida busca e resolução internas protegidas, smoke real e Chromium desktop (1440×1000)/celular (390×844): duas sessões, estados de erro/carregamento, logout/reload, ausência de storage, HTTP 401, handshake inválido, expiração e recuperação de foco com timers suspensos. Uma resposta antiga não pode derrubar a sessão seguinte. Os testes de banco anteriores cobrem também banco novo/legado, unicidade e claims adversos.
 
-Por padrão o script encerra apenas seu projeto com `down`, preservando volumes. `-- --keep-stack` mantém a stack para revisão; o comando informa a pasta temporária de screenshots e `users.json` (modo 600, senhas fictícias). Use esse arquivo somente localmente, sem anexá-lo a relatórios. Termine a revisão com `COMPOSE_PROJECT_NAME=scdphase1 PORT=18082 docker compose down` e remova o arquivo fictício. A stack de trabalho e seus volumes não são alterados. Não executar `tests/clean-clone.mjs` nesta fase; a evidência de clone limpo em PROGRESSO é histórica.
+Por padrão o script encerra apenas seu projeto com `down`, preservando volumes. `-- --keep-stack` mantém a stack para revisão; o comando informa a pasta temporária de screenshots; o arquivo temporário de credenciais fictícias (modo 600) é removido ao terminar. Termine a revisão com `COMPOSE_PROJECT_NAME=scdphase1 PORT=18082 docker compose down`. A stack de trabalho e seus volumes não são alterados. Não executar `tests/clean-clone.mjs` nesta fase; a evidência de clone limpo em PROGRESSO é histórica.
 
 ### Interface de conversas privadas
 
@@ -144,3 +144,15 @@ COMPOSE_PROJECT_NAME=scdwebtest PORT=18088 docker compose down
 ```
 
 A variável `WEB_CHAT_ARTIFACTS` altera o diretório das capturas. O comando `down` preserva o volume desse projeto.
+
+### Integração do chat privado
+
+Após `npm run setup`, instalar Chromium com `npx playwright install chromium`. Com Docker disponível, escolha projeto Compose inédito e porta livre:
+
+```sh
+COMPOSE_PROJECT_NAME=scdphase2 PORT=18090 BASE_URL=http://127.0.0.1:18090 npm run test:phase-two
+```
+
+O comando recusa recursos existentes do projeto e porta ocupada; constrói a stack, executa a regressão da fase 1 e o fluxo privado em Chromium e pelo Traefik. Reinicia PostgreSQL e ambas as Chat com o mesmo volume, reexecuta migrações e compara histórico integral; testa retomada e novas mensagens. O cadastro é temporariamente habilitado. Ao fim encerra somente esse projeto sem `-v`, preservando seu volume, e remove as credenciais temporárias e as capturas do teste privado. As capturas da regressão R1 permanecem na pasta temporária informada pelo comando, sem o arquivo de credenciais. Não usar contra a stack da dupla. É reinício planejado local, não teste de tolerância a falhas de infraestrutura.
+
+Para suítes locais com processos e containers de banco isolados, execute `npm run test:registration`, `npm run test:authentication`, `npm run test:chat-identity`, `npm run test:chat-rest` e `npm run test:web-chat-controller`. Elas complementam a integração Compose; não substituem o comando acima.

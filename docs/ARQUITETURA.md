@@ -2,7 +2,7 @@
 
 ## Estado e objetivo
 
-Projeto acadêmico em dupla de Sistemas Distribuídos, CEFET-MG. A base do marco Ambiente e contratos está implementada e validada conforme `PROGRESSO.md`; a fase 1 está autorizada em `FASE1.md`. A fase 1 implementa persistência/cadastro, login/JWT/operações de usuários, identidade no Chat e interface de acesso responsiva. R2 I1–I2 acrescenta persistência, REST, envio e eventos para conversas privadas; a interface privada sincroniza lista e histórico; grupos permanecem pendentes.
+Projeto acadêmico em dupla de Sistemas Distribuídos, CEFET-MG. A base do marco Ambiente e contratos está implementada e validada conforme `PROGRESSO.md`; a fase 1 está autorizada em `FASE1.md`. A fase 1 implementa persistência/cadastro, login/JWT/operações de usuários, identidade no Chat e interface de acesso responsiva. R2 implementa persistência, REST, envio e eventos para conversas privadas; a interface privada sincroniza lista e histórico; grupos permanecem pendentes.
 
 Fonte dos requisitos: [SD_TP_Final_2026.pdf](enunciado/SD_TP_Final_2026.pdf), duas páginas, fornecido pela professora. O relatório final deve ter até 10 páginas, incluir a URL do código e apresentar as decisões e os resultados dos estudos de caso. A apresentação ocorre em sala na data de entrega, ainda não registrada aqui.
 

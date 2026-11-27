@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdtempSync,writeFileSync } from 'node:fs';
+import { mkdtempSync,writeFileSync,rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { verifyWeb } from './web-session.mjs';
@@ -31,8 +31,9 @@ try {
   for(const replica of ['auth-1','auth-2'])execFileSync('docker',['compose','exec','-T',replica,'node','--input-type=module','-e',probe],{env,input:JSON.stringify({token:session.accessToken,id:session.user.id}),stdio:['pipe','pipe','pipe']});
   await verifyWeb(base,users,artifacts);
   console.log('OK: contas persistem após restart, migrações reexecutadas, busca/resolução protegidas nas duas Auth.');
-  console.log('Artefatos visuais e arquivo local de contas fictícias (modo 600): '+artifacts);
+  console.log('Artefatos visuais temporários: '+artifacts);
 } finally {
+  rmSync(usersFile,{force:true});
   compose(false,'up','-d','--wait','auth-1','auth-2');
   if(!process.argv.includes('--keep-stack')) compose(false,'down');
 }
