@@ -1,7 +1,7 @@
 // Fresh, explicitly named Compose project; no existing resources or volumes are removed.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:net';
@@ -51,7 +51,8 @@ await new Promise((resolve, reject) =>
   probe.once('error', reject).listen(Number(port), '127.0.0.1', resolve),
 );
 await new Promise((resolve) => probe.close(resolve));
-const artifacts = mkdtempSync(join(tmpdir(), 'scd-phase-two-'));
+const artifacts = process.env.WEB_CHAT_ARTIFACTS || mkdtempSync(join(tmpdir(), 'scd-phase-two-'));
+if (process.env.WEB_CHAT_ARTIFACTS) mkdirSync(artifacts);
 const env = { ...process.env, WEB_CHAT_ARTIFACTS: artifacts };
 const compose = (enabled, ...args) =>
   execFileSync('docker', ['compose', ...args], {
@@ -75,7 +76,7 @@ try {
     try {
       compose(false, 'down');
     } finally {
-      rmSync(artifacts, { recursive: true, force: true });
+      if (!process.env.WEB_CHAT_ARTIFACTS) rmSync(artifacts, { recursive: true, force: true });
     }
   }
 }

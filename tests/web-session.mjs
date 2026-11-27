@@ -110,7 +110,9 @@ export async function verifyWeb(base, users, artifacts) {
     await enter(a, users[0]);
     await a.getByRole('alert').filter({ hasText: 'autenticação não é mais válida' }).waitFor();
     // Valid short-lived JWT through the real server: expiration during connection.
-    const key = createPrivateKey(readFileSync('secrets/jwt-private.pem'));
+    const key = createPrivateKey(
+      readFileSync(process.env.WEB_TEST_JWT_PRIVATE_KEY || 'secrets/jwt-private.pem'),
+    );
     async function shortLogin(route) {
       const response = await route.fetch();
       const body = await response.json();

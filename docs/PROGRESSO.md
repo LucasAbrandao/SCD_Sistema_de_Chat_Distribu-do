@@ -15,7 +15,7 @@ Atualizado em 27/11/2026. A e B são identificadores provisórios dos integrante
 | Testes e carga | A / B | pendente | 100 usuários, 20 grupos e medições |
 | Relatório e apresentação | Ambos | pendente | Até 10 páginas, URL do código e ensaio |
 
-**Agora** — Rodada de organização e qualidade autorizada antes do R5, em andamento conforme [QUALIDADE.md](QUALIDADE.md). R2–R4 continuam funcionalmente concluídos; a rodada preserva stack e contratos, com novos pares de executor/revisor por tarefa. Q1 concluído e aprovado na revisão independente, incluindo documentação: [evidências](QUALIDADE_Q1.md). Q2 concluído e aprovado na revisão técnica e documental independente: [plano e evidências](QUALIDADE_Q2.md). Sem push, PR ou publicação.
+**Agora** — Rodada de organização e qualidade autorizada antes do R5, em andamento conforme [QUALIDADE.md](QUALIDADE.md). R2–R4 continuam funcionalmente concluídos; a rodada preserva stack e contratos, com novos pares de executor/revisor por tarefa. Q1 concluído e aprovado na revisão independente, incluindo documentação: [evidências](QUALIDADE_Q1.md). Q2 concluído e aprovado na revisão técnica e documental independente: [plano e evidências](QUALIDADE_Q2.md). Q3 concluído e aprovado na revisão técnica e documental independente em 27/11: [plano e evidências](QUALIDADE_Q3.md). Sem push, PR ou publicação.
 
 **Evidências** — [Histórico de progresso](HISTORICO_PROGRESSO.md), [R4 I1](R4_I1.md) e [R4 I2](R4_I2.md). R5/carga e relatório/apresentação permanecem pendentes; alcance de alta disponibilidade depende da interpretação da professora.
 

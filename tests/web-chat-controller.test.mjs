@@ -2,9 +2,37 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
-const code = ts.transpileModule(readFileSync('apps/web/src/chat/controller.ts', 'utf8'), {
+const directoryCode = ts.transpileModule(
+  readFileSync('apps/web/src/chat/user-directory.ts', 'utf8'),
+  {
+    compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 },
+  },
+).outputText;
+const directoryUrl = 'data:text/javascript;base64,' + Buffer.from(directoryCode).toString('base64');
+const messagesCode = ts.transpileModule(readFileSync('apps/web/src/chat/messages.ts', 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 },
 }).outputText;
+const messagesUrl = 'data:text/javascript;base64,' + Buffer.from(messagesCode).toString('base64');
+const attemptsCode = ts.transpileModule(readFileSync('apps/web/src/chat/attempts.ts', 'utf8'), {
+  compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 },
+}).outputText;
+const attemptsUrl = 'data:text/javascript;base64,' + Buffer.from(attemptsCode).toString('base64');
+const synchronizationCode = ts.transpileModule(
+  readFileSync('apps/web/src/chat/synchronization.ts', 'utf8'),
+  {
+    compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 },
+  },
+).outputText;
+const synchronizationUrl =
+  'data:text/javascript;base64,' + Buffer.from(synchronizationCode).toString('base64');
+const code = ts
+  .transpileModule(readFileSync('apps/web/src/chat/controller.ts', 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 },
+  })
+  .outputText.replace("'./user-directory'", JSON.stringify(directoryUrl))
+  .replace("'./messages'", JSON.stringify(messagesUrl))
+  .replace("'./attempts'", JSON.stringify(attemptsUrl))
+  .replace("'./synchronization'", JSON.stringify(synchronizationUrl));
 const { createChat } = await import(
   'data:text/javascript;base64,' + Buffer.from(code).toString('base64')
 );
@@ -403,5 +431,323 @@ test('selection, cancellation and dispose discard obsolete group results', async
     assert.equal(state.groupName, 'atual');
     assert.equal(state.groupError, '');
     c.dispose();
+  }
+});
+
+test('directory paginates once, coalesces requests and refreshes for a new participant', async () => {
+  let state, listener, release;
+  const gate = new Promise((resolve) => (release = resolve));
+  const people = Array.from({ length: 105 }, (_, i) => ({ id: `u${i}`, username: `name${i}` }));
+  let conversations = [{ id: 'z', type: 'private', participantIds: ['me', 'u104'] }];
+  const urls = [];
+  const session = {
+    subscribe: (fn) => ((listener = fn), () => {}),
+    send: () => false,
+    http: async (url) => {
+      if (url.startsWith('/api/auth/users')) {
+        urls.push(url);
+        if (urls.length === 1) await gate;
+        return url.includes('after=')
+          ? { items: people.slice(100), nextCursor: null }
+          : { items: people.slice(0, 100), nextCursor: 'u99' };
+      }
+      return { items: conversations, nextCursor: null };
+    },
+  };
+  const chat = createChat(session, user, (value) => (state = value));
+  await tick();
+  chat.sync();
+  listener('connect');
+  globalThis.window.dispatchEvent(new Event('focus'));
+  await tick();
+  assert.equal(urls.length, 1);
+  release();
+  await tick();
+  await tick();
+  assert.equal(urls.length, 2);
+  assert.equal(state.users.u104, 'name104');
+  chat.sync();
+  listener('message', msg(1));
+  globalThis.window.dispatchEvent(new Event('focus'));
+  await tick();
+  await tick();
+  // The event sender is also a required name; make it known before testing a stable cache.
+  const afterUnknown = urls.length;
+  people.push({ id: 'new', username: 'new name' });
+  conversations = [{ id: 'a', type: 'private', participantIds: ['me', 'new'] }];
+  chat.sync();
+  await tick();
+  await tick();
+  assert.equal(state.users.new, 'new name');
+  assert.equal(urls.length, afterUnknown + 2);
+  chat.sync();
+  listener('connect');
+  await tick();
+  assert.equal(urls.length, afterUnknown + 2);
+  chat.dispose();
+});
+
+test('directory retries failures on a later sync and preserves names from search', async () => {
+  let state,
+    attempts = 0;
+  const session = {
+    subscribe: () => () => {},
+    send: () => false,
+    http: async (url) => {
+      if (url.includes('q='))
+        return { items: [{ id: 'known', username: 'known name' }], nextCursor: null };
+      if (url.startsWith('/api/auth/users')) {
+        attempts++;
+        if (attempts === 1) throw new Error('offline');
+        return { items: [{ id: 'new', username: 'new name' }], nextCursor: null };
+      }
+      return {
+        items: [{ id: 'c', type: 'private', participantIds: ['me', 'new'] }],
+        nextCursor: null,
+      };
+    },
+  };
+  const chat = createChat(session, user, (value) => (state = value));
+  await tick();
+  assert.equal(attempts, 1);
+  assert.equal(state.namesError, true);
+  await chat.search('known');
+  assert.equal(state.users.known, 'known name');
+  chat.sync();
+  await tick();
+  assert.equal(attempts, 2);
+  assert.equal(state.namesError, false);
+  assert.equal(state.users.known, 'known name');
+  assert.equal(state.users.new, 'new name');
+  chat.dispose();
+});
+
+test('new demand during directory scan is rechecked and disposed cache does not leak', async () => {
+  let state,
+    release,
+    calls = 0,
+    newConversation = false;
+  const gate = new Promise((resolve) => (release = resolve));
+  const session = {
+    subscribe: () => () => {},
+    send: () => false,
+    http: async (url) => {
+      if (url.startsWith('/api/auth/users')) {
+        calls++;
+        if (calls === 1) {
+          await gate;
+          return { items: [{ id: 'old', username: 'old name' }], nextCursor: null };
+        }
+        return { items: [{ id: 'new', username: 'new name' }], nextCursor: null };
+      }
+      return {
+        items: newConversation ? [{ id: 'c', type: 'private', participantIds: ['me', 'new'] }] : [],
+        nextCursor: null,
+      };
+    },
+  };
+  const first = createChat(session, user, (value) => (state = value));
+  await tick();
+  newConversation = true;
+  first.sync();
+  await tick();
+  release();
+  await tick();
+  assert.equal(calls, 2);
+  assert.equal(state.users.old, 'old name');
+  assert.equal(state.users.new, 'new name');
+  first.dispose();
+  newConversation = false;
+  const second = createChat(
+    session,
+    { id: 'another', username: 'another' },
+    (value) => (state = value),
+  );
+  await tick();
+  assert.equal(state.users.old, undefined);
+  assert.equal(state.users.me, undefined);
+  second.dispose();
+});
+
+test('polling and focus reuse known directory; dispose cleans interval and listeners', async () => {
+  let state,
+    listener,
+    interval,
+    stopped = false,
+    unsubscribed = false,
+    directories = 0;
+  const originalSet = globalThis.setInterval,
+    originalClear = globalThis.clearInterval;
+  globalThis.setInterval = (fn, delay) => {
+    assert.equal(delay, 5000);
+    interval = fn;
+    return 123;
+  };
+  globalThis.clearInterval = (id) => {
+    assert.equal(id, 123);
+    stopped = true;
+  };
+  const session = {
+    subscribe: (fn) => (
+      (listener = fn),
+      () => {
+        unsubscribed = true;
+      }
+    ),
+    send: () => false,
+    http: async (url) => {
+      if (url.startsWith('/api/auth/users')) {
+        directories++;
+        return { items: [{ id: 'other', username: 'other name' }], nextCursor: null };
+      }
+      return {
+        items: url.includes('/messages')
+          ? []
+          : [{ id: 'c', type: 'private', participantIds: ['me', 'other'] }],
+        nextCursor: null,
+      };
+    },
+  };
+  try {
+    const chat = createChat(session, user, (value) => (state = value));
+    await tick();
+    chat.select('c');
+    await tick();
+    assert.equal(state.users.other, 'other name');
+    listener('message', msg(1));
+    interval();
+    globalThis.window.dispatchEvent(new Event('focus'));
+    globalThis.document.dispatchEvent(new Event('visibilitychange'));
+    await tick();
+    await tick();
+    assert.equal(directories, 1);
+    chat.dispose();
+    assert.equal(stopped, true);
+    assert.equal(unsubscribed, true);
+  } finally {
+    globalThis.setInterval = originalSet;
+    globalThis.clearInterval = originalClear;
+  }
+});
+
+test('directory response after dispose cannot reach the next controller', async () => {
+  let release,
+    state,
+    updates = 0,
+    aborted;
+  const gate = new Promise((resolve) => (release = resolve));
+  const session = {
+    subscribe: () => () => {},
+    send: () => false,
+    http: async (url, options) => {
+      if (url.startsWith('/api/auth/users')) {
+        aborted = options.signal;
+        await gate;
+        return { items: [{ id: 'leak', username: 'leak' }], nextCursor: null };
+      }
+      return { items: [], nextCursor: null };
+    },
+  };
+  const first = createChat(session, user, () => updates++);
+  await tick();
+  first.dispose();
+  assert.equal(aborted.aborted, true);
+  const before = updates;
+  const second = createChat(
+    session,
+    { id: 'second', username: 'second' },
+    (value) => (state = value),
+  );
+  release();
+  await tick();
+  assert.equal(updates, before);
+  assert.equal(state.users.me, undefined);
+  second.dispose();
+});
+
+test('failure on a later directory page retries on next sync without losing known names', async () => {
+  let state,
+    calls = 0;
+  const session = {
+    subscribe: () => () => {},
+    send: () => false,
+    http: async (url) => {
+      if (url.includes('q='))
+        return { items: [{ id: 'known', username: 'known' }], nextCursor: null };
+      if (url.startsWith('/api/auth/users')) {
+        calls++;
+        if (url.includes('after=')) {
+          if (calls === 2) throw new Error('page failed');
+          return { items: [{ id: 'second', username: 'second' }], nextCursor: null };
+        }
+        return { items: [{ id: 'first', username: 'first' }], nextCursor: 'first' };
+      }
+      return {
+        items: [{ id: 'c', type: 'private', participantIds: ['me', 'second'] }],
+        nextCursor: null,
+      };
+    },
+  };
+  const chat = createChat(session, user, (value) => (state = value));
+  await tick();
+  assert.equal(calls, 2);
+  assert.equal(state.namesError, true);
+  await chat.search('known');
+  chat.sync();
+  await tick();
+  assert.equal(calls, 4);
+  assert.equal(state.users.known, 'known');
+  assert.equal(state.users.second, 'second');
+  assert.equal(state.namesError, false);
+  chat.dispose();
+});
+
+test('ack timeout, retry, late callbacks and dispose preserve persisted attempts', async () => {
+  let state, listener;
+  const sent = [],
+    callbacks = [],
+    cleared = [];
+  const session = {
+    subscribe: (fn) => ((listener = fn), () => {}),
+    send: (input) => (sent.push(input), true),
+    http: async () => ({ items: [], nextCursor: null }),
+  };
+  const chat = createChat(session, user, (value) => (state = value));
+  chat.select('c');
+  await tick();
+  const originalSetTimeout = globalThis.setTimeout;
+  const originalClearTimeout = globalThis.clearTimeout;
+  globalThis.setTimeout = (fn, delay) => {
+    assert.equal(delay, 5000);
+    callbacks.push(fn);
+    return callbacks.length;
+  };
+  globalThis.clearTimeout = (id) => cleared.push(id);
+  try {
+    assert.equal(chat.send('primeira'), true);
+    assert.equal(state.attempts[0].state, 'pending');
+    callbacks[0]();
+    assert.equal(state.attempts[0].state, 'uncertain');
+    chat.retry(sent[0].clientMessageId);
+    assert.deepEqual(sent[1], sent[0]);
+    assert.equal(state.attempts[0].state, 'pending');
+    listener('message', {
+      ...msg(1),
+      senderId: user.id,
+      clientMessageId: sent[0].clientMessageId,
+      content: 'primeira',
+    });
+    assert.equal(state.attempts[0].state, 'persisted');
+    assert.ok(cleared.includes(2));
+    callbacks[0]();
+    callbacks[1]();
+    assert.equal(state.attempts[0].state, 'persisted');
+    assert.equal(chat.send('segunda'), true);
+    chat.dispose();
+    assert.ok(cleared.includes(3));
+  } finally {
+    chat.dispose();
+    globalThis.setTimeout = originalSetTimeout;
+    globalThis.clearTimeout = originalClearTimeout;
   }
 });

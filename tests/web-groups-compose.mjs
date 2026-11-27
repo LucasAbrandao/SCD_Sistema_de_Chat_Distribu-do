@@ -215,6 +215,7 @@ try {
   await a.getByLabel('Nova conversa: buscar usuário').fill(accounts[1].username);
   await a.getByRole('button', { name: 'Buscar', exact: true }).click();
   await a.getByRole('button', { name: new RegExp(accounts[1].username + ' Conversar') }).click();
+  await a.getByRole('heading', { name: accounts[1].username, exact: true }).waitFor();
   await a.getByLabel('Mensagem').fill('Privada ainda funciona');
   await a.getByRole('button', { name: 'Enviar', exact: true }).click();
   await a.getByText('Privada ainda funciona').waitFor();
