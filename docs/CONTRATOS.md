@@ -1,10 +1,10 @@
 # Contratos REST e Socket.IO — v1
 
-Estado: especificação para os próximos marcos. Apenas healthchecks estão implementados; rotas de negócio respondem HTTP 501 `NOT_IMPLEMENTED`. Socket.IO completa o transporte WebSocket e recusa o namespace com `connect_error.data.code=NOT_IMPLEMENTED`. Não existe bypass de autenticação.
+Estado: healthchecks e `POST /api/auth/register` implementados (fase 1, R1 I1). Demais rotas de negócio respondem HTTP 501 `NOT_IMPLEMENTED`. Socket.IO completa o transporte WebSocket e recusa o namespace com `connect_error.data.code=NOT_IMPLEMENTED`. Não existe bypass de autenticação.
 
 ## Convenções
 
-JSON UTF-8; identificadores UUID; horários ISO 8601 UTC. Posições são inteiros positivos enviados como strings decimais para preservar precisão. Campos desconhecidos e entradas inválidas serão rejeitados. Limite de corpo HTTP previsto: 16 KiB. Tipos compartilhados em `packages/contracts/src/index.ts`.
+JSON UTF-8; identificadores UUID; horários ISO 8601 UTC. Posições são inteiros positivos enviados como strings decimais para preservar precisão. No cadastro, campos desconhecidos e entradas inválidas são rejeitados, com limite de corpo HTTP de 16 KiB (inclusive JSON malformado, charset diferente de UTF-8, bytes UTF-8 inválidos e excesso de tamanho retornam 400 `VALIDATION_ERROR`). As demais operações seguem previstas. Tipos compartilhados em `packages/contracts/src/index.ts`.
 
 HTTP protegido usa `Authorization: Bearer <JWT>`. JWT RS256, `sub` UUID do usuário, `iss=scd-auth`, `aud=scd-chat`, `iat` e `exp`, validade de 3600 segundos. Auth assina com chave privada; Chat verifica com pública e algoritmo fixo. Sem refresh token neste escopo; expiração exige novo login. Nunca registrar tokens ou senhas.
 
@@ -35,7 +35,11 @@ Erro HTTP: `{ "error": { "code": "UNAUTHENTICATED", "message": "Autenticação n
 
 `User={id,username}`. `Conversation={id,type,name,participantIds,createdAt}`; nome nulo para privada. `Message={id,conversationId,senderId,clientMessageId,content,position,createdAt}`. Paginação em ordem crescente por ID nas listas e por posição no histórico; limite máximo 100, mínimo 1. `nextCursor` aponta para o último item quando houver mais; caso contrário, nulo. Ausência de `after` inicia a lista/histórico. Somente conversas do solicitante são retornadas.
 
-Username: 3–32 caracteres ASCII `[a-z0-9_]`, minúsculo, único; senha: 12–128 caracteres, sem trim ou normalização silenciosa. Conteúdo: 1–4000 caracteres Unicode, rejeitar somente espaços, preservar texto aceito. Grupo: nome com 1–100 caracteres após trim; 2–100 participantes únicos incluindo criador. Privada: exatamente dois participantes distintos incluindo criador, sem nome. Chat valida IDs na API interna de Auth com timeout de 2 segundos; falha resulta em 503, sem criar conversa parcial. Endpoint interno fica fora das rotas públicas do Traefik e valida o mesmo JWT.
+Username: 3–32 caracteres ASCII `[a-z0-9_]`, minúsculo, único; senha: 12–128 pontos de código Unicode, sem trim ou normalização silenciosa. Conteúdo: 1–4000 caracteres Unicode, rejeitar somente espaços, preservar texto aceito. Grupo: nome com 1–100 caracteres após trim; 2–100 participantes únicos incluindo criador. Privada: exatamente dois participantes distintos incluindo criador, sem nome. Chat valida IDs na API interna de Auth com timeout de 2 segundos; falha resulta em 503, sem criar conversa parcial. Endpoint interno fica fora das rotas públicas do Traefik e valida o mesmo JWT.
+
+## Cadastro implementado
+
+`REGISTRATION_ENABLED=false` por padrão, habilitado apenas pelo valor exato `true`. Cadastro desabilitado retorna 403 `FORBIDDEN`; entrada inválida, 400 `VALIDATION_ERROR`; username duplicado, 409 `CONFLICT`, inclusive sob concorrência; indisponibilidade do banco, 503 `DEPENDENCY_UNAVAILABLE`. O parser JSON rejeita corpos inválidos antes da regra de habilitação. Sucesso retorna somente `{id,username}` com UUID gerado no servidor. PostgreSQL mantém unicidade e hash Argon2id com salt aleatório; nenhuma senha/hash sai na resposta ou em logs. O provisionamento fictício usa essa mesma API, preserva conflitos e nunca troca senhas existentes. Procedimento no [README](../README.md#cadastro-e-usuários-fictícios).
 
 ## Socket.IO previsto
 

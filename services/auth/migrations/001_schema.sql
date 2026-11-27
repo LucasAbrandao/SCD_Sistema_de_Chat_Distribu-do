@@ -1,4 +1,2 @@
--- Base idempotente; tabelas de negócio pertencem ao próximo marco.
-BEGIN;
+-- Compatível com os esquemas existentes da base anterior ao versionamento.
 CREATE SCHEMA IF NOT EXISTS auth;
-COMMIT;

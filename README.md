@@ -1,6 +1,6 @@
 # Sistema de chat distribuído
 
-Base do marco **Ambiente e contratos**. Autenticação e mensagens funcionais pertencem aos próximos marcos. Consulte [arquitetura](docs/ARQUITETURA.md), [contratos](docs/CONTRATOS.md) e [progresso](docs/PROGRESSO.md).
+Base do marco **Ambiente e contratos**, com persistência e cadastro de usuários (fase 1, item R1 I1). Login, JWT, interface de acesso e mensagens permanecem pendentes. Consulte [arquitetura](docs/ARQUITETURA.md), [contratos](docs/CONTRATOS.md) e [progresso](docs/PROGRESSO.md).
 
 ## Requisitos
 
@@ -27,13 +27,13 @@ Se Docker estiver apenas no WSL, mantenha um terminal Ubuntu aberto e execute os
 ## Organização e operação
 
 - `apps/web`: React/Vite, página inicial responsiva com estado dos serviços; imagem Nginx.
-- `services/auth` e `services/chat`: processos Express separados; Chat prepara Socket.IO e adaptador Redis. Transporte em `src/index.ts`; regras e repositórios serão separados quando implementados.
-- `packages/contracts`: tipos públicos REST e eventos; `docs/CONTRATOS.md` define semântica e validação futura.
+- `services/auth` e `services/chat`: processos Express separados; Chat prepara Socket.IO e adaptador Redis. Auth separa transporte em `src/transport`, regras em `src/domain` e SQL em `src/persistence`; `src/index.ts` configura o processo.
+- `packages/contracts`: tipos públicos REST e eventos; `docs/CONTRATOS.md` distingue o cadastro implementado das operações previstas.
 - `docs`: arquitetura, contratos e progresso; `docs/enunciado` guarda o PDF original da professora.
 - `infra`: Nginx e configuração dinâmica de Traefik via arquivo, sem acesso ao socket Docker.
 - `tests/smoke.mjs`: verifica interface, duas réplicas por serviço, healthchecks, respostas 501 e recusa do handshake pelo proxy.
 
-Compose inicia PostgreSQL com volume persistente, Redis, tarefa única `migrate`, duas réplicas de cada serviço, web e Traefik. Migrações versionadas criam apenas os esquemas `auth` e `chat`, são transacionais e idempotentes; nenhuma tabela de negócio foi criada. Próximas migrações devem ter executor versionado antes de incluir alterações não idempotentes. Esta base compartilha um usuário PostgreSQL de desenvolvimento; isolamento de propriedade é por esquema.
+Compose inicia PostgreSQL com volume persistente, Redis, tarefa única `migrate`, duas réplicas de cada serviço, web e Traefik. O executor `scripts/migrate.mjs` cria os esquemas `auth`/`chat` e a tabela `auth.users`. Registra versão, checksum e horário em `public.scd_migrations`, serializa execuções por advisory lock e aplica SQL + registro em uma transação por arquivo. Reexecução preserva dados; erro desfaz o arquivo atual e impede a inicialização das réplicas. Migrações anteriores bem sucedidas permanecem registradas. Versões aplicadas alteradas/ausentes ou inseridas fora de ordem interrompem a execução. Adicione arquivos `NNN_nome.sql` novos, sem BEGIN/COMMIT; nunca edite os já aplicados. Os esquemas da versão inicial (sem registro) são adotados sem apagá-los. Tabelas inesperadas incompatíveis provocam falha explícita, sem apagar ou sobrescrever dados. Esta base compartilha um usuário PostgreSQL de desenvolvimento; isolamento de propriedade é por esquema.
 
 ```sh
 docker compose ps
@@ -42,11 +42,46 @@ docker compose run --rm migrate
 docker compose down
 ```
 
-`down` preserva o volume PostgreSQL. Não executar `down -v` em dados que devam ser preservados. Não há seed neste marco. Para reiniciar, use `docker compose up -d --wait`; para reconstruir, `npm run up`. Rotas públicas `/api/auth`, `/api/chat`, `/socket.io` e `/` preservam os prefixos; `/internal` não é exposto como API. Healthchecks do proxy retiram instâncias não aptas. A URL interna de Auth está preparada para a primeira réplica; balanceamento da consulta interna será entregue no marco de réplicas antes dos testes de falha.
+`down` preserva o volume PostgreSQL. Não executar `down -v` em dados que devam ser preservados. Para reiniciar, use `docker compose up -d --wait`; para reconstruir, `npm run up`. Rotas públicas `/api/auth`, `/api/chat`, `/socket.io` e `/` preservam os prefixos; `/internal` não é exposto como API. Healthchecks do proxy retiram instâncias não aptas. A URL interna de Auth está preparada para a primeira réplica; balanceamento da consulta interna será entregue no marco de réplicas antes dos testes de falha.
 
 Se `up --wait` falhar, confira `docker compose ps -a` e logs. Se a porta estiver ocupada, altere `PORT` no `.env` e use `BASE_URL` correspondente no smoke. Se houver acesso negado ao socket Docker no WSL, use um terminal com acesso ao daemon ou solicite ao administrador a configuração do usuário. Não registre o conteúdo do `.env` nos logs de evidência.
 
-Alta disponibilidade de infraestrutura e exigência de máquinas distintas aguardam confirmação da professora; isso não impede a preparação local. Não iniciar o próximo marco sem nova tarefa.
+Alta disponibilidade de infraestrutura e exigência de máquinas distintas aguardam confirmação da professora; isso não impede a preparação local. A fase 1 está autorizada conforme `docs/FASE1.md`; demais fases dependem de nova tarefa.
+
+## Cadastro e usuários fictícios
+
+O padrão é `REGISTRATION_ENABLED=false`, inclusive quando a variável não existe no `.env` anterior. Para criar usuários localmente, defina `REGISTRATION_ENABLED=true` no `.env` e execute `docker compose up -d --wait auth-1 auth-2` (adicione `--build` se houver mudanças de código). Somente o valor exato `true` habilita cadastro; valores diferentes de `true`/`false` impedem a inicialização do Auth.
+
+`POST /api/auth/register` recebe JSON `{username,password}` e retorna 201 `{id,username}`. Username tem 3–32 caracteres ASCII minúsculos `[a-z0-9_]`; senha tem 12–128 pontos de código Unicode, preservada integralmente. Campos extras são rejeitados; corpo JSON exige UTF-8 válido e é limitado a 16 KiB. Hash Argon2id com salt aleatório (19 MiB, duas iterações, paralelismo 1); hash e senha não são retornados nem registrados. Cadastro desabilitado retorna 403, entrada inválida 400, username existente 409 e dependência indisponível 503, sempre com erro estruturado. As outras operações Auth continuam 501.
+
+Para provisionar contas fictícias, salve um arquivo local fora do Git, por exemplo `/tmp/scd-usuarios.json`:
+
+```json
+[
+  {"username":"demo_alice","password":"senha ficticia alice"},
+  {"username":"demo_bruno","password":"senha ficticia bruno"}
+]
+```
+
+Com cadastro habilitado e ambiente ativo:
+
+```sh
+npm run build --workspace @scd/auth
+npm run provision:users -- /tmp/scd-usuarios.json
+# Para outra porta: BASE_URL=http://localhost:18081 npm run provision:users -- /tmp/scd-usuarios.json
+```
+
+O script valida o arquivo inteiro antes de enviar requisições e usa exclusivamente a API pública de cadastro; não contorna a configuração. Reexecutar preserva contas existentes e informa conflitos: a senha fornecida para uma conta existente **não é verificada nem alterada**. Uma falha interrompe o processo sem reverter contas anteriormente criadas; a reexecução é segura. Use somente dados fictícios, mantenha o arquivo fora do repositório e remova-o após o uso. Depois, restaure `REGISTRATION_ENABLED=false` e recrie as réplicas Auth com o mesmo comando. Login será entregue no item seguinte.
+
+## Testes de cadastro e migrações
+
+```sh
+npm run typecheck
+npm run build
+npm run test:registration
+```
+
+O teste exige Docker ativo e cria um container PostgreSQL 17.6 temporário, porta aleatória ligada somente a 127.0.0.1, sem volumes da aplicação. Verifica migrações novas/existentes, execução concorrente, reexecução, rollback e checksums; cadastro, limites, Argon2id, conflito concorrente e provisionamento repetido. Remove apenas seu próprio container ao terminar. O smoke de infraestrutura continua cobrindo as operações ainda pendentes e a recusa atual do Chat.
 
 ## Verificação isolada de clone limpo
 
