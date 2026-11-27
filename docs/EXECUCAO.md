@@ -41,3 +41,10 @@ A execução para aqui conforme o recorte do usuário. R5/carga e R6/relatório/
 ## Nova autorização — qualidade antes do R5
 
 Em 27/11/2026, o usuário autorizou uma rodada de qualidade para organização, legibilidade, segregação de componentes frontend e responsabilidades backend, mantendo stack e funcionalidades. Executar quatro tarefas sequenciais conforme [QUALIDADE.md](QUALIDADE.md), cada uma com novo par de chats e revisão independente. Mantido o fluxo anterior de commits locais pelo principal após aprovação, sem push/PR/publicação. A autorização não inicia R5 nem R6.
+
+
+## Encerramento da rodada de qualidade — 27/11/2026
+
+[Rodada de qualidade](QUALIDADE.md) concluída em Q1–Q4, com oito chats novos conforme o padrão autorizado. Q1 `60bfe37`: formatação/lint e contratos consumidos; Q2 `68ba921`: aplicação/persistência/transporte e diagnóstico backend; Q3 `c7ff947`: componentes React, sincronização/tentativas/merge e cache de nomes; Q4 está no commit deste fechamento, com comando agregado, CI mínimo e mapa de manutenção. Cada tarefa teve aprovação técnica/documental independente e confirmação de encerramento antes do commit local pelo principal.
+
+A revisão final executou `npm ci` e `npm run verify:local` em cópia sem dist/segredos com Node 22.19.0/npm 10.9.3 explícitos: 66 testes, zero falhas/skips. Fase 1/privado, grupos e R4 completos foram executados e repetidos independentemente em Q3; Q4 preservou produção/testes/infra e herdou essas evidências sem repetição desnecessária. Workflow apenas versionado e conferido; não publicado/disparado no GitHub. Stacks de teste encerradas, volumes e recursos preexistentes preservados. Sem push/PR/publicação, R5 e R6 não iniciados.

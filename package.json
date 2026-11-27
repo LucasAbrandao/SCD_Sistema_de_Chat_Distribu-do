@@ -30,12 +30,14 @@
     "test:chat-groups-compose": "bash scripts/test-chat-groups-compose.sh",
     "test:web-groups-compose": "bash scripts/test-web-groups-compose.sh",
     "test:r4-i2": "bash scripts/test-r4-i2.sh",
-    "format": "prettier --write \"apps/web/src/**/*.{ts,tsx,css}\" \"apps/web/index.html\" \"services/*/src/**/*.ts\" \"packages/*/src/**/*.ts\" \"scripts/*.mjs\" \"tests/*.mjs\" \"package.json\" \"{apps,services,packages}/*/{package,tsconfig}.json\" \"tsconfig*.json\" \"eslint.config.mjs\" \".prettierrc.json\" \"tests/contract-guardrails.ts\" \"tests/tsconfig.contract-guardrails.json\"",
-    "format:check": "prettier --check \"apps/web/src/**/*.{ts,tsx,css}\" \"apps/web/index.html\" \"services/*/src/**/*.ts\" \"packages/*/src/**/*.ts\" \"scripts/*.mjs\" \"tests/*.mjs\" \"package.json\" \"{apps,services,packages}/*/{package,tsconfig}.json\" \"tsconfig*.json\" \"eslint.config.mjs\" \".prettierrc.json\" \"tests/contract-guardrails.ts\" \"tests/tsconfig.contract-guardrails.json\"",
+    "format": "prettier --write \"apps/web/src/**/*.{ts,tsx,css}\" \"apps/web/index.html\" \"services/*/src/**/*.ts\" \"packages/*/src/**/*.ts\" \"scripts/*.mjs\" \"tests/*.mjs\" \"package.json\" \"{apps,services,packages}/*/{package,tsconfig}.json\" \"tsconfig*.json\" \"eslint.config.mjs\" \".prettierrc.json\" \"tests/contract-guardrails.ts\" \"tests/tsconfig.contract-guardrails.json\" \".github/workflows/quality.yml\"",
+    "format:check": "prettier --check \"apps/web/src/**/*.{ts,tsx,css}\" \"apps/web/index.html\" \"services/*/src/**/*.ts\" \"packages/*/src/**/*.ts\" \"scripts/*.mjs\" \"tests/*.mjs\" \"package.json\" \"{apps,services,packages}/*/{package,tsconfig}.json\" \"tsconfig*.json\" \"eslint.config.mjs\" \".prettierrc.json\" \"tests/contract-guardrails.ts\" \"tests/tsconfig.contract-guardrails.json\" \".github/workflows/quality.yml\"",
     "lint": "eslint \"{apps/web/src,services/*/src,packages/*/src}/**/*.{ts,tsx}\" \"{scripts,tests}/*.mjs\" eslint.config.mjs tests/contract-guardrails.ts --max-warnings=0",
     "quality": "npm run format:check && npm run lint && npm run typecheck",
     "test:contract-guardrails": "npm run build --workspace @scd/contracts && npm run build --workspace @scd/security && tsc -p tests/tsconfig.contract-guardrails.json",
-    "test:diagnostics": "npm run build --workspace @scd/auth && npm run build --workspace @scd/chat && node --test tests/diagnostics.test.mjs"
+    "test:diagnostics": "npm run build --workspace @scd/auth && npm run build --workspace @scd/chat && node --test tests/diagnostics.test.mjs",
+    "test:local": "node --test --test-concurrency=1 tests/registration.test.mjs tests/authentication.test.mjs tests/chat-identity.test.mjs tests/chat-rest.test.mjs tests/diagnostics.test.mjs tests/auth-deadline.test.mjs tests/web-chat-controller.test.mjs",
+    "verify:local": "npm run quality && npm run build && npm run test:contract-guardrails && npm run test:local"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -62,6 +62,10 @@ Diagnósticos técnicos estruturados em stderr usam operação fixa, código lim
 
 Traefik expõe uma entrada na porta 8080, roteia `/api/auth`, `/api/chat` e `/socket.io` e serve a interface na raiz. Usar URLs relativas no navegador. Serviços internos e banco permanecem na rede Docker. A porta interna 8081 não é publicada no host e aceita somente a rota de resolução autenticada. Healthchecks orientam o encaminhamento para réplicas aptas, com falhas transitórias possíveis durante convergência; Traefik inicia sem depender da prontidão de todas as réplicas. Migrações são uma etapa única anterior à inicialização das réplicas.
 
+## Leitura e manutenção
+
+A ordem de leitura e os comandos de validação estão no [README](../README.md#leitura-e-manutenção). Contratos e segurança precedem a composição de cada serviço; transporte projeta erros, aplicação valida e coordena, persistência concentra SQL e transações e a integração de Chat consulta Auth. No web, sessão detém token e socket; `Chat.tsx` compõe controlador e componentes, e os módulos de sincronização, tentativas, merge e diretório mantêm o estado local. Preserve locks, cliente transacional único e publicação após commit ao alterar esses fluxos.
+
 ## Contratos e dados
 
 | Interface | Responsabilidade |

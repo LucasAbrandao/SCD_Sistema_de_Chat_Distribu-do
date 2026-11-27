@@ -4,7 +4,9 @@ Fase 1 de usuários/autenticação implementada: persistência, cadastro, login/
 
 ## Requisitos
 
-Git, Node.js 22.19.0 (npm 11) e Docker Engine com Compose v2.20+ ou Docker Desktop com containers Linux. Reserve a porta local 8080 e acesso ao npm/Docker Hub. No Windows, execute Docker Desktop ou use Docker Engine no WSL2. Não é necessário instalar PostgreSQL, Redis ou Traefik no host.
+Git, Node.js 22.19.0 (npm 10.9.3 na revisão Q4) e Docker Engine com Compose v2.20+ ou Docker Desktop com containers Linux. Reserve a porta local 8080 e acesso ao npm/Docker Hub. No Windows, execute Docker Desktop ou use Docker Engine no WSL2. Não é necessário instalar PostgreSQL, Redis ou Traefik no host.
+
+Para uma verificação agregada em instalação nova, execute `npm ci` e `npm run verify:local`. Ela reúne formatação, lint, tipos, build, guardrails e 66 testes Node: backend com PostgreSQL/Redis isolados, diagnósticos, prazo e controlador web. Exige Docker CLI e daemon acessível, além de acesso ao npm e ao Docker Hub para instalação e primeiras imagens; não inicia a stack Compose nem usa a porta 8080. `npm run test:local` executa as sete suítes após um build prévio. O agregado não substitui integrações Compose, navegador ou R4 e não mede carga.
 
 Os comandos de qualidade requerem Node.js 22.13 ou superior na série 22. Após `npm ci`, use `npm run quality` para conferir formatação, lint e tipos; `npm run format` aplica a formatação aos arquivos de código e configuração previstos, e `npm run format:check` apenas verifica. `npm run test:contract-guardrails` verifica exemplos positivos e negativos dos contratos e eventos usados pelo Chat.
 
@@ -27,6 +29,12 @@ SMOKE_USERS_FILE=/tmp/scd-usuarios.json npm run smoke
 Abra [http://localhost:8080](http://localhost:8080). `setup` gera `.env` com senha local aleatória e um par RSA em `secrets/`, preservando arquivos existentes. Não versionar esses arquivos. Auth usa a chave privada para emitir JWT RS256; Chat carrega exclusivamente a chave pública RSA (ao menos 2048 bits); chave inválida ou privada impede a inicialização. `.env.example` documenta a configuração sem segredos reais. Apenas Traefik publica porta, ligada a 127.0.0.1; nenhuma infraestrutura externa é criada.
 
 Se Docker estiver apenas no WSL, mantenha um terminal Ubuntu aberto e execute os comandos `docker compose ...` na mesma pasta (ou prefixe-os com `wsl -u root --` se o usuário Linux ainda não tiver acesso ao socket). O terminal mantém a distribuição ativa; encerrá-la pode parar também os containers. Node e npm podem rodar no PowerShell. Não compartilhe `node_modules` entre instalações Node Linux/Windows; o build Docker usa seu próprio `npm ci`.
+
+## Leitura e manutenção
+
+Comece por `packages/contracts/src/index.ts` e `packages/security/src/index.ts`; em cada serviço, leia `src/index.ts`, `transport`, `application` e `persistence`. Em Chat, `integration/auth-users.ts` resolve usuários no Auth. No web, siga `session.ts` → `chat/Chat.tsx` e componentes → `chat/controller.ts` → `synchronization.ts`, `attempts.ts`, `messages.ts` e `user-directory.ts`.
+
+Ao mudar contratos, atualize consumidores e validação runtime e execute `npm run verify:local` e as integrações afetadas. Regras e validação pertencem à aplicação, consultas de negócio e mapeamentos à persistência, apresentação aos componentes. Preserve o cliente único por transação, locks e fronteira de commit; transporte converte erros e publica após commit. Casos de uso não dependem de Express, Socket.IO ou status HTTP. Mudanças de interface ou recuperação exigem também os runners de navegador ou R4 pertinentes.
 
 ## Organização e operação
 
@@ -134,18 +142,9 @@ Por padrão o script encerra apenas seu projeto com `down`, preservando volumes.
 
 Depois de entrar, busque o username e abra uma conversa. A lista e o histórico são atualizados ao reconectar, recuperar foco e periodicamente. O envio indica persistência, não leitura. Se a confirmação não chegar, use **Tentar novamente** para repetir a mesma tentativa; enquanto desconectado, o envio fica indisponível. Atualizar a página exige novo login.
 
-`node --test tests/web-chat-controller.test.mjs` exercita sincronização simulada. Para `npm run test:web-chat`, suba um Compose **exclusivo**, habilite temporariamente cadastro nas réplicas Auth e informe `COMPOSE_PROJECT_NAME` e `BASE_URL`; o teste adiciona contas, conversas e mensagens fictícias diretamente ao banco isolado e grava capturas em `docs/evidencias/r2-i3`. Não execute contra dados da dupla. Restaure cadastro desabilitado e encerre o projeto sem remover volumes.
+`node --test tests/web-chat-controller.test.mjs` exercita sincronização simulada. Para `npm run test:web-chat`, suba um Compose **exclusivo**, habilite temporariamente cadastro nas réplicas Auth e informe `COMPOSE_PROJECT_NAME` e `BASE_URL`; o teste adiciona contas, conversas e mensagens fictícias diretamente ao banco isolado e por padrão grava capturas em `docs/evidencias/r2-i3`. Defina `WEB_CHAT_ARTIFACTS` para um diretório novo, sem substituir capturas históricas. Não execute contra dados da dupla. Restaure cadastro desabilitado e encerre o projeto sem remover volumes.
 
-Exemplo de execução isolada após `npm run setup` (escolha projeto e porta livres):
-
-```sh
-COMPOSE_PROJECT_NAME=scdwebtest PORT=18088 REGISTRATION_ENABLED=true docker compose up --build -d --wait
-COMPOSE_PROJECT_NAME=scdwebtest PORT=18088 BASE_URL=http://127.0.0.1:18088 npm run test:web-chat
-COMPOSE_PROJECT_NAME=scdwebtest PORT=18088 REGISTRATION_ENABLED=false docker compose up -d --wait auth-1 auth-2
-COMPOSE_PROJECT_NAME=scdwebtest PORT=18088 docker compose down
-```
-
-A variável `WEB_CHAT_ARTIFACTS` altera o diretório das capturas. O comando `down` preserva o volume desse projeto.
+Para preservar capturas históricas e usar chaves próprias, prefira a receita isolada em [Q3](docs/QUALIDADE_Q3.md#evidências-de-execução): gere par RSA e credenciais temporárias, use override Compose das secrets, `COMPOSE_ENV_FILES=/dev/null`, projeto e porta inéditos, `WEB_TEST_JWT_PRIVATE_KEY` correspondente e `WEB_CHAT_ARTIFACTS` em diretório ainda inexistente. Não sobrescreva secrets do checkout. Capturas e logs em `/tmp` são temporários, não evidências versionadas.
 
 ### Integração do chat privado
 
@@ -155,9 +154,9 @@ Após `npm run setup`, instalar Chromium com `npx playwright install chromium`. 
 COMPOSE_PROJECT_NAME=scdphase2 PORT=18090 BASE_URL=http://127.0.0.1:18090 npm run test:phase-two
 ```
 
-O comando recusa recursos existentes do projeto e porta ocupada; constrói a stack, executa a regressão da fase 1 e o fluxo privado em Chromium e pelo Traefik. Reinicia PostgreSQL e ambas as Chat com o mesmo volume, reexecuta migrações e compara histórico integral; testa retomada e novas mensagens. O cadastro é temporariamente habilitado. Ao fim encerra somente esse projeto sem `-v`, preservando seu volume, e remove as credenciais temporárias e as capturas do teste privado. As capturas da regressão R1 permanecem na pasta temporária informada pelo comando, sem o arquivo de credenciais. Não usar contra a stack da dupla. É reinício planejado local, não teste de tolerância a falhas de infraestrutura.
+O comando recusa recursos existentes do projeto e porta ocupada; constrói a stack, executa a regressão da fase 1 e o fluxo privado em Chromium e pelo Traefik. Reinicia PostgreSQL e ambas as Chat com o mesmo volume, reexecuta migrações e compara histórico integral; testa retomada e novas mensagens. O cadastro é temporariamente habilitado. Ao fim encerra somente esse projeto sem `-v`, preservando seu volume, e remove as credenciais temporárias e as capturas do teste privado. As capturas da regressão R1 permanecem na pasta temporária informada pelo comando, sem o arquivo de credenciais. Se `WEB_CHAT_ARTIFACTS` apontar para diretório inexistente, o runner o cria e preserva as capturas privadas. Não usar contra a stack da dupla. É reinício planejado local, não teste de tolerância a falhas de infraestrutura.
 
-Para suítes locais com processos e containers de banco isolados, execute `npm run test:registration`, `npm run test:authentication`, `npm run test:chat-identity`, `npm run test:chat-rest` e `npm run test:web-chat-controller`. Elas complementam a integração Compose; não substituem o comando acima.
+Para suítes locais isoladas, use `npm run verify:local`; elas complementam a integração Compose e não substituem o comando acima. `test:phase-two` já inclui a regressão da fase 1.
 
 ### Integração do backend de grupos
 
@@ -169,7 +168,7 @@ Para suítes locais com processos e containers de banco isolados, execute `npm r
 COMPOSE_PROJECT_NAME=scdgrupoteste PORT=18094 npm run test:chat-groups-compose
 ```
 
-O comando recusa recursos já associados ao projeto e porta ocupada, cria credenciais temporárias, habilita cadastro apenas nessa stack e publica portas efêmeras das duas Chat em localhost para testar distribuição. Ao terminar, encerra o projeto sem apagar o volume PostgreSQL; não altera `.env` nem as chaves locais. O teste reinicia PostgreSQL e Chat com o mesmo volume. Isso não comprova recuperação de falha de réplica. A interface permite criar grupos com participantes fixos e reutiliza o fluxo de mensagens privadas. Para executar a integração com Chromium, use `COMPOSE_PROJECT_NAME=scdteste PORT=18104 npm run test:web-groups-compose` com projeto e porta inéditos; o volume é preservado.
+O comando recusa recursos já associados ao projeto e porta ocupada, cria credenciais temporárias, habilita cadastro apenas nessa stack e publica portas efêmeras das duas Chat em localhost para testar distribuição. Ao terminar, encerra o projeto sem apagar o volume PostgreSQL; não altera `.env` nem as chaves locais. O teste reinicia PostgreSQL e Chat com o mesmo volume. Isso não comprova recuperação de falha de réplica. A interface permite criar grupos com participantes fixos e reutiliza o fluxo de mensagens privadas. Para executar a integração com Chromium, use `COMPOSE_PROJECT_NAME=scdteste PORT=18104 npm run test:web-groups-compose` com projeto e porta inéditos; o volume é preservado. `WEB_GROUP_ARTIFACTS` permite escolher um diretório novo para preservar capturas sem substituir as históricas.
 
 ### Réplicas nomeadas e diagnóstico local
 
