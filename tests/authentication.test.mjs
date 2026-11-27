@@ -54,6 +54,7 @@ test('R1 I2: real PostgreSQL and HTTP login, users and internal resolution', { t
     for (let attempt = 0; ; attempt++) { try { docker('exec', name, 'pg_isready', '-U', 'postgres'); break; } catch { if (attempt === 60) throw new Error('DB startup timeout'); await new Promise(resolve => setTimeout(resolve, 500)); } }
     const port = docker('port', name, '5432/tcp').split(':').at(-1);
     pool = new pg.Pool({ connectionString: `postgres://postgres:isolated-test-only@127.0.0.1:${port}/postgres`, connectionTimeoutMillis: 2000 });
+    for (let attempt = 0; ; attempt++) { try { await pool.query('SELECT 1'); await new Promise(resolve => setTimeout(resolve, 500)); await pool.query('SELECT 1'); break; } catch { if (attempt === 60) throw new Error('TCP DB startup timeout'); await new Promise(resolve => setTimeout(resolve, 500)); } }
     await migrate(pool); await migrate(pool);
     server = createApp(pool, true, authentication).listen(0, '127.0.0.1'); await once(server, 'listening');
     let base = `http://127.0.0.1:${server.address().port}`;

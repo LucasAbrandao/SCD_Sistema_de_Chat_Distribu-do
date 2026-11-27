@@ -5,6 +5,7 @@ import { createAdapter } from '@socket.io/redis-adapter';
 import { createServer } from 'node:http';
 import { createPublicKey } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { Conversations } from './persistence/conversations.js';
 import { createChatApp } from './transport/app.js';
 import { createIdentityVerifier, installSocketIdentity } from './transport/identity.js';
 const keyFile = readFileSync(process.env.JWT_PUBLIC_KEY_FILE ?? 'secrets/jwt-public.pem', 'utf8');
@@ -19,7 +20,7 @@ const app = createChatApp(verify, async () => {
   await pool.query('SELECT 1');
   if (!pub.isReady || !sub.isReady) throw new Error();
   await pub.ping();
-});
+}, new Conversations(pool), process.env.AUTH_INTERNAL_URL ?? 'http://auth-1:3000');
 const server = createServer(app);
 const io = new Server(server, { transports: ['websocket'], maxHttpBufferSize: 16384 });
 io.adapter(createAdapter(pub, sub));

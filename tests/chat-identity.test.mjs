@@ -13,6 +13,7 @@ import { createAdapter } from '@socket.io/redis-adapter';
 import { SignJWT } from 'jose';
 import { createApp } from '../services/auth/dist/transport/app.js';
 import { createAuthentication } from '../services/auth/dist/domain/authentication.js';
+import { Conversations } from '../services/chat/dist/persistence/conversations.js';
 import { createChatApp } from '../services/chat/dist/transport/app.js';
 import { createIdentityVerifier, installSocketIdentity } from '../services/chat/dist/transport/identity.js';
 import { migrate } from '../scripts/migrate.mjs';
@@ -49,7 +50,7 @@ test('R1 I3 real Auth → Chat, PostgreSQL, two Chat replicas and Redis', { time
     for (let attempt = 0; ; attempt++) { try { docker('exec', `${id}-db`, 'pg_isready', '-U', 'postgres'); break; } catch { if (attempt === 60) throw new Error('DB startup timeout'); await delay(500); } }
     const port = docker('port', `${id}-db`, '5432/tcp').split(':').at(-1);
     const redisPort = docker('port', `${id}-redis`, '6379/tcp').split(':').at(-1);
-    pool = new pg.Pool({ connectionString: `postgres://postgres:isolated-test-only@127.0.0.1:${port}/postgres` }); await migrate(pool);
+    pool = new pg.Pool({ connectionString: `postgres://postgres:isolated-test-only@127.0.0.1:${port}/postgres` }); for (let attempt = 0; ; attempt++) { try { await pool.query('SELECT 1'); break; } catch { if (attempt === 60) throw new Error('TCP DB startup timeout'); await delay(500); } } await migrate(pool);
     const auth = createApp(pool, true, createAuthentication(keys.privateKey)).listen(0, '127.0.0.1'); servers.push(auth); await once(auth, 'listening');
     const authBase = `http://127.0.0.1:${auth.address().port}`;
     const input = { username: 'identity_alice', password: 'fictional identity password' };
@@ -62,7 +63,7 @@ test('R1 I3 real Auth → Chat, PostgreSQL, two Chat replicas and Redis', { time
       const pub = createClient({ url: `redis://127.0.0.1:${redisPort}`, socket: { connectTimeout: 2000 } }); const sub = pub.duplicate(); clients.push(pub, sub);
       pub.on('error', () => {}); sub.on('error', () => {}); await Promise.all([pub.connect(), sub.connect()]);
       const verify = createIdentityVerifier(keys.publicKey);
-      const http = createServer(createChatApp(verify, async () => { await pool.query('SELECT 1'); await pub.ping(); assert.ok(sub.isReady); }));
+      const http = createServer(createChatApp(verify, async () => { await pool.query('SELECT 1'); await pub.ping(); assert.ok(sub.isReady); }, new Conversations(pool), authBase));
       const io = new Server(http, { transports: ['websocket'] }); ios.push(io); io.adapter(createAdapter(pub, sub)); installSocketIdentity(io, verify);
       http.listen(0, '127.0.0.1'); servers.push(http); await once(http, 'listening'); bases.push(`http://127.0.0.1:${http.address().port}`);
     }
@@ -75,7 +76,7 @@ test('R1 I3 real Auth → Chat, PostgreSQL, two Chat replicas and Redis', { time
         let delivered = false; let acked = false; socket.on('message:new', () => { delivered = true; });
         socket.emit('message:send', { conversationId: randomUUID(), senderId: randomUUID(), content: 'not implemented' }, () => { acked = true; });
         await delay(100); assert.equal(acked, false); assert.equal(delivered, false);
-        assert.deepEqual((await pool.query("SELECT tablename FROM pg_tables WHERE schemaname='chat'")).rows, []);
+        assert.equal((await pool.query('SELECT count(*)::int AS count FROM chat.messages')).rows[0].count, 0);
       }
       // Exercise the unchanged Redis adapter itself across the two socket servers.
       const remote = [...ios[1].sockets.sockets.values()][0];
@@ -103,12 +104,12 @@ test('R1 I3 real Auth → Chat, PostgreSQL, two Chat replicas and Redis', { time
       }
       await denied(bases[0]+'?token='+encodeURIComponent(accessToken), undefined);
     });
-    await t.test('health public, business HTTP authenticates before 501 and ignores query tokens', async () => {
+    await t.test('health public, business HTTP authenticates and ignores query tokens', async () => {
       for (const base of bases) {
         for (const path of ['/health/live', '/health/ready', '/api/chat/health']) assert.equal((await fetch(base+path)).status, 200);
         for (const [path, method] of [['/api/chat/conversations', 'GET'], ['/api/chat/conversations', 'POST'], [`/api/chat/conversations/${randomUUID()}/messages`, 'GET']]) {
           assert.equal((await fetch(base+path, { method })).status, 401);
-          const response = await fetch(base+path, { method, headers: { authorization: `Bearer ${accessToken}` } }); assert.equal(response.status, 501); assert.equal((await response.json()).error.code, 'NOT_IMPLEMENTED');
+          const response = await fetch(base+path, { method, headers: { authorization: `Bearer ${accessToken}` } }); assert.equal(response.status, method === 'POST' ? 400 : path.endsWith('/messages') ? 404 : 200);
         }
         assert.equal((await fetch(base+'/api/chat/conversations?token='+encodeURIComponent(accessToken))).status, 401);
       }

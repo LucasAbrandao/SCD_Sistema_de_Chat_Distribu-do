@@ -15,11 +15,21 @@ Atualizado em 26/11/2026. A e B são identificadores provisórios dos integrante
 | Testes e carga | A / B | pendente | 100 usuários, 20 grupos e medições |
 | Relatório e apresentação | Ambos | pendente | Até 10 páginas, URL do código e ensaio |
 
-**Agora** — Fase 1 (usuários e autenticação) autorizada em quatro itens sequenciais na branch `codex/roadmap-entrega`, conforme [FASE1.md](FASE1.md). R1 I1 concluído e aprovado na revisão independente; I2 concluído e aprovado na revisão independente; I3 concluído e aprovado na revisão independente; I4 concluído e aprovado na revisão independente. Executor e revisor independentes por item; commits locais pelo orquestrador após aprovação, sem push/PR.
+**Agora** — Execução de código R2–R4 autorizada em subetapas sequenciais, conforme [EXECUCAO.md](EXECUCAO.md). Base limpa R1 I4 `be38772`; R2 I1 concluído e aprovado; aguardando integração pelo principal. Cada subetapa terá novos chats planejador/revisor Sol 6.1 médio e executor Terra 6.1 médio.
 
-**Próximo passo** — Fase 1 encerrada em quatro entregas revisadas e commits locais na branch `codex/roadmap-entrega`. Fase 2 aguarda nova autorização; sem push ou PR.
+**Próximo passo** — Integrar R2 I1 aprovado e iniciar o planejamento do próximo item autorizado. Sem push/PR/publicação.
 
-**Parada desta etapa** — Encerrar após a fase 1; conversas e mensagens continuam pendentes. O repositório já possui o commit base `ec7ab11`; as referências abaixo à ausência de commit descrevem apenas o ambiente histórico de 20/11.
+**Limites** — Usuário delimitou R2–R4, sem R5/carga ou apresentação e sem novas perguntas. Seguir tolerância a falha de réplicas documentada e registrar limites da infraestrutura. Entrega informada para 30/11/2026. A tentativa anterior do R2 foi desfeita; suas evidências não são validação da nova execução.
+
+## R2 I1 — concluído
+
+Persistência e REST de conversas privadas implementados; envio, grupos e interface de conversa permanecem pendentes. Validação em 26/11/2026, Node 22.19.0 e Docker 29.6.1:
+
+- `npm run typecheck`, `npm run build`, `npm run test:registration` (12), `npm run test:authentication` (8) e `npm run test:chat-identity` (9) passaram. Na primeira tentativa, autenticação encontrou a corrida de inicialização PostgreSQL; a preparação agora aguarda TCP `SELECT 1` e passou na repetição.
+- `node --test tests/chat-rest.test.mjs` passou 11 testes, com PostgreSQL e Auth reais e duas instâncias HTTP no mesmo processo: upgrade R1 preservando credencial, concorrência, paginação de 106 conversas e 105 mensagens, bigint, autorização, URI/UTF-8 inválidos, Auth indisponível/inconsistente/lento, redirect e status inesperado, expiração, espera do pool, locks, statement timeout e descarte após timeout do cliente. A simulação de timeout do cliente usa 100 ms para provocar consulta pendente; produção usa 2000 ms.
+- Trigger adiada em PostgreSQL confirmou rollback ao expirar antes de commit. Um teste atrasa o retorno do commit no cliente e confirma 401 com dado durável e recuperação da mesma conversa com token vigente; não simula atraso do commit no servidor. O prazo é verificado antes do commit e sua conclusão pode produzir resultado incerto após expiração.
+- Compose isolado `scdterra2i1:18084`: build, migração, componentes saudáveis, criação e histórico pelo Traefik via `tests/chat-proxy.mjs`; `test:phase-one -- --keep-stack` passou smoke autenticado, navegador desktop/mobile, restart e migrações. Uma primeira invocação isolada do smoke parou após a parte pública por ausência de arquivo de contas; integração posterior executou o smoke completo. Stack encerrada com `down`, sem apagar volume.
+- Revisor independente repetiu tipos/build, REST 11/11 e integração fase 1 em projeto separado, incluindo smoke autenticado e navegador automatizado; rebuild final, proxy, oito componentes saudáveis e migração exit 0 aprovados; projeto `scdreview2i1:18085` encerrado com `down`, sem remover volume. Não revisou visualmente capturas nem executou clone limpo. Revisão encontrou e motivou correções em prazo/commit, redirects e HTTP 201 do Auth.
 
 ## Evidências executadas em 26/11/2026 — R1 I1
 

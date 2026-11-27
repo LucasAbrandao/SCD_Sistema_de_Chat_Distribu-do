@@ -19,8 +19,15 @@ try {
   assert.equal(response.status, 201); const user = await response.json();
   const login = await fetch(base+'/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(credentials) });
   assert.equal(login.status, 200); token = (await login.json()).accessToken;
+  const peerInput = { username: 'peer_'+randomUUID().replaceAll('-', '').slice(0,20), password: randomUUID() };
+  const peerResponse = await fetch(base+'/api/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(peerInput) });
+  assert.equal(peerResponse.status, 201); const peer = await peerResponse.json();
+  const created = await fetch(base+'/api/chat/conversations', { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ type: 'private', participantIds: [user.id, peer.id] }) });
+  assert.equal(created.status, 201); const conversation = await created.json();
+  const history = await fetch(base+`/api/chat/conversations/${conversation.id}/messages`, { headers: { authorization: `Bearer ${token}` } });
+  assert.equal(history.status, 200); assert.deepEqual((await history.json()).items, []);
   for (let i=0; i<12; i++) {
-    const http = await fetch(base+'/api/chat/conversations', { headers: { authorization: `Bearer ${token}` } }); assert.equal(http.status, 501);
+    const http = await fetch(base+'/api/chat/conversations', { headers: { authorization: `Bearer ${token}` } }); assert.equal(http.status, 200);
     const socket = io(base, { transports: ['websocket'], reconnection: false, autoConnect: false, auth: { token } });
     try { await connect(socket); } finally { socket.close(); }
   }

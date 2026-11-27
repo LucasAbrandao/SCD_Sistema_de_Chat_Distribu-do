@@ -25,6 +25,7 @@ export function protectHttp(verify: VerifyIdentity): express.RequestHandler {
       const identity = await verify(match[1]);
       if (expired(identity)) throw new Error();
       res.locals.identity = identity;
+      res.locals.token = match[1];
       next();
     } catch { res.status(401).json({ error: unauthenticated() }); }
   };

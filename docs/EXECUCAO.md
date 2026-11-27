@@ -1,0 +1,30 @@
+# Execução de código — R2 a R4
+
+Autorização de 26/11/2026: continuar R2, R3 e R4 em subetapas sequenciais. O usuário delimitou depois: não iniciar R5; testes de carga, relatório e apresentação serão planejados posteriormente. Não fazer novas perguntas; executar o código com as decisões já documentadas. Entrega informada para segunda-feira, 30/11/2026. Base inicial `be38772` (R1 I4), branch `codex/roadmap-entrega`. A tentativa anterior do R2 foi desfeita a pedido do usuário; suas implementações não compõem esta base.
+
+Cada subetapa tem dois chats novos e independentes: planejador/revisor GPT-6.1 Sol, esforço médio; executor GPT-6.1 Terra, esforço médio (Terra mais recente disponível). O seletor de velocidade não é exposto pela API de chats; modo rápido não pode ser confirmado por ela. O principal orquestra, confere os resultados e cria um commit local por subetapa aprovada. Sem push, PR ou publicação externa. Não reutilizar o par de uma subetapa na próxima.
+
+## Sequência
+
+| Fase | Subetapas previstas | Estado |
+|---|---|---|
+| R2 — privado | I1 persistência/REST; I2 envio/ack/eventos; I3 interface/sincronização; I4 integração/evidências | em andamento |
+| R3 — grupos | I1 regras/integração backend; I2 interface/validação de grupos | pendente |
+| R4 — réplicas/recuperação | I1 balanceamento interno/configuração de escala; I2 falhas/recuperação e medições | pendente |
+| R5 — testes/carga | Planejamento posterior solicitado pelo usuário; não iniciar | pendente |
+| R6 — entrega | Relatório/apresentação serão planejados posteriormente; não iniciar | pendente |
+
+O recorte das fases futuras será conferido no estado real antes de abrir seus chats. Só uma subetapa terá executor ativo; não editar os mesmos arquivos em paralelo. Planejador define o plano local antes do executor começar e passa a revisor somente leitura. Executor e revisor comunicam achados/correções diretamente entre si. Aprovação exige evidência independente e critérios cumpridos; consenso sem teste não comprova comportamento.
+
+## Limites e decisões externas
+
+- Preservar configurações, chaves e volumes existentes. Testes usam nomes/portas/recursos exclusivos e encerram containers sem apagar volumes da dupla.
+- Não restaurar automaticamente commits/arquivos da tentativa desfeita do R2. Conhecimentos sobre casos de falha podem orientar novos testes.
+- Não executar o verificador de clone limpo histórico que cria commits auxiliares; na fase R6, adaptá-lo para não criar commits.
+- Não há definição adicional da professora além do enunciado. Usuário orientou seguir sem novas perguntas. Implementar e medir o escopo documentado: falha de réplicas de aplicação em uma máquina; registrar os pontos únicos de falha sem declarar tolerância integral de infraestrutura.
+- Entrega informada: segunda-feira 30/11/2026. Duração da apresentação não informada; apresentação está fora desta execução.
+- Acesso público ao repositório/túnel e envio à professora não são autorizados por esta execução.
+
+## Evidências
+
+Estado atual e referências curtas em `PROGRESSO.md`; planos específicos em `R2_I1.md` etc. Comandos planejados não devem ser registrados como executados. O principal confere diff, arquivos novos, estado dos chats e aprovação antes do commit. Chat executor confirma encerramento de todas as edições para evitar corrida com o commit.

@@ -1,6 +1,6 @@
 # Sistema de chat distribuído
 
-Fase 1 de usuários/autenticação implementada: persistência, cadastro, login/JWT, consultas protegidas e interface responsiva. Chat autentica HTTP e Socket.IO. Conversas e mensagens permanecem pendentes na fase 2. Consulte [arquitetura](docs/ARQUITETURA.md), [contratos](docs/CONTRATOS.md) e [progresso](docs/PROGRESSO.md).
+Fase 1 de usuários/autenticação implementada: persistência, cadastro, login/JWT, consultas protegidas e interface responsiva. Chat autentica HTTP e Socket.IO. R2 I1 acrescenta criação/listagem de conversas privadas e leitura autorizada de histórico; envio e interface de conversas permanecem pendentes. Consulte [arquitetura](docs/ARQUITETURA.md), [contratos](docs/CONTRATOS.md) e [progresso](docs/PROGRESSO.md).
 
 ## Requisitos
 
@@ -30,7 +30,7 @@ Se Docker estiver apenas no WSL, mantenha um terminal Ubuntu aberto e execute os
 
 - `apps/web`: React/Vite, login responsivo, sessão em memória e estado da conexão autenticada; imagem Nginx.
 - `services/auth` e `services/chat`: processos Express separados; Chat prepara Socket.IO e adaptador Redis. Auth separa transporte em `src/transport`, regras em `src/domain` e SQL em `src/persistence`; `src/index.ts` configura o processo.
-- `packages/contracts`: tipos públicos REST e eventos; `docs/CONTRATOS.md` distingue Auth implementado das operações Chat previstas.
+- `packages/contracts`: tipos públicos REST e eventos; `docs/CONTRATOS.md` distingue operações implementadas das previstas.
 - `docs`: arquitetura, contratos e progresso; `docs/enunciado` guarda o PDF original da professora.
 - `infra`: Nginx e configuração dinâmica de Traefik via arquivo, sem acesso ao socket Docker.
 - `tests/smoke.mjs`: verifica interface, duas réplicas por serviço, healthchecks, login real e inválido 401, API interna não exposta, Chat 401 sem token, socket válido e recusa do handshake sem identidade pelo proxy. Exige `SMOKE_USERS_FILE` apontando para o JSON fictício provisionado.
@@ -85,7 +85,7 @@ O script valida o arquivo inteiro antes de enviar requisições e usa exclusivam
 
 ## Identidade no Chat (R1 I3)
 
-HTTP de negócio `/api/chat/*` exige um único header Bearer válido; healthchecks continuam públicos. Sem identidade retorna 401 `UNAUTHENTICATED`; token válido alcança 501 `NOT_IMPLEMENTED` nas rotas de conversas/histórico. Nenhuma conversa/mensagem é persistida ou publicada neste item.
+HTTP de negócio `/api/chat/*` exige um único header Bearer válido; healthchecks continuam públicos. Sem identidade retorna 401 `UNAUTHENTICATED`; token válido permite criar e listar conversas privadas e consultar seu histórico. Grupo, envio e publicação de mensagens ainda não estão implementados. Use `npm run test:chat-rest` para executar a integração isolada com PostgreSQL e Auth reais.
 
 Conecte Socket.IO com `transports:['websocket']` e `auth:{token:accessToken}`. Falha no handshake retorna `connect_error` com `data:{code:"UNAUTHENTICATED",message,requestId}`. A identidade verificada fica em `socket.data.identity` no servidor. Nenhuma sala de conversa ou usuário é associada nesta fase. O timer emite `auth:expired` e desconecta; é removido ao encerrar o socket. Uma checagem adicional antes de processar cada pacote impede aceitar eventos expirados se o event loop atrasar o timer. Um novo login e uma nova conexão são necessários após expiração; logout não revoga tokens emitidos.
 

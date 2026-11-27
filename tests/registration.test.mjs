@@ -30,9 +30,10 @@ test('R1 I1: PostgreSQL real isolado, migrações, cadastro e provisionamento', 
     }
     const port = docker('port', name, '5432/tcp').split(':').at(-1);
     pool = new pg.Pool({ connectionString: `postgres://postgres:isolated-test-only@127.0.0.1:${port}/postgres`, connectionTimeoutMillis: 2000 });
+    for (let attempt = 0; ; attempt++) { try { await pool.query('SELECT 1'); break; } catch { if (attempt === 60) throw new Error('TCP DB startup timeout'); await new Promise(resolve => setTimeout(resolve, 500)); } }
     await t.test('fresh, concurrent runners and reexecution preserve records and versions', async () => {
       await Promise.all([migrate(pool), migrate(pool)]);
-      assert.equal((await pool.query('SELECT * FROM public.scd_migrations')).rowCount, 3);
+      assert.equal((await pool.query('SELECT * FROM public.scd_migrations')).rowCount, 4);
       await pool.query("INSERT INTO auth.users VALUES ('00000000-0000-4000-8000-000000000001','preserved','opaque-legacy-hash')");
       await migrate(pool);
       assert.equal((await pool.query('SELECT * FROM auth.users')).rowCount, 1);
@@ -42,10 +43,10 @@ test('R1 I1: PostgreSQL real isolado, migrações, cadastro e provisionamento', 
       await pool.query('DROP SCHEMA auth CASCADE; DROP SCHEMA chat CASCADE; DROP TABLE public.scd_migrations; CREATE SCHEMA auth; CREATE SCHEMA chat; CREATE TABLE chat.legacy_marker(id integer); INSERT INTO chat.legacy_marker VALUES (7)');
       await migrate(pool);
       assert.deepEqual((await pool.query('SELECT * FROM chat.legacy_marker')).rows, [{ id: 7 }]);
-      assert.equal((await pool.query('SELECT * FROM public.scd_migrations')).rowCount, 3);
+      assert.equal((await pool.query('SELECT * FROM public.scd_migrations')).rowCount, 4);
     });
     await t.test('unexpected incompatible users table is preserved and stops migration without recording success', async () => {
-      await pool.query("DROP TABLE auth.users; DELETE FROM public.scd_migrations; CREATE TABLE auth.users(marker text); INSERT INTO auth.users VALUES ('legacy data')");
+      await pool.query("DROP TABLE auth.users; DROP SCHEMA chat CASCADE; DELETE FROM public.scd_migrations; CREATE TABLE auth.users(marker text); INSERT INTO auth.users VALUES ('legacy data')");
       await assert.rejects(migrate(pool));
       assert.deepEqual((await pool.query('SELECT * FROM auth.users')).rows, [{ marker: 'legacy data' }]);
       assert.equal((await pool.query("SELECT * FROM public.scd_migrations WHERE version='002_users.sql'")).rowCount, 0);
