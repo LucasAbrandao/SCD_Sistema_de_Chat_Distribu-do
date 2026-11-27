@@ -27,7 +27,7 @@ x-chat: &chat
   environment:
     DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?options=-csearch_path%3Dchat
     REDIS_URL: redis://redis:6379
-    AUTH_INTERNAL_URL: http://auth-1:3000
+    AUTH_INTERNAL_URL: http://traefik:8081
     JWT_PUBLIC_KEY_FILE: /run/secrets/jwt_public
     JWT_ISSUER: scd-auth
     JWT_AUDIENCE: scd-chat
@@ -77,16 +77,11 @@ services:
     image: traefik:v3.6.1
     command:
       - --entrypoints.web.address=:80
+      - --entrypoints.internal.address=:8081
       - --providers.file.filename=/etc/traefik/routes.yaml
       - --ping=true
     ports: ['127.0.0.1:${PORT:-8080}:80']
     volumes: ['./infra/routes.yaml:/etc/traefik/routes.yaml:ro']
-    depends_on:
-      auth-1: { condition: service_healthy }
-      auth-2: { condition: service_healthy }
-      chat-1: { condition: service_healthy }
-      chat-2: { condition: service_healthy }
-      web: { condition: service_healthy }
     healthcheck:
       test: [CMD, traefik, healthcheck, --ping]
       interval: 10s

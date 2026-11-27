@@ -9,6 +9,7 @@ import { parseUserSearch, parseUserIds } from '../domain/users.js';
 import { UserRepository } from '../persistence/users.js';
 export function createApp(pool: pg.Pool, registrationEnabled = false, authentication: Authentication) {
   const app = express();
+  app.use((_req, res, next) => { res.set('X-SCD-Instance', hostname()); next(); });
   app.get('/health/live', (_req, res) => res.json({ status: 'ok', service: 'auth', instance: hostname() }));
   app.get(['/health/ready', '/api/auth/health'], async (_req, res) => {
     try { await pool.query('SELECT 1'); res.json({ status: 'ok', service: 'auth', instance: hostname() }); }

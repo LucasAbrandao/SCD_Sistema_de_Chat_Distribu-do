@@ -5,6 +5,10 @@ http:
       service: auth
       entryPoints: [web]
       priority: 100
+    auth-internal:
+      rule: Path(`/internal/users/resolve`)
+      service: auth
+      entryPoints: [internal]
     chat:
       rule: PathPrefix(`/api/chat`) || PathPrefix(`/socket.io`)
       service: chat

@@ -7,8 +7,10 @@ import { checkExpiry, creation, HttpError, invalid, pagination, uuid } from '../
 import { resolveUsers } from '../integration/auth-users.js';
 import type { Conversations } from '../persistence/conversations.js';
 
-export function createChatApp(verify: VerifyIdentity, ready: () => Promise<void>, conversations?: Conversations, authUrl = '') {
+export function createChatApp(verify: VerifyIdentity, ready: () => Promise<void>, conversations?: Conversations, authUrl = '', diagnostics?: () => { instance: string; current: number; accepted: number }) {
   const app = express();
+  app.use((_req, res, next) => { res.set('X-SCD-Instance', hostname()); next(); });
+  app.get('/diagnostics/sockets', (_req, res) => diagnostics ? res.json(diagnostics()) : res.sendStatus(404));
   app.get('/health/live', (_req, res) => res.json({ status: 'ok', service: 'chat', instance: hostname() }));
   app.get(['/health/ready', '/api/chat/health'], async (_req, res) => {
     try { await ready(); res.json({ status: 'ok', service: 'chat', instance: hostname() }); }

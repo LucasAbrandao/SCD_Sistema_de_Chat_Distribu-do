@@ -11,11 +11,11 @@ Atualizado em 27/11/2026. A e B são identificadores provisórios dos integrante
 | Ambiente e contratos | Ambos | concluído | Build, tipos, oito componentes saudáveis, migração exit 0 e smoke aprovados também em clone limpo local |
 | Auth, interface e chat privado | A / B | concluído | Fases 1 e 2 validadas; evidências R2 I4 abaixo |
 | Grupos e autorização | A / B | concluído | R3 I1 e I2 concluídos e aprovados |
-| Réplicas e recuperação | B / A | pendente | Entrega entre instâncias e retomada após queda |
+| Réplicas e recuperação | B / A | em andamento | Entrega entre instâncias e retomada após queda |
 | Testes e carga | A / B | pendente | 100 usuários, 20 grupos e medições |
 | Relatório e apresentação | Ambos | pendente | Até 10 páginas, URL do código e ensaio |
 
-**Agora** — R2 e R3 concluídos e aprovados. Execução de código R2–R4 em subetapas sequenciais, conforme [EXECUCAO.md](EXECUCAO.md); R4 em planejamento. Cada subetapa usa novos chats Sol 6.1 médio (planejamento/revisão) e Terra 6.1 médio (execução).
+**Agora** — R2 e R3 concluídos e aprovados. Execução de código R2–R4 em subetapas sequenciais, conforme [EXECUCAO.md](EXECUCAO.md); R4 I1 concluído e aprovado em revisão independente; R4 integral segue em andamento. Cada subetapa usa novos chats Sol 6.1 médio (planejamento/revisão) e Terra 6.1 médio (execução).
 
 ### R3 I2 — interface de grupos (concluído e aprovado)
 
@@ -25,7 +25,9 @@ Interface implementada e aprovada em revisão independente. `npm run typecheck`,
 
 Em 27/11/2026, tipos, build, `test:chat-identity` (11 testes) e `test:chat-rest` (11 testes) passaram. Auth, PostgreSQL e Redis reais e duas instâncias Chat no mesmo processo exercitaram grupo, terceiro externo, eventos entre instâncias e sessões, nomes Unicode, rollback induzido, Auth inconsistente/lento, grupos idênticos distintos e idempotência cruzada. Grupo de 100 teve todos os membros listados com JWT de teste e o último autenticou no Auth e enviou; não é teste de carga simultânea. Compose isolado `scdterra3i1:18094` construiu os entrypoints, validou três remetentes e externo, histórico e privado e comparou dados após reinício planejado de PostgreSQL e ambas Chat. Projeto encerrado sem apagar volume. O runner final `scdterra3i1e:18094` também comprovou nova mensagem após restart. Revisor independente repetiu tipos, build, identity e REST (22/22), inspeção Unicode, sintaxe e diff, e Compose final `scdreview3i1c:18100`, aprovado incluindo envio após restart; ambos os projetos foram encerrados sem remover volumes. As tentativas anteriores do revisor `scdreview3i1` e `scdreview3i1b` falharam no teste de reconexão pós-restart; corrigiram-se projeto fixo e guardas, prazo/prontidão e reconsulta de portas efêmeras. Foram falhas do teste, não evidência de falha de produção. Interface de grupos permanece pendente; alta disponibilidade e carga não foram validadas neste item.
 
-**Próximo passo** — Iniciar R4 I1: balanceamento interno e configuração reproduzível de réplicas. Sem push/PR/publicação.
+**R4 I1 — concluído e aprovado** — Balanceamento interno de Auth, seleção independente de réplicas e diagnóstico local implementados. Tipos, build, REST/identity (11/11 cada), prazo total de 2 s (2/2) e integração isolada `scdr4i1executor1132:19442` passaram; queda alternada de Auth, mensagens entre instâncias e isolamento foram observados. Medidas e limites em [R4 I1](R4_I1.md). Revisor repetiu tipos, build, prazo e integração isolada `scdr4i1review1141:18141`, aprovando; detalhes e tempos estão no plano. Cadastro restaurado e stacks encerradas sem remover volumes. R4 I2 e interpretação de disponibilidade seguem pendentes.
+
+**Próximo passo** — R4 I2 cobre recuperação de Chat e falhas de dependências. Sem push/PR/publicação.
 
 **Limites** — Usuário delimitou R2–R4, sem R5/carga ou apresentação e sem novas perguntas. Seguir tolerância a falha de réplicas documentada e registrar limites da infraestrutura. Entrega informada para 30/11/2026. A tentativa anterior do R2 foi desfeita; suas evidências não são validação da nova execução.
 

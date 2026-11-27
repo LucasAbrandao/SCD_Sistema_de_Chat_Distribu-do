@@ -44,7 +44,7 @@ docker compose run --rm migrate
 docker compose down
 ```
 
-`down` preserva o volume PostgreSQL. Não executar `down -v` em dados que devam ser preservados. Para reiniciar, use `docker compose up -d --wait`; para reconstruir, `npm run up`. Rotas públicas `/api/auth`, `/api/chat`, `/socket.io` e `/` preservam os prefixos; `/internal` não é exposto como API. Healthchecks do proxy retiram instâncias não aptas. A URL interna de Auth está preparada para a primeira réplica; balanceamento da consulta interna será entregue no marco de réplicas antes dos testes de falha.
+`down` preserva o volume PostgreSQL. Não executar `down -v` em dados que devam ser preservados. Para reiniciar, use `docker compose up -d --wait`; para reconstruir, `npm run up`. Rotas públicas `/api/auth`, `/api/chat`, `/socket.io` e `/` preservam os prefixos; `/internal` não é exposto como API. Healthchecks do proxy retiram instâncias não aptas. Chat resolve usuários pelo entrypoint interno do Traefik, balanceado entre as Auth; a detecção de falha pode causar erros transitórios.
 
 Se `up --wait` falhar, confira `docker compose ps -a` e logs. Se a porta estiver ocupada, altere `PORT` no `.env` e use `BASE_URL` correspondente no smoke. Se houver acesso negado ao socket Docker no WSL, use um terminal com acesso ao daemon ou solicite ao administrador a configuração do usuário. Não registre o conteúdo do `.env` nos logs de evidência.
 
@@ -166,3 +166,11 @@ COMPOSE_PROJECT_NAME=scdgrupoteste PORT=18094 npm run test:chat-groups-compose
 ```
 
 O comando recusa recursos já associados ao projeto e porta ocupada, cria credenciais temporárias, habilita cadastro apenas nessa stack e publica portas efêmeras das duas Chat em localhost para testar distribuição. Ao terminar, encerra o projeto sem apagar o volume PostgreSQL; não altera `.env` nem as chaves locais. O teste reinicia PostgreSQL e Chat com o mesmo volume. Isso não comprova recuperação de falha de réplica. A interface permite criar grupos com participantes fixos e reutiliza o fluxo de mensagens privadas. Para executar a integração com Chromium, use `COMPOSE_PROJECT_NAME=scdteste PORT=18104 npm run test:web-groups-compose` com projeto e porta inéditos; o volume é preservado.
+
+### Réplicas nomeadas e diagnóstico local
+
+Com a stack já iniciada e migrações concluídas, `scripts/replicas.sh 1 2` seleciona uma Chat e duas Auth; `scripts/replicas.sh 2 1` seleciona duas Chat e uma Auth; `scripts/replicas.sh 2 2` restaura ambas. Os argumentos são Chat e Auth, respectivamente. Para projetos ou overrides, informe as opções do Compose em `SCD_COMPOSE_OPTIONS` (sem espaços nos caminhos), por exemplo `SCD_COMPOSE_OPTIONS="-p scdteste -f compose.yaml -f /tmp/override.yaml" scripts/replicas.sh 1 2`. Aguarde saúde e convergência dos healthchecks do proxy antes de testar. Parar uma Chat desconecta seus sockets. Alternar Chat preserva Auth e dados; não é autoscaling. Uma terceira réplica exige declarar outro serviço nomeado, incluí-lo no pool de `infra/routes.yaml` e ajustar scripts de seleção e evidência.
+
+Respostas de Auth e Chat trazem `X-SCD-Instance`. `GET /diagnostics/sockets`, acessível apenas diretamente na rede Docker da Chat, retorna instância, sockets autenticados atuais e conexões aceitas acumuladas locais. Não contém dados de usuários. O endpoint não é roteado publicamente. A porta 8081 interna do Traefik não é publicada no host; sua única rota resolve usuários e exige JWT. PostgreSQL, Redis, Traefik e host permanecem pontos únicos de falha.
+
+Para repetir a integração R4 I1, use projeto e porta inéditos: `COMPOSE_PROJECT_NAME=scdr4teste PORT=18120 bash scripts/test-r4-i1.sh`. O runner recusa colisões, cria credenciais temporárias, usa sockets pelo proxy e publica portas efêmeras de Chat apenas para diagnóstico. Restaura cadastro desabilitado, encerra sem `-v` e preserva o volume isolado. Não representa carga nem recuperação de Chat.

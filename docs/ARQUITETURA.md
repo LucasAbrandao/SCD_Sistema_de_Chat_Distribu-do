@@ -44,15 +44,17 @@ flowchart TD
     A2 --> DB
     C1 --> DB
     C2 --> DB
+    C1 --> P
+    C2 --> P
     C1 <--> R[(Redis)]
     C2 <--> R
 ```
 
-Auth é proprietário dos usuários e credenciais. Chat é proprietário das conversas, membros e mensagens. Cada serviço possui seu esquema e suas migrações. Chat consulta a API interna de usuários para validar participantes, com timeout e erro explícito se Auth estiver indisponível. As réplicas compartilham o estado persistido e executam a mesma versão da aplicação.
+Auth é proprietário dos usuários e credenciais. Chat é proprietário das conversas, membros e mensagens. Cada serviço possui seu esquema e suas migrações. Chat consulta a API interna de usuários pelo entrypoint privado do Traefik, balanceado entre as Auth, com prazo total de dois segundos e erro explícito se Auth estiver indisponível. As réplicas compartilham o estado persistido e executam a mesma versão da aplicação.
 
 Organização prevista do monorepo: `apps/web`, `services/auth`, `services/chat`, `packages/contracts` e `tests`. Cada serviço separa transporte HTTP/socket, regras de negócio e persistência. Compartilhar contratos de entrada e saída, mantendo as regras nos serviços responsáveis. `packages/security` compartilha somente a verificação técnica de JWT; Auth deriva a chave pública da privada local, enquanto Chat recebe exclusivamente a pública para HTTP e handshake. O timer encerra sockets expirados; cada pacote revalida o prazo. O Chat associa sockets às salas de usuário derivadas do JWT e publica mensagens privadas e de grupo após o commit. A interface mantém JWT somente em memória, usa HTTP relativo e Socket.IO WebSocket com `auth.token`. Logout/expiração/HTTP 401/handshake não autenticado limpam a sessão e o socket. Cada tentativa possui uma geração; callbacks e respostas antigas não podem alterar a nova sessão. O prazo do JWT é observado por timer e também ao recuperar foco/visibilidade, cobrindo suspensão de abas. Atualizar a página exige novo login; não há refresh nem revogação no logout.
 
-Traefik expõe uma entrada na porta 8080, roteia `/api/auth`, `/api/chat` e `/socket.io` e serve a interface na raiz. Usar URLs relativas no navegador. Serviços internos e banco permanecem na rede Docker. Healthchecks orientam o encaminhamento para réplicas aptas. Migrações são uma etapa única anterior à inicialização das réplicas.
+Traefik expõe uma entrada na porta 8080, roteia `/api/auth`, `/api/chat` e `/socket.io` e serve a interface na raiz. Usar URLs relativas no navegador. Serviços internos e banco permanecem na rede Docker. A porta interna 8081 não é publicada no host e aceita somente a rota de resolução autenticada. Healthchecks orientam o encaminhamento para réplicas aptas, com falhas transitórias possíveis durante convergência; Traefik inicia sem depender da prontidão de todas as réplicas. Migrações são uma etapa única anterior à inicialização das réplicas.
 
 ## Contratos e dados
 

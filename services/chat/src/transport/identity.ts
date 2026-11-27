@@ -33,7 +33,7 @@ export function protectHttp(verify: VerifyIdentity): express.RequestHandler {
   };
 }
 
-export function installSocketIdentity(io: Server, verify: VerifyIdentity, conversations: Conversations) {
+export function installSocketIdentity(io: Server, verify: VerifyIdentity, conversations: Conversations, onAccepted: () => void = () => {}) {
   io.use(async (socket, next) => {
     try {
       const token: unknown = socket.handshake.auth?.token;
@@ -51,6 +51,7 @@ export function installSocketIdentity(io: Server, verify: VerifyIdentity, conver
     socket.once('disconnect', () => clearTimeout(timer));
     // Verification is asynchronous: check again before room association or any event.
     if (expired(identity)) { expire(); return; }
+    onAccepted();
     timer = setTimeout(expire, identity.exp * 1000 - Date.now());
     timer.unref();
     socket.use((_packet, next) => {
