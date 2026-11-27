@@ -1,16 +1,16 @@
+import { newCorrelation, report, type Sink } from '../diagnostics.js';
 import type express from 'express';
 import type { ChatServer } from './socket-types.js';
-import { randomUUID } from 'node:crypto';
 import { createTokenVerifier, type Identity } from '@scd/security';
 import type { KeyObject } from 'node:crypto';
-import type { Conversations } from '../persistence/conversations.js';
+import type { Conversations } from '../application/conversations.js';
 import { installMessages } from './messages.js';
 
 const message = 'Autenticação necessária.';
-const unauthenticated = (): import('@scd/contracts').ApiError['error'] => ({
+const unauthenticated = (requestId: string): import('@scd/contracts').ApiError['error'] => ({
   code: 'UNAUTHENTICATED',
   message,
-  requestId: randomUUID(),
+  requestId,
 });
 const expired = (identity: Identity) => Date.now() >= identity.exp * 1000;
 
@@ -26,7 +26,7 @@ export function createIdentityVerifier(publicKey: KeyObject) {
 export type VerifyIdentity = ReturnType<typeof createIdentityVerifier>;
 
 // Future business handlers obtain identity from res.locals, never the request body.
-export function protectHttp(verify: VerifyIdentity): express.RequestHandler {
+export function protectHttp(verify: VerifyIdentity, sink?: Sink): express.RequestHandler {
   return async (req, res, next) => {
     res.set('Cache-Control', 'no-store');
     try {
@@ -43,7 +43,8 @@ export function protectHttp(verify: VerifyIdentity): express.RequestHandler {
       res.locals.token = match[1];
       next();
     } catch {
-      res.status(401).json({ error: unauthenticated() });
+      report(res.locals.operation, 'UNAUTHENTICATED', res.locals.requestId, sink);
+      res.status(401).json({ error: unauthenticated(res.locals.requestId) });
     }
   };
 }
@@ -53,6 +54,7 @@ export function installSocketIdentity(
   verify: VerifyIdentity,
   conversations: Conversations,
   onAccepted: () => void = () => {},
+  sink?: Sink,
 ) {
   io.use(async (socket, next) => {
     try {
@@ -63,7 +65,9 @@ export function installSocketIdentity(
       socket.data.identity = identity;
       next();
     } catch {
-      next(Object.assign(new Error(message), { data: unauthenticated() }));
+      const requestId = newCorrelation();
+      report('handshake', 'UNAUTHENTICATED', requestId, sink);
+      next(Object.assign(new Error(message), { data: unauthenticated(requestId) }));
     }
   });
   io.on('connection', (socket) => {
@@ -90,6 +94,6 @@ export function installSocketIdentity(
       next();
     });
     void socket.join(`user:${identity.sub}`);
-    installMessages(io, socket, conversations);
+    installMessages(io, socket, conversations, sink);
   });
 }

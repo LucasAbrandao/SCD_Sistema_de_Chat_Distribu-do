@@ -7,7 +7,7 @@ import pg from 'pg';
 import { SignJWT, decodeJwt, decodeProtectedHeader } from 'jose';
 import { createTokenVerifier } from '@scd/security';
 import { createApp } from '../services/auth/dist/transport/app.js';
-import { createAuthentication } from '../services/auth/dist/domain/authentication.js';
+import { createAuthentication } from '../services/auth/dist/application/authentication.js';
 import { migrate } from '../scripts/migrate.mjs';
 const keys = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const authentication = createAuthentication(keys.privateKey);

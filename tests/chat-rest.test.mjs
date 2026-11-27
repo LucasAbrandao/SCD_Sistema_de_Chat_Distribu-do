@@ -12,10 +12,10 @@ import { pathToFileURL } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import pg from 'pg';
 import { createApp } from '../services/auth/dist/transport/app.js';
-import { createAuthentication } from '../services/auth/dist/domain/authentication.js';
+import { createAuthentication } from '../services/auth/dist/application/authentication.js';
 import { createChatApp } from '../services/chat/dist/transport/app.js';
 import { createIdentityVerifier } from '../services/chat/dist/transport/identity.js';
-import { Conversations } from '../services/chat/dist/persistence/conversations.js';
+import { Conversations } from '../services/chat/dist/application/conversations.js';
 import { migrate } from '../scripts/migrate.mjs';
 
 async function shortExpiry() {

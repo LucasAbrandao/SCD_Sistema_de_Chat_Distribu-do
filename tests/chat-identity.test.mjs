@@ -12,8 +12,8 @@ import { io as client } from 'socket.io-client';
 import { createAdapter } from '@socket.io/redis-adapter';
 import { SignJWT } from 'jose';
 import { createApp } from '../services/auth/dist/transport/app.js';
-import { createAuthentication } from '../services/auth/dist/domain/authentication.js';
-import { Conversations } from '../services/chat/dist/persistence/conversations.js';
+import { createAuthentication } from '../services/auth/dist/application/authentication.js';
+import { Conversations } from '../services/chat/dist/application/conversations.js';
 import { createChatApp } from '../services/chat/dist/transport/app.js';
 import {
   createIdentityVerifier,

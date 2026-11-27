@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { validateRegistration } from '../services/auth/dist/domain/registration.js';
+import { validateRegistration } from '../services/auth/dist/application/validation.js';
 
 export async function provisionUsers(users, baseUrl = 'http://localhost:8080') {
   if (!Array.isArray(users) || users.length === 0)

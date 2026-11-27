@@ -9,7 +9,7 @@ import { once } from 'node:events';
 import pg from 'pg';
 import argon2 from 'argon2';
 import { generateKeyPairSync } from 'node:crypto';
-import { createAuthentication } from '../services/auth/dist/domain/authentication.js';
+import { createAuthentication } from '../services/auth/dist/application/authentication.js';
 const authentication = createAuthentication(
   generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey,
 );

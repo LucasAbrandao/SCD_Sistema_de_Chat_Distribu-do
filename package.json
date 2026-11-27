@@ -34,7 +34,8 @@
     "format:check": "prettier --check \"apps/web/src/**/*.{ts,tsx,css}\" \"apps/web/index.html\" \"services/*/src/**/*.ts\" \"packages/*/src/**/*.ts\" \"scripts/*.mjs\" \"tests/*.mjs\" \"package.json\" \"{apps,services,packages}/*/{package,tsconfig}.json\" \"tsconfig*.json\" \"eslint.config.mjs\" \".prettierrc.json\" \"tests/contract-guardrails.ts\" \"tests/tsconfig.contract-guardrails.json\"",
     "lint": "eslint \"{apps/web/src,services/*/src,packages/*/src}/**/*.{ts,tsx}\" \"{scripts,tests}/*.mjs\" eslint.config.mjs tests/contract-guardrails.ts --max-warnings=0",
     "quality": "npm run format:check && npm run lint && npm run typecheck",
-    "test:contract-guardrails": "npm run build --workspace @scd/contracts && npm run build --workspace @scd/security && tsc -p tests/tsconfig.contract-guardrails.json"
+    "test:contract-guardrails": "npm run build --workspace @scd/contracts && npm run build --workspace @scd/security && tsc -p tests/tsconfig.contract-guardrails.json",
+    "test:diagnostics": "npm run build --workspace @scd/auth && npm run build --workspace @scd/chat && node --test tests/diagnostics.test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

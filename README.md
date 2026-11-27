@@ -31,7 +31,7 @@ Se Docker estiver apenas no WSL, mantenha um terminal Ubuntu aberto e execute os
 ## Organização e operação
 
 - `apps/web`: React/Vite, login responsivo, sessão em memória e estado da conexão autenticada; imagem Nginx.
-- `services/auth` e `services/chat`: processos Express separados; Chat prepara Socket.IO e adaptador Redis. Auth separa transporte em `src/transport`, regras em `src/domain` e SQL em `src/persistence`; `src/index.ts` configura o processo.
+- `services/auth` e `services/chat`: processos Express separados; Chat prepara Socket.IO e adaptador Redis. Ambos separam transporte em `src/transport`, casos de uso e validações em `src/application` e SQL em `src/persistence`; `src/index.ts` configura cada processo.
 - `packages/contracts`: tipos públicos REST e eventos; `docs/CONTRATOS.md` distingue operações implementadas das previstas.
 - `docs`: arquitetura, contratos e progresso; `docs/enunciado` guarda o PDF original da professora.
 - `infra`: Nginx e configuração dinâmica de Traefik via arquivo, sem acesso ao socket Docker.
@@ -160,6 +160,8 @@ O comando recusa recursos existentes do projeto e porta ocupada; constrói a sta
 Para suítes locais com processos e containers de banco isolados, execute `npm run test:registration`, `npm run test:authentication`, `npm run test:chat-identity`, `npm run test:chat-rest` e `npm run test:web-chat-controller`. Elas complementam a integração Compose; não substituem o comando acima.
 
 ### Integração do backend de grupos
+
+`npm run test:diagnostics` verifica correlação e sanitização dos diagnósticos de Auth e Chat.
 
 `npm run test:chat-identity` e `npm run test:chat-rest` executam testes com dependências reais isoladas. Para testar também os entrypoints em Compose, escolha um projeto Docker inédito e uma porta livre:
 

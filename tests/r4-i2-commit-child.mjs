@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createPublicKey } from 'node:crypto';
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
-import { Conversations } from '../services/chat/dist/persistence/conversations.js';
+import { Conversations } from '../services/chat/dist/application/conversations.js';
 import {
   createIdentityVerifier,
   installSocketIdentity,

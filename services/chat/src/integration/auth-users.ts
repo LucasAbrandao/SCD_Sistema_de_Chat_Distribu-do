@@ -1,5 +1,6 @@
 import type { ResolveUsersResult, User } from '@scd/contracts';
-import { uuid, unavailable } from '../domain/conversations.js';
+import { uuid } from '../application/validation.js';
+import { unavailable } from '../application/errors.js';
 export async function resolveUsers(base: string, token: string, ids: string[]) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 2000);

@@ -1,7 +1,8 @@
+import { report } from './diagnostics.js';
 import pg from 'pg';
 import { readFileSync } from 'node:fs';
 import { createPrivateKey } from 'node:crypto';
-import { createAuthentication } from './domain/authentication.js';
+import { createAuthentication } from './application/authentication.js';
 import { createApp } from './transport/app.js';
 if (
   process.env.REGISTRATION_ENABLED !== undefined &&
@@ -14,7 +15,7 @@ const pool = new pg.Pool({
   query_timeout: 2000,
 });
 // Idle connections can fail independently of a request when PostgreSQL stops.
-pool.on('error', () => console.error('PostgreSQL indisponível'));
+pool.on('error', () => report('postgres:idle', 'DEPENDENCY_UNAVAILABLE'));
 const authentication = createAuthentication(
   createPrivateKey(readFileSync(process.env.JWT_PRIVATE_KEY_FILE ?? 'secrets/jwt-private.pem')),
 );

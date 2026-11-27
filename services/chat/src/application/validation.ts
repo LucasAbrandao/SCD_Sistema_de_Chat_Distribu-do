@@ -1,20 +1,5 @@
-import type { ErrorCode } from '@scd/contracts';
 import { UUID } from '@scd/security';
-export class HttpError extends Error {
-  constructor(
-    public status: number,
-    public code: ErrorCode,
-    message = 'Não foi possível concluir a operação.',
-  ) {
-    super(message);
-  }
-}
-export const invalid = () => new HttpError(400, 'VALIDATION_ERROR', 'Entrada inválida.');
-export const unavailable = () => new HttpError(503, 'DEPENDENCY_UNAVAILABLE');
-export function checkExpiry(exp: number) {
-  if (Date.now() >= exp * 1000)
-    throw new HttpError(401, 'UNAUTHENTICATED', 'Autenticação necessária.');
-}
+import { invalid } from './errors.js';
 export function uuid(value: unknown): string {
   if (typeof value !== 'string' || !UUID.test(value)) throw invalid();
   return value.toLowerCase();
@@ -65,4 +50,24 @@ export function pagination(url: string, kind: 'conversations' | 'messages') {
   )
     throw invalid();
   return { limit: Number(limit), after: after ?? '0' };
+}
+
+export function messageInput(value: unknown) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw invalid();
+  const obj = value as Record<string, unknown>;
+  if (Object.keys(obj).sort().join(',') !== 'clientMessageId,content,conversationId')
+    throw invalid();
+  if (
+    typeof obj.content !== 'string' ||
+    !obj.content.trim() ||
+    [...obj.content].length > 4000 ||
+    // eslint-disable-next-line no-control-regex -- NUL must be rejected by this validator.
+    /[\u0000\uD800-\uDFFF]/u.test(obj.content.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, ''))
+  )
+    throw invalid();
+  return {
+    conversationId: uuid(obj.conversationId),
+    clientMessageId: uuid(obj.clientMessageId),
+    content: obj.content,
+  };
 }

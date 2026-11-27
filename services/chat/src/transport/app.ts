@@ -1,19 +1,13 @@
+import { newCorrelation, report, type Sink } from '../diagnostics.js';
 import type { ApiError } from '@scd/contracts';
 import express from 'express';
-import { randomUUID } from 'node:crypto';
 import { hostname } from 'node:os';
 import { isUtf8 } from 'node:buffer';
+import { classify, status } from './errors.js';
 import { protectHttp, type VerifyIdentity } from './identity.js';
-import {
-  checkExpiry,
-  creation,
-  HttpError,
-  invalid,
-  pagination,
-  uuid,
-} from '../domain/conversations.js';
-import { resolveUsers } from '../integration/auth-users.js';
-import type { Conversations } from '../persistence/conversations.js';
+import { checkExpiry, ApplicationError, invalid } from '../application/errors.js';
+import { creation, pagination, uuid } from '../application/validation.js';
+import type { Conversations } from '../application/conversations.js';
 
 export function createChatApp(
   verify: VerifyIdentity,
@@ -21,9 +15,19 @@ export function createChatApp(
   conversations?: Conversations,
   authUrl = '',
   diagnostics?: () => { instance: string; current: number; accepted: number },
+  sink?: Sink,
 ) {
   const app = express();
-  app.use((_req, res, next) => {
+  app.use((req, res, next) => {
+    res.locals.requestId = newCorrelation();
+    res.locals.operation =
+      req.path === '/api/chat/conversations'
+        ? req.method === 'POST'
+          ? 'create-conversation'
+          : 'list-conversations'
+        : /^\/api\/chat\/conversations\/[^/]+\/messages$/.test(req.path)
+          ? 'history'
+          : 'http';
     res.set('X-SCD-Instance', hostname());
     next();
   });
@@ -38,6 +42,7 @@ export function createChatApp(
       await ready();
       res.json({ status: 'ok', service: 'chat', instance: hostname() });
     } catch {
+      report('health', 'DEPENDENCY_UNAVAILABLE', res.locals.requestId, sink);
       res.status(503).json({ status: 'unavailable', service: 'chat' });
     }
   });
@@ -48,22 +53,15 @@ export function createChatApp(
       if (encoding !== 'utf-8' || !isUtf8(buffer)) throw invalid();
     },
   });
-  app.use('/api/chat', protectHttp(verify));
+  app.use('/api/chat', protectHttp(verify, sink));
   app.post('/api/chat/conversations', json, async (req, res, next) => {
     try {
       const exp = res.locals.identity.exp as number;
       pagination(req.originalUrl, 'conversations');
       if (req.originalUrl.includes('?')) throw invalid();
       const input = creation(req.body, res.locals.identity.sub);
-      if (!conversations) throw new HttpError(501, 'NOT_IMPLEMENTED');
-      let found: boolean;
-      try {
-        found = await resolveUsers(authUrl, res.locals.token, input.ids);
-      } finally {
-        checkExpiry(exp);
-      }
-      if (!found) throw invalid();
-      const result = await conversations.create(input, exp);
+      if (!conversations) throw new ApplicationError('NOT_IMPLEMENTED');
+      const result = await conversations.createResolved(input, exp, res.locals.token, authUrl);
       res.status(result.created ? 201 : 200).json(result.conversation);
     } catch (error) {
       next(error);
@@ -71,7 +69,7 @@ export function createChatApp(
   });
   app.get('/api/chat/conversations', async (req, res, next) => {
     try {
-      if (!conversations) throw new HttpError(501, 'NOT_IMPLEMENTED');
+      if (!conversations) throw new ApplicationError('NOT_IMPLEMENTED');
       const page = pagination(req.originalUrl, 'conversations');
       const result = await conversations.list(
         res.locals.identity.sub,
@@ -87,7 +85,7 @@ export function createChatApp(
   });
   app.get('/api/chat/conversations/:id/messages', async (req, res, next) => {
     try {
-      if (!conversations) throw new HttpError(501, 'NOT_IMPLEMENTED');
+      if (!conversations) throw new ApplicationError('NOT_IMPLEMENTED');
       const id = uuid(req.params.id);
       const page = pagination(req.originalUrl, 'messages');
       const result = await conversations.messages(
@@ -103,27 +101,29 @@ export function createChatApp(
       next(error);
     }
   });
-  app.use('/api/chat', (_req, res) =>
-    res.status(501).json({
+  app.use('/api/chat', (_req, res) => {
+    report(res.locals.operation, 'NOT_IMPLEMENTED', res.locals.requestId, sink);
+    return res.status(501).json({
       error: {
         code: 'NOT_IMPLEMENTED',
         message: 'Recurso indisponível neste marco.',
-        requestId: randomUUID(),
+        requestId: res.locals.requestId,
       },
-    } satisfies ApiError),
-  );
-  app.use((_req, res) =>
-    res.status(404).json({
+    } satisfies ApiError);
+  });
+  app.use((_req, res) => {
+    report(res.locals.operation, 'NOT_FOUND', res.locals.requestId, sink);
+    return res.status(404).json({
       error: {
         code: 'NOT_FOUND',
         message: 'Recurso indisponível neste marco.',
-        requestId: randomUUID(),
+        requestId: res.locals.requestId,
       },
-    } satisfies ApiError),
-  );
+    } satisfies ApiError);
+  });
   const errors: express.ErrorRequestHandler = (error, _req, res, _next) => {
     if (res.locals.identity && Date.now() >= res.locals.identity.exp * 1000)
-      error = new HttpError(401, 'UNAUTHENTICATED', 'Autenticação necessária.');
+      error = new ApplicationError('UNAUTHENTICATED', 'Autenticação necessária.');
     const malformed =
       error instanceof URIError ||
       [
@@ -133,27 +133,19 @@ export function createChatApp(
         'encoding.unsupported',
         'charset.unsupported',
       ].includes(error?.type);
-    const dependency =
-      /^(08|53|57)/.test(String(error?.code)) ||
-      error?.code === '55P03' ||
-      ['ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'ENOTFOUND', 'EAI_AGAIN'].includes(error?.code) ||
-      /timeout|connection terminated/i.test(String(error?.message));
-    const status =
-      error instanceof HttpError ? error.status : malformed ? 400 : dependency ? 503 : 500;
-    const code =
-      error instanceof HttpError
-        ? error.code
-        : malformed
-          ? 'VALIDATION_ERROR'
-          : dependency
-            ? 'DEPENDENCY_UNAVAILABLE'
-            : 'INTERNAL_ERROR';
-    res.status(status).json({
+    const projected =
+      malformed && !(error instanceof ApplicationError)
+        ? new ApplicationError('VALIDATION_ERROR')
+        : classify(error);
+    report(res.locals.operation, projected.code, res.locals.requestId, sink);
+    res.status(status(projected.code)).json({
       error: {
-        code,
+        code: projected.code,
         message:
-          error instanceof HttpError ? error.message : 'Não foi possível concluir a operação.',
-        requestId: randomUUID(),
+          error instanceof ApplicationError
+            ? error.message
+            : 'Não foi possível concluir a operação.',
+        requestId: res.locals.requestId,
       },
     } satisfies ApiError);
   };

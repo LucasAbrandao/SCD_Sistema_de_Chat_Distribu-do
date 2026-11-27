@@ -1,6 +1,6 @@
 import type { User, UserSearchResult, ResolveUsersResult } from '@scd/contracts';
 import type pg from 'pg';
-import { RegistrationError } from '../domain/registration.js';
+import { RegistrationError } from '../application/errors.js';
 export class UserRepository {
   constructor(private pool: pg.Pool) {}
   async findCredentials(
@@ -57,7 +57,7 @@ export class UserRepository {
       return result.rows[0];
     } catch (error) {
       if ((error as { code?: string }).code === '23505')
-        throw new RegistrationError(409, 'CONFLICT', 'Username já cadastrado.');
+        throw new RegistrationError('CONFLICT', 'Username já cadastrado.');
       throw error;
     }
   }

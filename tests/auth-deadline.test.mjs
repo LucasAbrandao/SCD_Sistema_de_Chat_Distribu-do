@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import { status } from '../services/chat/dist/transport/errors.js';
 import { resolveUsers } from '../services/chat/dist/integration/auth-users.js';
 
 for (const mode of ['headers', 'body'])
@@ -18,7 +19,7 @@ for (const mode of ['headers', 'body'])
         resolveUsers(`http://127.0.0.1:${server.address().port}`, 'token', [
           '00000000-0000-4000-8000-000000000000',
         ]),
-        (e) => e.status === 503,
+        (e) => e.code === 'DEPENDENCY_UNAVAILABLE' && status(e.code) === 503,
       );
       const elapsed = performance.now() - start;
       assert.ok(elapsed >= 1900 && elapsed < 3000, `prazo observado ${elapsed}ms`);

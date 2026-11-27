@@ -3,16 +3,10 @@ import argon2 from 'argon2';
 import { SignJWT } from 'jose';
 import { createPublicKey, type KeyObject } from 'node:crypto';
 import { createTokenVerifier, TOKEN_SECONDS } from '@scd/security';
-import { validateRegistration } from './registration.js';
+import { validateRegistration } from './validation.js';
+import { AuthenticationError } from './errors.js';
 import type { UserRepository } from '../persistence/users.js';
 
-export class AuthenticationError extends Error {
-  readonly status = 401;
-  readonly code = 'UNAUTHENTICATED';
-  constructor() {
-    super('Autenticação necessária.');
-  }
-}
 export function createAuthentication(privateKey: KeyObject) {
   if (
     privateKey.asymmetricKeyType !== 'rsa' ||

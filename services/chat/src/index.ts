@@ -1,3 +1,4 @@
+import { report } from './diagnostics.js';
 import pg from 'pg';
 import { createClient } from 'redis';
 import { Server } from 'socket.io';
@@ -8,7 +9,7 @@ import type { Socket } from 'node:net';
 import { hostname } from 'node:os';
 import { createPublicKey } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { Conversations } from './persistence/conversations.js';
+import { Conversations } from './application/conversations.js';
 import { createChatApp } from './transport/app.js';
 import { createIdentityVerifier, installSocketIdentity } from './transport/identity.js';
 import { containRedisPublication } from './transport/redis-publication.js';
@@ -21,10 +22,11 @@ const pool = new pg.Pool({
   query_timeout: 2000,
 });
 // Idle connections can fail independently of a request when PostgreSQL stops.
-pool.on('error', () => console.error('PostgreSQL indisponível'));
+pool.on('error', () => report('postgres:idle', 'DEPENDENCY_UNAVAILABLE'));
 const pub = createClient({ url: process.env.REDIS_URL, socket: { connectTimeout: 2000 } });
 const sub = pub.duplicate();
-for (const client of [pub, sub]) client.on('error', () => console.error('Redis indisponível'));
+for (const client of [pub, sub])
+  client.on('error', () => report('redis:idle', 'DEPENDENCY_UNAVAILABLE'));
 await Promise.all([pub.connect(), sub.connect()]);
 const conversations = new Conversations(pool);
 let io: ChatServer;
