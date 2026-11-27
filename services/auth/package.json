@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "npm run build --workspace @scd/security && tsc -p tsconfig.json",
-    "typecheck": "npm run build --workspace @scd/security && tsc -p tsconfig.json --noEmit",
+    "build": "npm run build --workspace @scd/security && npm run build --workspace @scd/contracts && tsc -p tsconfig.json",
+    "typecheck": "npm run build --workspace @scd/security && npm run build --workspace @scd/contracts && tsc -p tsconfig.json --noEmit",
     "start": "node dist/index.js"
   },
   "dependencies": {
@@ -13,7 +13,8 @@
     "argon2": "^0.44.0",
     "express": "5.1.0",
     "jose": "6.1.0",
-    "pg": "8.16.3"
+    "pg": "8.16.3",
+    "@scd/contracts": "0.1.0"
   },
   "devDependencies": {
     "@types/express": "5.0.5",

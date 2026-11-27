@@ -6,6 +6,8 @@ Fase 1 de usuários/autenticação implementada: persistência, cadastro, login/
 
 Git, Node.js 22.19.0 (npm 11) e Docker Engine com Compose v2.20+ ou Docker Desktop com containers Linux. Reserve a porta local 8080 e acesso ao npm/Docker Hub. No Windows, execute Docker Desktop ou use Docker Engine no WSL2. Não é necessário instalar PostgreSQL, Redis ou Traefik no host.
 
+Os comandos de qualidade requerem Node.js 22.13 ou superior na série 22. Após `npm ci`, use `npm run quality` para conferir formatação, lint e tipos; `npm run format` aplica a formatação aos arquivos de código e configuração previstos, e `npm run format:check` apenas verifica. `npm run test:contract-guardrails` verifica exemplos positivos e negativos dos contratos e eventos usados pelo Chat.
+
 ## Iniciar a partir de um clone limpo
 
 Na raiz do clone, execute:

@@ -15,7 +15,7 @@ Atualizado em 27/11/2026. A e B são identificadores provisórios dos integrante
 | Testes e carga | A / B | pendente | 100 usuários, 20 grupos e medições |
 | Relatório e apresentação | Ambos | pendente | Até 10 páginas, URL do código e ensaio |
 
-**Agora** — Código R2–R4 concluído e aprovado tecnicamente em oito subetapas, conforme [EXECUCAO.md](EXECUCAO.md). Cada subetapa teve novos chats Sol 6.1 médio (planejamento/revisão) e Terra 6.1 médio (execução), com commit local após aprovação. Sem push, PR ou publicação.
+**Agora** — Rodada de organização e qualidade autorizada antes do R5, em andamento conforme [QUALIDADE.md](QUALIDADE.md). R2–R4 continuam funcionalmente concluídos; a rodada preserva stack e contratos, com novos pares de executor/revisor por tarefa. Q1 concluído e aprovado na revisão independente, incluindo documentação: [evidências](QUALIDADE_Q1.md). Sem push, PR ou publicação.
 
 **Evidências** — [Histórico de progresso](HISTORICO_PROGRESSO.md), [R4 I1](R4_I1.md) e [R4 I2](R4_I2.md). R5/carga e relatório/apresentação permanecem pendentes; alcance de alta disponibilidade depende da interpretação da professora.
 

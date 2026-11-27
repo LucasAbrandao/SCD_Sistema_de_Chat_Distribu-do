@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "npm run build --workspace @scd/security && tsc -p tsconfig.json",
-    "typecheck": "npm run build --workspace @scd/security && tsc -p tsconfig.json --noEmit",
+    "build": "npm run build --workspace @scd/security && npm run build --workspace @scd/contracts && tsc -p tsconfig.json",
+    "typecheck": "npm run build --workspace @scd/security && npm run build --workspace @scd/contracts && tsc -p tsconfig.json --noEmit",
     "start": "node dist/index.js"
   },
   "dependencies": {
@@ -14,7 +14,8 @@
     "redis": "5.9.0",
     "socket.io": "4.8.1",
     "@socket.io/redis-adapter": "8.3.0",
-    "@scd/security": "0.1.0"
+    "@scd/security": "0.1.0",
+    "@scd/contracts": "0.1.0"
   },
   "devDependencies": {
     "@types/express": "5.0.5",

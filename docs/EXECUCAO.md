@@ -37,3 +37,7 @@ Código de R2, R3 e R4 concluído e aprovado em oito subetapas, cada uma com nov
 R2 terminou em `60c1aa8`, R3 em `1233630` e R4 I1 em `0998c49`; R4 I2 está no commit deste encerramento. Evidências finais e limites em [R4 I2](R4_I2.md), [progresso atual](PROGRESSO.md) e [histórico preservado](HISTORICO_PROGRESSO.md). Execuções independentes encerradas sem containers ativos, com volumes preservados. Configuração local e chaves preexistentes foram preservadas. Não houve push, PR ou publicação.
 
 A execução para aqui conforme o recorte do usuário. R5/carga e R6/relatório/apresentação continuam pendentes. O escopo validado é falha de réplicas de aplicação na mesma máquina e recuperação após retorno das dependências; PostgreSQL, Redis, Traefik e host continuam pontos únicos de falha. O aceite acadêmico de disponibilidade permanece pendente, sem nova pergunta ao usuário ou alegação de tolerância integral de infraestrutura.
+
+## Nova autorização — qualidade antes do R5
+
+Em 27/11/2026, o usuário autorizou uma rodada de qualidade para organização, legibilidade, segregação de componentes frontend e responsabilidades backend, mantendo stack e funcionalidades. Executar quatro tarefas sequenciais conforme [QUALIDADE.md](QUALIDADE.md), cada uma com novo par de chats e revisão independente. Mantido o fluxo anterior de commits locais pelo principal após aprovação, sem push/PR/publicação. A autorização não inicia R5 nem R6.

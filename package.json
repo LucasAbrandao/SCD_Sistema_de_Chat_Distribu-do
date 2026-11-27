@@ -8,7 +8,7 @@
     "packages/*"
   ],
   "engines": {
-    "node": ">=22 <23"
+    "node": ">=22.13.0 <23"
   },
   "scripts": {
     "build": "npm run build --workspaces --if-present",
@@ -29,12 +29,22 @@
     "test:chat-rest": "npm run build && node --test tests/chat-rest.test.mjs",
     "test:chat-groups-compose": "bash scripts/test-chat-groups-compose.sh",
     "test:web-groups-compose": "bash scripts/test-web-groups-compose.sh",
-    "test:r4-i2": "bash scripts/test-r4-i2.sh"
+    "test:r4-i2": "bash scripts/test-r4-i2.sh",
+    "format": "prettier --write \"apps/web/src/**/*.{ts,tsx,css}\" \"apps/web/index.html\" \"services/*/src/**/*.ts\" \"packages/*/src/**/*.ts\" \"scripts/*.mjs\" \"tests/*.mjs\" \"package.json\" \"{apps,services,packages}/*/{package,tsconfig}.json\" \"tsconfig*.json\" \"eslint.config.mjs\" \".prettierrc.json\" \"tests/contract-guardrails.ts\" \"tests/tsconfig.contract-guardrails.json\"",
+    "format:check": "prettier --check \"apps/web/src/**/*.{ts,tsx,css}\" \"apps/web/index.html\" \"services/*/src/**/*.ts\" \"packages/*/src/**/*.ts\" \"scripts/*.mjs\" \"tests/*.mjs\" \"package.json\" \"{apps,services,packages}/*/{package,tsconfig}.json\" \"tsconfig*.json\" \"eslint.config.mjs\" \".prettierrc.json\" \"tests/contract-guardrails.ts\" \"tests/tsconfig.contract-guardrails.json\"",
+    "lint": "eslint \"{apps/web/src,services/*/src,packages/*/src}/**/*.{ts,tsx}\" \"{scripts,tests}/*.mjs\" eslint.config.mjs tests/contract-guardrails.ts --max-warnings=0",
+    "quality": "npm run format:check && npm run lint && npm run typecheck",
+    "test:contract-guardrails": "npm run build --workspace @scd/contracts && npm run build --workspace @scd/security && tsc -p tests/tsconfig.contract-guardrails.json"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@playwright/test": "1.57.0",
     "@types/node": "22.19.1",
+    "eslint": "10.15.0",
+    "globals": "17.14.0",
+    "prettier": "3.10.1",
     "socket.io-client": "4.8.1",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
   }
 }
