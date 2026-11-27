@@ -1,6 +1,6 @@
 # Sistema de chat distribuído
 
-Fase 1 de usuários/autenticação implementada: persistência, cadastro, login/JWT, consultas protegidas e interface responsiva. Chat autentica HTTP e Socket.IO. R2 I1 acrescenta criação/listagem de conversas privadas e leitura autorizada de histórico; envio e interface de conversas permanecem pendentes. Consulte [arquitetura](docs/ARQUITETURA.md), [contratos](docs/CONTRATOS.md) e [progresso](docs/PROGRESSO.md).
+Fase 1 de usuários/autenticação implementada: persistência, cadastro, login/JWT, consultas protegidas e interface responsiva. Chat autentica HTTP e Socket.IO. R2 acrescenta conversas privadas, envio e interface com sincronização de histórico; grupos permanecem pendentes. Consulte [arquitetura](docs/ARQUITETURA.md), [contratos](docs/CONTRATOS.md) e [progresso](docs/PROGRESSO.md).
 
 ## Requisitos
 
@@ -85,9 +85,9 @@ O script valida o arquivo inteiro antes de enviar requisições e usa exclusivam
 
 ## Identidade no Chat (R1 I3)
 
-HTTP de negócio `/api/chat/*` exige um único header Bearer válido; healthchecks continuam públicos. Sem identidade retorna 401 `UNAUTHENTICATED`; token válido permite criar e listar conversas privadas e consultar seu histórico. Grupo, envio e publicação de mensagens ainda não estão implementados. Use `npm run test:chat-rest` para executar a integração isolada com PostgreSQL e Auth reais.
+HTTP de negócio `/api/chat/*` exige um único header Bearer válido; healthchecks continuam públicos. Sem identidade retorna 401 `UNAUTHENTICATED`; token válido permite criar e listar conversas privadas e consultar seu histórico. Envio e publicação de mensagens privadas estão implementados; grupos ainda não estão implementados. Use `npm run test:chat-rest` para executar a integração isolada com PostgreSQL e Auth reais.
 
-Conecte Socket.IO com `transports:['websocket']` e `auth:{token:accessToken}`. Falha no handshake retorna `connect_error` com `data:{code:"UNAUTHENTICATED",message,requestId}`. A identidade verificada fica em `socket.data.identity` no servidor. Nenhuma sala de conversa ou usuário é associada nesta fase. O timer emite `auth:expired` e desconecta; é removido ao encerrar o socket. Uma checagem adicional antes de processar cada pacote impede aceitar eventos expirados se o event loop atrasar o timer. Um novo login e uma nova conexão são necessários após expiração; logout não revoga tokens emitidos.
+Conecte Socket.IO com `transports:['websocket']` e `auth:{token:accessToken}`. Falha no handshake retorna `connect_error` com `data:{code:"UNAUTHENTICATED",message,requestId}`. A identidade verificada fica em `socket.data.identity` no servidor. O servidor associa o socket à sala do usuário autenticado para entregar eventos privados. O timer emite `auth:expired` e desconecta; é removido ao encerrar o socket. Uma checagem adicional antes de processar cada pacote impede aceitar eventos expirados se o event loop atrasar o timer. Um novo login e uma nova conexão são necessários após expiração; logout não revoga tokens emitidos.
 
 ```sh
 npm run test:chat-identity
@@ -127,3 +127,20 @@ COMPOSE_PROJECT_NAME=scdphase1 PORT=18082 BASE_URL=http://localhost:18082 npm ru
 Use um nome exclusivo e uma porta livre para os testes isolados. O último comando constrói e inicia sua própria stack, habilita cadastro temporariamente, cria duas contas fictícias novas, restaura cadastro false, reexecuta migrações, reinicia PostgreSQL/Auth sem apagar volumes e confirma login após o reinício. Valida busca e resolução internas protegidas, smoke real e Chromium desktop (1440×1000)/celular (390×844): duas sessões, estados de erro/carregamento, logout/reload, ausência de storage, HTTP 401, handshake inválido, expiração e recuperação de foco com timers suspensos. Uma resposta antiga não pode derrubar a sessão seguinte. Os testes de banco anteriores cobrem também banco novo/legado, unicidade e claims adversos.
 
 Por padrão o script encerra apenas seu projeto com `down`, preservando volumes. `-- --keep-stack` mantém a stack para revisão; o comando informa a pasta temporária de screenshots e `users.json` (modo 600, senhas fictícias). Use esse arquivo somente localmente, sem anexá-lo a relatórios. Termine a revisão com `COMPOSE_PROJECT_NAME=scdphase1 PORT=18082 docker compose down` e remova o arquivo fictício. A stack de trabalho e seus volumes não são alterados. Não executar `tests/clean-clone.mjs` nesta fase; a evidência de clone limpo em PROGRESSO é histórica.
+
+### Interface de conversas privadas
+
+Depois de entrar, busque o username e abra uma conversa. A lista e o histórico são atualizados ao reconectar, recuperar foco e periodicamente. O envio indica persistência, não leitura. Se a confirmação não chegar, use **Tentar novamente** para repetir a mesma tentativa; enquanto desconectado, o envio fica indisponível. Atualizar a página exige novo login.
+
+`node --test tests/web-chat-controller.test.mjs` exercita sincronização simulada. Para `npm run test:web-chat`, suba um Compose **exclusivo**, habilite temporariamente cadastro nas réplicas Auth e informe `COMPOSE_PROJECT_NAME` e `BASE_URL`; o teste adiciona contas, conversas e mensagens fictícias diretamente ao banco isolado e grava capturas em `docs/evidencias/r2-i3`. Não execute contra dados da dupla. Restaure cadastro desabilitado e encerre o projeto sem remover volumes.
+
+Exemplo de execução isolada após `npm run setup` (escolha projeto e porta livres):
+
+```sh
+COMPOSE_PROJECT_NAME=scdwebtest PORT=18088 REGISTRATION_ENABLED=true docker compose up --build -d --wait
+COMPOSE_PROJECT_NAME=scdwebtest PORT=18088 BASE_URL=http://127.0.0.1:18088 npm run test:web-chat
+COMPOSE_PROJECT_NAME=scdwebtest PORT=18088 REGISTRATION_ENABLED=false docker compose up -d --wait auth-1 auth-2
+COMPOSE_PROJECT_NAME=scdwebtest PORT=18088 docker compose down
+```
+
+A variável `WEB_CHAT_ARTIFACTS` altera o diretório das capturas. O comando `down` preserva o volume desse projeto.

@@ -23,6 +23,7 @@
     "test:authentication": "npm run build --workspace @scd/auth && node --test tests/authentication.test.mjs",
     "test:chat-identity": "npm run build && node --test tests/chat-identity.test.mjs",
     "test:phase-one": "node tests/phase-one.mjs",
+    "test:web-chat": "node tests/web-chat.mjs",
     "test:chat-rest": "npm run build && node --test tests/chat-rest.test.mjs"
   },
   "devDependencies": {

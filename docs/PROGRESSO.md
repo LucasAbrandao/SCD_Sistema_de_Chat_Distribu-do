@@ -15,11 +15,15 @@ Atualizado em 26/11/2026. A e B são identificadores provisórios dos integrante
 | Testes e carga | A / B | pendente | 100 usuários, 20 grupos e medições |
 | Relatório e apresentação | Ambos | pendente | Até 10 páginas, URL do código e ensaio |
 
-**Agora** — Execução de código R2–R4 autorizada em subetapas sequenciais, conforme [EXECUCAO.md](EXECUCAO.md). R2 I1 integrado em `64c5f6e`; R2 I2 aprovado, com [plano e passagem](R2_I2.md) e evidências abaixo. Cada subetapa terá novos chats planejador/revisor Sol 6.1 médio e executor Terra 6.1 médio.
+**Agora** — Execução de código R2–R4 autorizada em subetapas sequenciais, conforme [EXECUCAO.md](EXECUCAO.md). R2 I1 integrado em `64c5f6e`; R2 I2 integrado em `347bb87`; R2 I3 aprovado, com [plano e passagem](R2_I3.md) e evidências abaixo. Cada subetapa terá novos chats planejador/revisor Sol 6.1 médio e executor Terra 6.1 médio.
 
-**Próximo passo** — Principal integra R2 I2 em commit local e prepara R2 I3. Sem push/PR/publicação.
+**Próximo passo** — Principal integra R2 I3 em commit local e prepara R2 I4. Sem push/PR/publicação.
 
 **Limites** — Usuário delimitou R2–R4, sem R5/carga ou apresentação e sem novas perguntas. Seguir tolerância a falha de réplicas documentada e registrar limites da infraestrutura. Entrega informada para 30/11/2026. A tentativa anterior do R2 foi desfeita; suas evidências não são validação da nova execução.
+
+## R2 I3 — concluído
+
+Interface privada implementada e aprovada em revisão. `npm run typecheck`, `npm run build` e oito testes do controlador passaram; regressões `test:phase-one` passaram em Compose isolado `scdterra2i3:18088`. Chromium com backend real validou duas contas, terceiro sem leitura/envio/evento, reconexão, histórico, paginação com 105 fixtures por coleção, evento alto durante histórico retido e retry após ack descartado, com uma única mensagem persistida. Capturas desktop e 320 px foram inspecionadas em [evidências](evidencias/r2-i3/). O teste de rede usa fechamento controlado do WebSocket e não simula queda de réplica. Os testes do controlador incluem UUID anterior ao cursor, busca antiga e duas criações concorrentes simuladas em ambas as ordens e com erro antigo. Após correção da corrida de criação, tipos, build, oito testes e diff foram repetidos; Docker não foi reaberto para essa correção isolada. Revisor repetiu tipos, build, sete testes anteriores, diff e Chromium completo e inspecionou as capturas; não repetiu phase-one nem build Docker. Recuperação após restart do Chat com volume fica para I4; falhas de réplica ficam para R4. Cadastro foi restaurado para false e o projeto isolado encerrado com `docker compose down`, sem `-v`; volume preservado.
 
 ## R2 I2 — concluído
 
