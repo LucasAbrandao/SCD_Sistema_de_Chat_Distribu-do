@@ -96,7 +96,7 @@ Pontos de partida: `services/auth/src/index.ts`, `services/auth/migrations/`, `s
 - [x] Usuários persistem após reinício; migrações rodam com banco novo e já migrado.
 - [x] Testes unitários de regras e integração real de Auth → Chat passam; smoke evolui sem perder a verificação de infraestrutura.
 
-**Fora desta fase:** conversas, mensagens, grupos e carga. **Passagem à fase 2:** procedimentos de provisionamento, sessão e testes registrados no [README](README.md). Sem refresh/revogação; token em memória exige novo login após reload/expiração. Claims e expiração são verificados pelo Auth/Chat. A consulta interna segue apontando para `auth-1`; balanceamento permanece na fase 4. A fase 2 está concluída e aprovada conforme [PROGRESSO](docs/PROGRESSO.md).
+**Fora desta fase:** conversas, mensagens, grupos e carga. **Passagem à fase 2:** procedimentos de provisionamento, sessão e testes registrados no [README](README.md). Sem refresh/revogação; token em memória exige novo login após reload/expiração. Claims e expiração são verificados pelo Auth/Chat. Na fotografia histórica da fase 1, a consulta interna apontava para `auth-1`; o balanceamento foi implementado em R4 I1. A fase 2 está concluída e aprovada conforme [PROGRESSO](docs/PROGRESSO.md).
 
 ## Fase 2 — Chat privado completo
 
@@ -167,11 +167,11 @@ Pontos de partida: módulos de conversas/mensagens criados em `services/chat`, m
 
 ## Fase 4 — Réplicas, balanceamento e recuperação
 
-**Estado:** pendente; depende das fases 2 e 3. **Fonte:** [PDF original, página 1, seções 1 e 2](docs/enunciado/SD_TP_Final_2026.pdf), disponibilidade, escalabilidade, replicação e balanceamento.
+**Estado:** código concluído e aprovado tecnicamente; evidências em [R4 I1](docs/R4_I1.md) e [R4 I2](docs/R4_I2.md). A interpretação acadêmica de disponibilidade continua pendente. **Fonte:** [PDF original, página 1, seções 1 e 2](docs/enunciado/SD_TP_Final_2026.pdf), disponibilidade, escalabilidade, replicação e balanceamento.
 
 ### Contexto de entrada
 
-Compose possui `auth-1`, `auth-2`, `chat-1` e `chat-2`, com Traefik e Redis. Os endereços são explícitos, portanto aumentar réplicas não é hoje apenas executar um comando de escala. `AUTH_INTERNAL_URL` aponta somente para `auth-1`: o proxy público não elimina essa dependência interna. PostgreSQL, Redis, Traefik e host permanecem pontos únicos de falha. Ler a resposta da professora antes de fechar a avaliação de disponibilidade.
+Compose possui `auth-1`, `auth-2`, `chat-1` e `chat-2`, com Traefik e Redis. Os endereços são explícitos, portanto aumentar réplicas não é hoje apenas executar um comando de escala. A consulta interna de Chat usa o pool privado do Traefik para alcançar ambas as Auth, conforme R4 I1. PostgreSQL, Redis, Traefik e host permanecem pontos únicos de falha. Ler a resposta da professora antes de fechar a avaliação de disponibilidade.
 
 ### Trabalho previsto
 
@@ -190,11 +190,11 @@ Pontos de partida: `compose.yaml`, `infra/routes.yaml`, módulos de Chat/Auth, s
 
 ### Critérios de conclusão e evidências
 
-- [ ] Instâncias distintas atendem usuários e trocam mensagens privadas e de grupo.
-- [ ] Queda de réplica de Chat é seguida de reconexão e recuperação de todas as mensagens confirmadas, sem duplicação persistida.
-- [ ] Queda de uma réplica de Auth não impede o fluxo por dependência exclusiva daquela instância.
-- [ ] Falhas e tempos de recuperação são registrados, incluindo perdas transitórias de eventos.
-- [ ] Procedimento de variação do número de réplicas é reproduzível.
+- [x] Instâncias distintas atendem usuários e trocam mensagens privadas e de grupo.
+- [x] Queda de réplica de Chat é seguida de reconexão e recuperação de todas as mensagens confirmadas, sem duplicação persistida.
+- [x] Queda de uma réplica de Auth não impede o fluxo por dependência exclusiva daquela instância.
+- [x] Falhas e tempos de recuperação são registrados, incluindo perdas transitórias de eventos.
+- [x] Procedimento de variação do número de réplicas é reproduzível.
 - [ ] Alcance de disponibilidade aceito pela professora e pontos únicos de falha restantes constam da documentação. Sem essa definição, não declarar disponibilidade integral concluída.
 
 **Passagem à fase 5:** registrar cenários, comandos de falha/retomada, configuração de réplicas e métricas disponíveis. Restaurar o ambiente após testes de falha.

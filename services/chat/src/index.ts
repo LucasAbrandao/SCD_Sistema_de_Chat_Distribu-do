@@ -3,6 +3,7 @@ import { createClient } from 'redis';
 import { Server } from 'socket.io';
 import { createAdapter } from '@socket.io/redis-adapter';
 import { createServer } from 'node:http';
+import type { Socket } from 'node:net';
 import { hostname } from 'node:os';
 import { createPublicKey } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -14,6 +15,8 @@ const keyFile = readFileSync(process.env.JWT_PUBLIC_KEY_FILE ?? 'secrets/jwt-pub
 if (keyFile.includes('PRIVATE KEY')) throw new Error('Chat recebe somente chave pública.');
 const verify = createIdentityVerifier(createPublicKey(keyFile));
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 2000, query_timeout: 2000 });
+// Idle connections can fail independently of a request when PostgreSQL stops.
+pool.on('error', () => console.error('PostgreSQL indisponível'));
 const pub = createClient({ url: process.env.REDIS_URL, socket: { connectTimeout: 2000 } });
 const sub = pub.duplicate();
 for (const client of [pub, sub]) client.on('error', () => console.error('Redis indisponível'));
@@ -27,8 +30,23 @@ const app = createChatApp(verify, async () => {
   await pub.ping();
 }, conversations, process.env.AUTH_INTERNAL_URL ?? '', () => ({ instance: hostname(), current: io.of('/').sockets.size, accepted }));
 const server = createServer(app);
+const connections = new Set<Socket>();
+server.on('connection', socket => { connections.add(socket); socket.once('close', () => connections.delete(socket)); });
 io = new Server(server, { transports: ['websocket'], maxHttpBufferSize: 16384 });
 io.adapter(createAdapter(containRedisPublication(pub), sub));
 installSocketIdentity(io, verify, conversations, () => { accepted++; });
 server.listen(3000, '0.0.0.0');
-for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { io.close(() => { void Promise.all([pool.end(), pub.quit(), sub.quit()]).then(() => process.exit(0)); }); });
+let shuttingDown = false;
+for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  const deadline = setTimeout(() => process.exit(1), 4000);
+  const httpClosed = new Promise<void>(resolve => server.close(() => resolve()));
+  // Closing the transport allows clients to reconnect to another replica.
+  io.engine.close();
+  for (const client of [pub, sub]) if (client.isOpen) client.destroy();
+  server.closeAllConnections();
+  // Node's closeAllConnections excludes upgraded WebSocket connections.
+  for (const connection of connections) connection.destroy();
+  void Promise.all([httpClosed, pool.end()]).then(() => { clearTimeout(deadline); process.exit(0); }, () => process.exit(1));
+});

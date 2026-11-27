@@ -10,7 +10,7 @@ Cada subetapa tem dois chats novos e independentes: planejador/revisor GPT-6.1 S
 |---|---|---|
 | R2 — privado | I1 persistência/REST; I2 envio/ack/eventos; I3 interface/sincronização; I4 integração/evidências | concluído |
 | R3 — grupos | I1 regras/integração backend; I2 interface/validação de grupos | concluído |
-| R4 — réplicas/recuperação | I1 balanceamento interno/configuração de escala; I2 falhas/recuperação e medições | em andamento |
+| R4 — réplicas/recuperação | I1 balanceamento interno/configuração de escala; I2 falhas/recuperação e medições | concluído |
 | R5 — testes/carga | Planejamento posterior solicitado pelo usuário; não iniciar | pendente |
 | R6 — entrega | Relatório/apresentação serão planejados posteriormente; não iniciar | pendente |
 
@@ -28,3 +28,12 @@ O recorte das fases futuras será conferido no estado real antes de abrir seus c
 ## Evidências
 
 Estado atual e referências curtas em `PROGRESSO.md`; planos específicos em `R2_I1.md` etc. Comandos planejados não devem ser registrados como executados. O principal confere diff, arquivos novos, estado dos chats e aprovação antes do commit. Chat executor confirma encerramento de todas as edições para evitar corrida com o commit.
+
+
+## Encerramento — 27/11/2026
+
+Código de R2, R3 e R4 concluído e aprovado em oito subetapas, cada uma com novo par de chats (16 chats: Sol 6.1 médio e Terra 6.1 médio). O principal conferiu resultados, diff e links e criou um commit local por subetapa; consultar `git log` para os oito commits desta execução, a partir de `be38772`.
+
+R2 terminou em `60c1aa8`, R3 em `1233630` e R4 I1 em `0998c49`; R4 I2 está no commit deste encerramento. Evidências finais e limites em [R4 I2](R4_I2.md), [progresso atual](PROGRESSO.md) e [histórico preservado](HISTORICO_PROGRESSO.md). Execuções independentes encerradas sem containers ativos, com volumes preservados. Configuração local e chaves preexistentes foram preservadas. Não houve push, PR ou publicação.
+
+A execução para aqui conforme o recorte do usuário. R5/carga e R6/relatório/apresentação continuam pendentes. O escopo validado é falha de réplicas de aplicação na mesma máquina e recuperação após retorno das dependências; PostgreSQL, Redis, Traefik e host continuam pontos únicos de falha. O aceite acadêmico de disponibilidade permanece pendente, sem nova pergunta ao usuário ou alegação de tolerância integral de infraestrutura.

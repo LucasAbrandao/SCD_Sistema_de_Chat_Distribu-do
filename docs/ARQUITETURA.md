@@ -28,7 +28,7 @@ O banco relacional atende à persistência mínima. O uso de banco NoSQL é uma 
 
 ## Componentes e organização
 
-Escolha de projeto: TypeScript, React/Vite, Node.js/Express, Socket.IO, PostgreSQL, Redis, Traefik e Docker Compose. Versões estão fixadas nos manifests, lockfile e imagens do Compose. [README.md](../README.md) documenta execução; [CONTRATOS.md](CONTRATOS.md) detalha REST e eventos. A base usa configuração de rotas Traefik por arquivo e nomes explícitos para duas réplicas de cada serviço; testes de recuperação pertencem ao marco posterior.
+Escolha de projeto: TypeScript, React/Vite, Node.js/Express, Socket.IO, PostgreSQL, Redis, Traefik e Docker Compose. Versões estão fixadas nos manifests, lockfile e imagens do Compose. [README.md](../README.md) documenta execução; [CONTRATOS.md](CONTRATOS.md) detalha REST e eventos. A base usa configuração de rotas Traefik por arquivo e nomes explícitos para duas réplicas de cada serviço; evidências de recuperação constam em [R4 I2](R4_I2.md).
 
 ```mermaid
 flowchart TD
@@ -107,7 +107,7 @@ Desenvolvimento e demonstração rodam em Docker Compose no computador da dupla.
 
 No dia, publicar a entrada local por Cloudflare Quick Tunnel, com HTTPS e WebSocket. O endereço depende do notebook, da conexão e do processo do túnel. Testar antecipadamente por rede móvel e manter a demonstração local disponível. Usar usuários fictícios e configuração que desabilita cadastro público na demonstração. O link do GitHub permanece no relatório.
 
-A configuração demonstra tolerância à falha de réplicas de aplicação. PostgreSQL, Redis, Traefik e o computador hospedeiro são pontos únicos de falha. Containers em uma máquina demonstram distribuição entre processos e réplica de serviços, com limite de recursos compartilhado. A interpretação de alta disponibilidade para a avaliação precisa ser confirmada com a professora, especialmente sobre falha de infraestrutura e exigência de máquinas distintas. Registrar a resposta antes de considerar a arquitetura validada para entrega final.
+A configuração foi exercitada quanto à falha de réplicas de aplicação; os cenários e limites estão em [R4 I2](R4_I2.md). Na parada, Chat encerra as conexões de transporte localmente, sem impedir a reconexão automática à outra réplica; erros de conexões ociosas PostgreSQL são tratados sem encerrar o processo. PostgreSQL, Redis, Traefik e o computador hospedeiro são pontos únicos de falha. Containers em uma máquina demonstram distribuição entre processos e réplica de serviços, com limite de recursos compartilhado. A interpretação de alta disponibilidade para a avaliação precisa ser confirmada com a professora, especialmente sobre falha de infraestrutura e exigência de máquinas distintas. Registrar a resposta antes de considerar a arquitetura validada para entrega final.
 
 ## Desenvolvimento e validação futura
 

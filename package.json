@@ -28,7 +28,8 @@
     "test:web-chat": "node tests/web-chat.mjs",
     "test:chat-rest": "npm run build && node --test tests/chat-rest.test.mjs",
     "test:chat-groups-compose": "bash scripts/test-chat-groups-compose.sh",
-    "test:web-groups-compose": "bash scripts/test-web-groups-compose.sh"
+    "test:web-groups-compose": "bash scripts/test-web-groups-compose.sh",
+    "test:r4-i2": "bash scripts/test-r4-i2.sh"
   },
   "devDependencies": {
     "@playwright/test": "1.57.0",
