@@ -1,10 +1,10 @@
 # Contratos REST e Socket.IO — v1
 
-Estado: healthchecks e `POST /api/auth/register` implementados (fase 1, R1 I1). Demais rotas de negócio respondem HTTP 501 `NOT_IMPLEMENTED`. Socket.IO completa o transporte WebSocket e recusa o namespace com `connect_error.data.code=NOT_IMPLEMENTED`. Não existe bypass de autenticação.
+Estado: healthchecks, cadastro, login, busca de usuários e resolução interna implementados (fase 1, R1 I1–I2). Rotas de negócio do Chat respondem HTTP 501 `NOT_IMPLEMENTED`. Socket.IO completa o transporte WebSocket e recusa o namespace com `connect_error.data.code=NOT_IMPLEMENTED`. Não existe bypass de autenticação.
 
 ## Convenções
 
-JSON UTF-8; identificadores UUID; horários ISO 8601 UTC. Posições são inteiros positivos enviados como strings decimais para preservar precisão. No cadastro, campos desconhecidos e entradas inválidas são rejeitados, com limite de corpo HTTP de 16 KiB (inclusive JSON malformado, charset diferente de UTF-8, bytes UTF-8 inválidos e excesso de tamanho retornam 400 `VALIDATION_ERROR`). As demais operações seguem previstas. Tipos compartilhados em `packages/contracts/src/index.ts`.
+JSON UTF-8; identificadores UUID; horários ISO 8601 UTC. Posições são inteiros positivos enviados como strings decimais para preservar precisão. Em cadastro, login e resolução interna, campos desconhecidos e entradas inválidas são rejeitados, com limite de corpo HTTP de 16 KiB (inclusive JSON malformado, charset diferente de UTF-8, bytes UTF-8 inválidos e excesso de tamanho retornam 400 `VALIDATION_ERROR`). As operações de Chat seguem previstas. Tipos compartilhados em `packages/contracts/src/index.ts`.
 
 HTTP protegido usa `Authorization: Bearer <JWT>`. JWT RS256, `sub` UUID do usuário, `iss=scd-auth`, `aud=scd-chat`, `iat` e `exp`, validade de 3600 segundos. Auth assina com chave privada; Chat verifica com pública e algoritmo fixo. Sem refresh token neste escopo; expiração exige novo login. Nunca registrar tokens ou senhas.
 
@@ -21,7 +21,7 @@ Erro HTTP: `{ "error": { "code": "UNAUTHENTICATED", "message": "Autenticação n
 | 501 | NOT_IMPLEMENTED | Operação ainda não entregue |
 | 500 | INTERNAL_ERROR | Falha inesperada |
 
-## REST previsto
+## REST (Auth implementado; Chat previsto)
 
 | Método e caminho | Entrada | Sucesso |
 |---|---|---|
@@ -40,6 +40,16 @@ Username: 3–32 caracteres ASCII `[a-z0-9_]`, minúsculo, único; senha: 12–1
 ## Cadastro implementado
 
 `REGISTRATION_ENABLED=false` por padrão, habilitado apenas pelo valor exato `true`. Cadastro desabilitado retorna 403 `FORBIDDEN`; entrada inválida, 400 `VALIDATION_ERROR`; username duplicado, 409 `CONFLICT`, inclusive sob concorrência; indisponibilidade do banco, 503 `DEPENDENCY_UNAVAILABLE`. O parser JSON rejeita corpos inválidos antes da regra de habilitação. Sucesso retorna somente `{id,username}` com UUID gerado no servidor. PostgreSQL mantém unicidade e hash Argon2id com salt aleatório; nenhuma senha/hash sai na resposta ou em logs. O provisionamento fictício usa essa mesma API, preserva conflitos e nunca troca senhas existentes. Procedimento no [README](../README.md#cadastro-e-usuários-fictícios).
+
+## Login e usuários implementados (R1 I2)
+
+Login reutiliza a validação estrita de credenciais do cadastro e preserva a senha integral. Usuário inexistente e senha incorreta retornam o mesmo 401 `UNAUTHENTICATED`, com mensagem genérica. Sessões simultâneas do mesmo usuário são permitidas. A resposta de sucesso tem `Cache-Control: no-store`; não há refresh nem revogação.
+
+Auth carrega `JWT_PRIVATE_KEY_FILE` (RSA de ao menos 2048 bits) na inicialização; configuração inválida impede a subida. Emissão fixa `RS256`, `iss=scd-auth`, `aud=scd-chat`, `sub` UUID e `exp=iat+3600`. A política compartilhada em `@scd/security` exporta `createTokenVerifier(publicKey)` → função assíncrona `(token) => {sub,iat,exp}`. Aceita chave pública `KeyObject`/`CryptoKey`; nenhuma chave privada ou persistência faz parte do pacote. Exige os cinco claims, tipos e valores exatos, assinatura válida, `iat` não futuro e expiração vigente. Rejeita algoritmo alternativo, audiência em array, `nbf` futuro/inválido e cabeçalhos críticos desconhecidos. Erros da biblioteca são convertidos pelo transporte para 401 genérico. Chat adotará essa função no I3; neste item continua 501/recusa de socket.
+
+`GET /api/auth/users` exige um único header Bearer; token em query não autentica. Parâmetros permitidos apenas `q`, `limit`, `after`, sem repetições. `q` é prefixo literal de 0–32 caracteres `[a-z0-9_]`; `_` é literal e `%` é inválido pelo domínio (400), nunca curinga. `limit` é decimal canônico de 1–100 (padrão 20), `after` é UUID exclusivo. Resultado em ordem UUID ascendente, consulta de um item adicional para calcular `nextCursor`; último lote tem cursor nulo.
+
+`POST /internal/users/resolve` recebe somente `{ids}` com 1–100 UUIDs únicos (comparação sem distinção de maiúsculas). Exige o mesmo Bearer e política JWT da busca. Retorna `users` em ordem UUID e `missingIds` na ordem solicitada, IDs normalizados para minúsculas. Só retorna `{id,username}`; corpo inválido 400, token inválido 401 e banco indisponível 503. Acesso é exclusivamente pela rede interna (`http://auth-1:3000/internal/users/resolve`); Traefik não encaminha `/internal` a Auth. Não existe autenticação por chave interna nem acesso direto de Chat às tabelas Auth. Ambas as operações retornam `Cache-Control: no-store`.
 
 ## Socket.IO previsto
 

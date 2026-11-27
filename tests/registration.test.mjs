@@ -8,6 +8,9 @@ import { pathToFileURL } from 'node:url';
 import { once } from 'node:events';
 import pg from 'pg';
 import argon2 from 'argon2';
+import { generateKeyPairSync } from 'node:crypto';
+import { createAuthentication } from '../services/auth/dist/domain/authentication.js';
+const authentication = createAuthentication(generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey);
 import { migrate } from '../scripts/migrate.mjs';
 import { createApp } from '../services/auth/dist/transport/app.js';
 import { provisionUsers } from '../scripts/provision-users.mjs';
@@ -73,7 +76,7 @@ test('R1 I1: PostgreSQL real isolado, migrações, cadastro e provisionamento', 
       await assert.rejects(migrate(pool, root), /changed/);
     });
     async function start(enabled, selectedPool = pool) {
-      const server = createApp(selectedPool, enabled).listen(0, '127.0.0.1');
+      const server = createApp(selectedPool, enabled, authentication).listen(0, '127.0.0.1');
       servers.push(server); await once(server, 'listening');
       return `http://127.0.0.1:${server.address().port}`;
     }
@@ -149,9 +152,9 @@ test('R1 I1: PostgreSQL real isolado, migrações, cadastro e provisionamento', 
       assert.equal((await pool.query("SELECT * FROM auth.users WHERE username='never_created'")).rowCount, 0);
       await assert.rejects(provisionUsers([input, input], base), /repetidos/);
     });
-    await t.test('health and pending login remain intact; unavailable DB gives sanitized structured 503', async () => {
+    await t.test('health and login validation remain intact; unavailable DB gives sanitized structured 503', async () => {
       for (const path of ['/health/live', '/health/ready', '/api/auth/health']) assert.equal((await fetch(base + path)).status, 200);
-      assert.equal((await fetch(base + '/api/auth/login', { method: 'POST' })).status, 501);
+      assert.equal((await fetch(base + '/api/auth/login', { method: 'POST' })).status, 400);
       const unavailable = new pg.Pool({ connectionString: 'postgres://none:none@127.0.0.1:1/none', connectionTimeoutMillis: 100 });
       try {
         const result = await post({ ...input, username: 'unavailable' }, await start(true, unavailable));

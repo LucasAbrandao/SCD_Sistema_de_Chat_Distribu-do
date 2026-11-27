@@ -19,7 +19,8 @@
     "smoke": "node tests/smoke.mjs",
     "migrate": "node scripts/migrate.mjs",
     "provision:users": "node scripts/provision-users.mjs",
-    "test:registration": "npm run build --workspace @scd/auth && node --test tests/registration.test.mjs"
+    "test:registration": "npm run build --workspace @scd/auth && node --test tests/registration.test.mjs",
+    "test:authentication": "npm run build --workspace @scd/auth && node --test tests/authentication.test.mjs"
   },
   "devDependencies": {
     "@types/node": "22.19.1",

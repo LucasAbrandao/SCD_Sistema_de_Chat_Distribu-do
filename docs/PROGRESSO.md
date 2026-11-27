@@ -15,9 +15,9 @@ Atualizado em 26/11/2026. A e B são identificadores provisórios dos integrante
 | Testes e carga | A / B | pendente | 100 usuários, 20 grupos e medições |
 | Relatório e apresentação | Ambos | pendente | Até 10 páginas, URL do código e ensaio |
 
-**Agora** — Fase 1 (usuários e autenticação) autorizada em quatro itens sequenciais na branch `codex/roadmap-entrega`, conforme [FASE1.md](FASE1.md). R1 I1 concluído e aprovado na revisão independente; I2–I4 pendentes. Executor e revisor independentes por item; commits locais pelo orquestrador após aprovação, sem push/PR.
+**Agora** — Fase 1 (usuários e autenticação) autorizada em quatro itens sequenciais na branch `codex/roadmap-entrega`, conforme [FASE1.md](FASE1.md). R1 I1 concluído e aprovado na revisão independente; I2 concluído e aprovado na revisão independente; I3–I4 pendentes. Executor e revisor independentes por item; commits locais pelo orquestrador após aprovação, sem push/PR.
 
-**Próximo passo** — O orquestrador confere R1 I1 e faz o commit local autorizado; em seguida, iniciar login, JWT e operações de usuários (I2).
+**Próximo passo** — R1 I1 commitado em `e08ab4f`; o orquestrador confere a aprovação de I2 e faz seu commit local autorizado antes de iniciar identidade no Chat (I3).
 
 **Parada desta etapa** — Encerrar após a fase 1; conversas e mensagens continuam pendentes. O repositório já possui o commit base `ec7ab11`; as referências abaixo à ausência de commit descrevem apenas o ambiente histórico de 20/11.
 
@@ -39,6 +39,24 @@ Estado: **concluído**, com aprovação independente do item R1 I1 em 26/11/2026
 Revisor independente repetiu tipos, build, os 12 testes de banco, smoke e `git diff --check`, e inspecionou o Compose ativo. Um achado de codificação foi corrigido antes da aprovação: UTF-16/bytes UTF-8 inválidos agora retornam 400; U+FFFD válido mantém a senha intacta. O revisor não refez o build Docker independentemente; o executor fez o rebuild e ambos conferiram o ambiente resultante.
 
 Código e comandos reproduzíveis: `scripts/migrate.mjs`, `scripts/provision-users.mjs`, `tests/registration.test.mjs` e [README](../README.md). Projeto de validação `scdr1i1`, porta 18081; cadastro restaurado para desabilitado. Não foi executado `clean-clone.mjs`; commit local autorizado após revisão, sem push/PR. Login, JWT, operações de usuários, identidade no Chat e interface de acesso continuam pendentes em I2–I4.
+
+## Evidências executadas em 26/11/2026 — R1 I2
+
+Estado: **concluído**, aprovado na revisão independente em 26/11/2026. Sem alteração nas migrações I1. Login, busca e resolução separam transporte, regras e SQL; `packages/security` contém somente a política técnica JWT para reutilização no I3. Chat e interface continuam pendentes.
+
+| Comando/cenário executado | Resultado |
+|---|---|
+| `npm run typecheck` e `npm run build` | Cinco workspaces aprovados; dependências JOSE fixadas e incluídas no build Docker |
+| `npm run test:registration` | 12 testes I1 aprovados, incluindo migrações e cadastro concorrente; expectativa de login atualizada para validação 400 |
+| `npm run test:authentication` | 8 testes aprovados: PostgreSQL 17.6 real exclusivo e HTTP; credenciais estritas/Unicode e transporte UTF-8/16 KiB; erro genérico 401; quatro logins simultâneos permitidos; JWT/claims/assinaturas adversos, chave diferente, alg none/HS256/RS512, nbf futuro/inválido, cabeçalho crítico desconhecido e expiração real; busca/paginação/prefixo literal; resolução única de até 100 IDs; indisponibilidade 503 |
+| Compose `scdr1i1`, porta 18081: `docker compose up --build -d --wait --wait-timeout 180` | Imagens construídas com `npm ci`; oito componentes saudáveis e migrate exit 0, volume preservado |
+| `BASE_URL=http://localhost:18081 npm run smoke` | Interface/saúde/duas réplicas preservadas; login incorreto 401, API interna não encaminhada ao Auth, Chat ainda 501 e socket recusado com NOT_IMPLEMENTED |
+| Conferência live adicional no Compose | Cadastro fictício/login pelo proxy, 12 consultas com mesmo JWT nas réplicas e resolução interna nas duas Auth aprovados; chamada pública de resolve com token recebe fallback 405 do Nginx, sem acesso ao Auth. Cadastro restaurado para false; volume preservado |
+| `git diff --check` | Sem erros de whitespace |
+
+Revisor independente repetiu tipos, build, os 20 testes, smoke e diff/check, todos aprovados. Cenários adicionais com PostgreSQL exclusivo: 45 contas paginadas em 20/20/5 sem lacunas/duplicações, parâmetros repetidos codificados, controles inválidos, claims assinados adversos nos dois endpoints protegidos e header Authorization duplicado recusado com 401. Conferiu cadastro false nas duas Auth, oito componentes healthy e migrate exit 0; não refez o build Docker, executado pelo executor. Sem achados bloqueantes.
+
+Contrato técnico do verificador e API interna em [CONTRATOS.md](CONTRATOS.md#login-e-usuários-implementados-r1-i2); comandos em [README](../README.md#login-token-e-consultas-de-usuários). Chaves dos testes são efêmeras; tokens ficam só em memória/headers, sem logs ou URLs. Nenhum commit/push/PR/publicação; `clean-clone.mjs` não executado.
 
 ## Evidências executadas em 20/11/2026
 

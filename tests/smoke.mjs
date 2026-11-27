@@ -16,7 +16,12 @@ for (const service of ['auth', 'chat']) {
   }
   assert.equal(instances.size, 2, `Esperadas duas réplicas de ${service}`);
 }
-for (const path of ['/api/auth/login', '/api/chat/conversations']) {
+const login = await fetch(base + '/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'smoke_unknown_account', password: 'fictional invalid password' }) });
+assert.equal(login.status, 401);
+assert.equal((await login.json()).error.code, 'UNAUTHENTICATED');
+const internal = await fetch(base + '/internal/users/resolve', { method: 'POST' });
+assert.equal(internal.status, 405); // Nginx static fallback, never Auth's internal API.
+for (const path of ['/api/chat/conversations']) {
   const response = await fetch(base + path, { method: 'POST' });
   assert.equal(response.status, 501);
   assert.equal((await response.json()).error.code, 'NOT_IMPLEMENTED');
@@ -27,4 +32,4 @@ await new Promise((resolve, reject) => {
   socket.on('connect', () => { clearTimeout(timer); socket.close(); reject(new Error('Socket não deveria aceitar identidade')); });
   socket.on('connect_error', error => { clearTimeout(timer); socket.close(); try { assert.equal(error.data?.code, 'NOT_IMPLEMENTED'); resolve(); } catch (e) { reject(e); } });
 });
-console.log('OK: interface, healthchecks, duas réplicas por serviço, HTTP 501 e handshake Socket.IO pelo Traefik.');
+console.log('OK: interface, healthchecks, duas réplicas por serviço, login 401, endpoint interno não exposto, Chat 501 e handshake Socket.IO pelo Traefik.');
