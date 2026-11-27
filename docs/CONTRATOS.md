@@ -1,6 +1,6 @@
 # Contratos REST e Socket.IO — v1
 
-Estado: healthchecks, cadastro, login, busca de usuários, resolução interna e identidade Chat implementados (fase 1, R1 I1–I3). Rotas de negócio Chat exigem autenticação e então respondem HTTP 501 `NOT_IMPLEMENTED`; sem token válido retornam 401. Socket.IO aceita somente identidade JWT válida. Não existe bypass de autenticação.
+Estado: healthchecks, cadastro, login, busca de usuários, resolução interna e identidade Chat implementados (fase 1, R1 I1–I4). Rotas de negócio Chat exigem autenticação e então respondem HTTP 501 `NOT_IMPLEMENTED`; sem token válido retornam 401. Socket.IO aceita somente identidade JWT válida. Não existe bypass de autenticação.
 
 ## Convenções
 
@@ -73,3 +73,7 @@ Eventos Redis ocorrem após commit e podem se perder. Não há promessa de entre
 `GET /health/live`: processo ativo; `GET /health/ready`: PostgreSQL acessível e, em Chat, ambas as conexões Redis prontas e PING concluído. Prontidão retorna 200 `{status:"ok",service,instance}` ou 503 `{status:"unavailable",service}`. Aliases públicos `/api/auth/health` e `/api/chat/health` permitem conferir roteamento e réplica. Healthchecks não validam regras de negócio.
 
 Referências: [Socket.IO, opções](https://socket.io/docs/v4/server-options/), [adaptador Redis](https://socket.io/docs/v4/redis-adapter/), [Traefik, balanceamento e saúde](https://doc.traefik.io/traefik/reference/routing-configuration/http/load-balancing/service/).
+
+## Sessão da interface (R1 I4)
+
+Login via HTTP relativo; socket somente WebSocket com `auth.token`. JWT não é escrito em storage, cookies ou URL. Atualizar a página exige login. Logout local limpa memória e desconecta; não revoga o JWT emitido. A interface apresenta usuário e estado de conexão. `auth:expired`, `connect_error` com `UNAUTHENTICATED` e HTTP 401 de consulta protegida retornam ao login com explicação. O prazo absoluto `exp` é observado por timer e ao recuperar foco/visibilidade. Tentativas e callbacks carregam geração de sessão; respostas antigas são ignoradas e requisições antigas abortadas. Conversas e mensagens continuam previstas para fase 2.

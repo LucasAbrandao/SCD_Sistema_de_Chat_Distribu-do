@@ -15,15 +15,15 @@ Atualizado em 26/11/2026. A e B são identificadores provisórios dos integrante
 | Testes e carga | A / B | pendente | 100 usuários, 20 grupos e medições |
 | Relatório e apresentação | Ambos | pendente | Até 10 páginas, URL do código e ensaio |
 
-**Agora** — Fase 1 (usuários e autenticação) autorizada em quatro itens sequenciais na branch `codex/roadmap-entrega`, conforme [FASE1.md](FASE1.md). R1 I1 concluído e aprovado na revisão independente; I2 concluído e aprovado na revisão independente; I3 concluído e aprovado na revisão independente; I4 pendente. Executor e revisor independentes por item; commits locais pelo orquestrador após aprovação, sem push/PR.
+**Agora** — Fase 1 (usuários e autenticação) autorizada em quatro itens sequenciais na branch `codex/roadmap-entrega`, conforme [FASE1.md](FASE1.md). R1 I1 concluído e aprovado na revisão independente; I2 concluído e aprovado na revisão independente; I3 concluído e aprovado na revisão independente; I4 concluído e aprovado na revisão independente. Executor e revisor independentes por item; commits locais pelo orquestrador após aprovação, sem push/PR.
 
-**Próximo passo** — R1 I2 commitado em `1f15c32`; o orquestrador confere a aprovação de I3 e faz seu commit local autorizado antes de iniciar interface e integração final (I4).
+**Próximo passo** — Fase 1 encerrada em quatro entregas revisadas e commits locais na branch `codex/roadmap-entrega`. Fase 2 aguarda nova autorização; sem push ou PR.
 
 **Parada desta etapa** — Encerrar após a fase 1; conversas e mensagens continuam pendentes. O repositório já possui o commit base `ec7ab11`; as referências abaixo à ausência de commit descrevem apenas o ambiente histórico de 20/11.
 
 ## Evidências executadas em 26/11/2026 — R1 I1
 
-Estado: **concluído**, com aprovação independente do item R1 I1 em 26/11/2026; fase 1 permanece em andamento. Node 22.19.0, Docker Desktop/Engine 29.6.1 no macOS. Cadastro em módulos de transporte/regras/persistência, UUID/username único e hash Argon2id; configuração desabilitada por padrão; provisionamento usa a API sem alterar contas existentes.
+Estado: **concluído**, com aprovação independente do item R1 I1 em 26/11/2026. Node 22.19.0, Docker Desktop/Engine 29.6.1 no macOS. Cadastro em módulos de transporte/regras/persistência, UUID/username único e hash Argon2id; configuração desabilitada por padrão; provisionamento usa a API sem alterar contas existentes.
 
 | Comando/cenário executado | Resultado |
 |---|---|
@@ -76,6 +76,26 @@ Revisor independente repetiu tipos/build e os 29 testes I1/I2/I3, script live pe
 
 Tokens de expiração próxima são assinados somente nos testes, com `iat` retroativo e duração contratual de 3600 segundos. O processo recebe somente pública; nenhum bypass de teste entra em produção. Timer é limpo ao desconectar; nova checagem de prazo antes de cada pacote cobre atraso do event loop. Futuras operações assíncronas deverão checar validade antes de efeitos de negócio. Sem revogação/consulta de existência a cada conexão. Interface continua pendente em I4; conversas/mensagens ficam na fase 2. Não foram executados commits, push, PR, publicação nem `clean-clone.mjs` pelo executor.
 
+## Evidências executadas em 26/11/2026 — R1 I4
+
+Estado: **concluído**, aprovado na revisão independente em 26/11/2026. A fase 1 não inclui chat privado: o marco “Auth, interface e chat privado” permanece em andamento e fases 2–6 continuam pendentes.
+
+| Comando/cenário executado | Resultado |
+|---|---|
+| `npm run typecheck` e `npm run build` | Cinco workspaces aprovados; web compila contracts antes de consumir tipos, inclusive em build Docker sem dist prévio |
+| `npm run test:registration`, `npm run test:authentication`, `npm run test:chat-identity` | 29 testes aprovados novamente: banco novo/legado/reexecução, cadastro/unicidade/validação, login/claims adversos, APIs protegidas e expiração real durante conexão |
+| `COMPOSE_PROJECT_NAME=scdr1i1 PORT=18081 BASE_URL=http://localhost:18081 npm run test:phase-one -- --keep-stack` | Build Docker, oito componentes healthy, migrate exit 0; duas novas contas fictícias, cadastro restaurado false, duas reexecuções de migração e restart PostgreSQL/Auth sem perda; login e busca protegida pelo proxy; resolução protegida nas duas Auth e API interna não exposta |
+| Smoke integrado e repetição final | Página/saúde/distribuição em duas réplicas por serviço preservadas; login real 200, credencial incorreta 401, socket válido aceito, ausente e adulterado recusados; Chat HTTP protegido |
+| Chromium real via `tests/web-session.mjs` | Desktop 1440×1000 e celular 390×844, duas sessões independentes; erro de senha, loading/desabilitado, logout, reload exige login, storage vazio, HTTP 401 e handshake adulterado retornam ao login; expiração durante conexão e recuperação de foco com timers suspensos; resposta 401 antiga não encerra nova sessão |
+| Conferência visual | Executor abriu os quatro screenshots de login e sessão autenticada desktop/mobile: labels, legibilidade e ausência de overflow verificadas; capturas finais em `docs/evidencias/fase1/` |
+| `git diff --check` | Sem erros de whitespace |
+
+Sessão somente em memória, sem refresh ou revogação de JWT; geração de sessão e AbortController impedem callbacks antigos de alterar sessão atual. Prazo absoluto do JWT é observado por timer e eventos de foco/visibilidade. UI mostra usuário, conexão e limite de mensagens futuras sem antecipar conversas. Cadastro via procedimento explícito no README; sem tela de cadastro necessária.
+
+Revisor independente repetiu tipos/build, Auth/Chat (17 testes), cadastro (12 testes), navegador e integração completa em `scdreviewi4:18083`, incluindo banco novo, reexecução, restart e APIs/smoke. Conferiu telas em 390px/320px sem overflow, recuperação de conexão e ausência de tokens em URL/logs/cookies/IndexedDB. Prova controlada confirmou que login antigo e callback obsoleto não restauram/derrubam sessão seguinte e só um socket permanece ativo. Nenhum achado bloqueante. Na primeira execução conjunta das suítes houve perda de conexão PostgreSQL após `pg_isready` em cadastro; a repetição isolada passou 12/12. Trata-se de limitação transitória observada na preparação do teste, sem falha funcional reproduzida; não foi alterada nesta tarefa.
+
+Projetos isolados `scdr1i1:18081` (executor) e `scdreviewi4:18083` (revisor) encerrados com `down`, sem `-v`; volumes e todas as contas preservados. A stack de trabalho não foi alterada. Capturas Chromium em viewports de desktop/celular; não houve teste em aparelho físico/Safari. Clone limpo **não** foi reexecutado; a evidência abaixo é histórica. Sem commits/push/PR/publicação pelo executor.
+
 ## Evidências executadas em 20/11/2026
 
 Ambiente: Windows, Node 22.19.0, npm 11.7.0; Docker Engine 29.7.2 e Compose 5.5.0 no Ubuntu 24.04/WSL2. Docker não está no PATH Windows; comandos Docker executados com `wsl -u root --` porque o usuário Linux não tem acesso ao socket. Não foi necessário instalar ferramentas globais. Dependências npm instaladas e fixadas no lockfile.
@@ -102,4 +122,4 @@ Contratos REST, autenticação, erros, paginação e Socket.IO revisados em `CON
 - Manter terminal WSL aberto ao operar Docker Engine nesta instalação; o encerramento automático da distribuição pode parar os containers. README registra o procedimento.
 - Professora: confirmar abrangência de alta disponibilidade (infraestrutura e máquinas distintas). Permanece pendente sem impedir esta base.
 - Revisão pela dupla e publicação via PR ainda pendentes; nenhum push foi feito. Demais marcos permanecem pendentes.
-- Base usa um usuário PostgreSQL local e esquemas separados. R1 I1 acrescenta executor versionado e cadastro; autorização real e balanceamento de consultas internas Auth continuam pendentes nos itens/marcos correspondentes.
+- Base usa um usuário PostgreSQL local e esquemas separados. R1 I1 acrescenta executor versionado e cadastro; identidade/autorização JWT estão implementadas na fase 1; autorização de conversas e balanceamento de consultas internas Auth continuam pendentes nas fases 2–4.

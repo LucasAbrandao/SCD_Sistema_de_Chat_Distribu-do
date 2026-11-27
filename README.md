@@ -1,6 +1,6 @@
 # Sistema de chat distribuído
 
-Base do marco **Ambiente e contratos**, com persistência, cadastro, login/JWT e consultas de usuários (fase 1, itens R1 I1–I3). Chat autentica HTTP e Socket.IO; interface de acesso e mensagens permanecem pendentes. Consulte [arquitetura](docs/ARQUITETURA.md), [contratos](docs/CONTRATOS.md) e [progresso](docs/PROGRESSO.md).
+Fase 1 de usuários/autenticação implementada: persistência, cadastro, login/JWT, consultas protegidas e interface responsiva. Chat autentica HTTP e Socket.IO. Conversas e mensagens permanecem pendentes na fase 2. Consulte [arquitetura](docs/ARQUITETURA.md), [contratos](docs/CONTRATOS.md) e [progresso](docs/PROGRESSO.md).
 
 ## Requisitos
 
@@ -17,21 +17,23 @@ npm run typecheck
 npm run build
 docker compose config --quiet
 docker compose up --build -d --wait --wait-timeout 180
-npm run smoke
+
+# Provisione usuários conforme a seção abaixo; depois:
+SMOKE_USERS_FILE=/tmp/scd-usuarios.json npm run smoke
 ```
 
-Abra http://localhost:8080. `setup` gera `.env` com senha local aleatória e um par RSA em `secrets/`, preservando arquivos existentes. Não versionar esses arquivos. Auth usa a chave privada para emitir JWT RS256; Chat carrega exclusivamente a chave pública RSA (ao menos 2048 bits); chave inválida ou privada impede a inicialização. `.env.example` documenta a configuração sem segredos reais. Apenas Traefik publica porta, ligada a 127.0.0.1; nenhuma infraestrutura externa é criada.
+Abra [http://localhost:8080](http://localhost:8080). `setup` gera `.env` com senha local aleatória e um par RSA em `secrets/`, preservando arquivos existentes. Não versionar esses arquivos. Auth usa a chave privada para emitir JWT RS256; Chat carrega exclusivamente a chave pública RSA (ao menos 2048 bits); chave inválida ou privada impede a inicialização. `.env.example` documenta a configuração sem segredos reais. Apenas Traefik publica porta, ligada a 127.0.0.1; nenhuma infraestrutura externa é criada.
 
 Se Docker estiver apenas no WSL, mantenha um terminal Ubuntu aberto e execute os comandos `docker compose ...` na mesma pasta (ou prefixe-os com `wsl -u root --` se o usuário Linux ainda não tiver acesso ao socket). O terminal mantém a distribuição ativa; encerrá-la pode parar também os containers. Node e npm podem rodar no PowerShell. Não compartilhe `node_modules` entre instalações Node Linux/Windows; o build Docker usa seu próprio `npm ci`.
 
 ## Organização e operação
 
-- `apps/web`: React/Vite, página inicial responsiva com estado dos serviços; imagem Nginx.
+- `apps/web`: React/Vite, login responsivo, sessão em memória e estado da conexão autenticada; imagem Nginx.
 - `services/auth` e `services/chat`: processos Express separados; Chat prepara Socket.IO e adaptador Redis. Auth separa transporte em `src/transport`, regras em `src/domain` e SQL em `src/persistence`; `src/index.ts` configura o processo.
 - `packages/contracts`: tipos públicos REST e eventos; `docs/CONTRATOS.md` distingue Auth implementado das operações Chat previstas.
 - `docs`: arquitetura, contratos e progresso; `docs/enunciado` guarda o PDF original da professora.
 - `infra`: Nginx e configuração dinâmica de Traefik via arquivo, sem acesso ao socket Docker.
-- `tests/smoke.mjs`: verifica interface, duas réplicas por serviço, healthchecks, login inválido 401, API interna não exposta, Chat 401 sem token e recusa do handshake sem identidade pelo proxy.
+- `tests/smoke.mjs`: verifica interface, duas réplicas por serviço, healthchecks, login real e inválido 401, API interna não exposta, Chat 401 sem token, socket válido e recusa do handshake sem identidade pelo proxy. Exige `SMOKE_USERS_FILE` apontando para o JSON fictício provisionado.
 
 Compose inicia PostgreSQL com volume persistente, Redis, tarefa única `migrate`, duas réplicas de cada serviço, web e Traefik. O executor `scripts/migrate.mjs` cria os esquemas `auth`/`chat` e a tabela `auth.users`. Registra versão, checksum e horário em `public.scd_migrations`, serializa execuções por advisory lock e aplica SQL + registro em uma transação por arquivo. Reexecução preserva dados; erro desfaz o arquivo atual e impede a inicialização das réplicas. Migrações anteriores bem sucedidas permanecem registradas. Versões aplicadas alteradas/ausentes ou inseridas fora de ordem interrompem a execução. Adicione arquivos `NNN_nome.sql` novos, sem BEGIN/COMMIT; nunca edite os já aplicados. Os esquemas da versão inicial (sem registro) são adotados sem apagá-los. Tabelas inesperadas incompatíveis provocam falha explícita, sem apagar ou sobrescrever dados. Esta base compartilha um usuário PostgreSQL de desenvolvimento; isolamento de propriedade é por esquema.
 
@@ -71,11 +73,11 @@ npm run provision:users -- /tmp/scd-usuarios.json
 # Para outra porta: BASE_URL=http://localhost:18081 npm run provision:users -- /tmp/scd-usuarios.json
 ```
 
-O script valida o arquivo inteiro antes de enviar requisições e usa exclusivamente a API pública de cadastro; não contorna a configuração. Reexecutar preserva contas existentes e informa conflitos: a senha fornecida para uma conta existente **não é verificada nem alterada**. Uma falha interrompe o processo sem reverter contas anteriormente criadas; a reexecução é segura. Use somente dados fictícios, mantenha o arquivo fora do repositório e remova-o após o uso. Depois, restaure `REGISTRATION_ENABLED=false` e recrie as réplicas Auth com o mesmo comando. Login já está disponível; a interface será entregue no I4.
+O script valida o arquivo inteiro antes de enviar requisições e usa exclusivamente a API pública de cadastro; não contorna a configuração. Reexecutar preserva contas existentes e informa conflitos: a senha fornecida para uma conta existente **não é verificada nem alterada**. Uma falha interrompe o processo sem reverter contas anteriormente criadas; a reexecução é segura. Use somente dados fictícios, mantenha o arquivo fora do repositório e remova-o após o uso. Depois, restaure `REGISTRATION_ENABLED=false` e recrie as réplicas Auth com o mesmo comando. Entre pela interface usando as contas provisionadas.
 
 ## Login, token e consultas de usuários
 
-`POST /api/auth/login` recebe o mesmo JSON de credenciais do cadastro. Sucesso 200 retorna `{accessToken,tokenType:"Bearer",expiresIn:3600,user:{id,username}}`; conta ausente/senha errada retornam o mesmo 401 genérico. Vários logins da mesma conta são permitidos. Envie o token somente no header `Authorization: Bearer <JWT>`; não use URLs nem logs. JWT dura uma hora e exige novo login ao expirar. Ainda não há tela de login neste item.
+`POST /api/auth/login` recebe o mesmo JSON de credenciais do cadastro. Sucesso 200 retorna `{accessToken,tokenType:"Bearer",expiresIn:3600,user:{id,username}}`; conta ausente/senha errada retornam o mesmo 401 genérico. Vários logins da mesma conta são permitidos. Envie o token somente no header `Authorization: Bearer <JWT>`; não use URLs nem logs. JWT dura uma hora e exige novo login ao expirar. A interface usa URLs relativas, token somente em memória e `auth.token` no socket. Atualizar a página exige novo login. Logout local encerra a conexão, mas não revoga JWT já emitido. Expiração, erro de autenticação no handshake e HTTP 401 encerram a sessão com explicação; recuperar foco também verifica o prazo.
 
 `GET /api/auth/users?q=demo_&limit=20&after=UUID` busca prefixo literal (underscore incluído), ordena por UUID e retorna `{items,nextCursor}`. Omita `after` na primeira página; repita o cursor enquanto não for nulo. Apenas `q` (0–32 caracteres do domínio de username), `limit` (1–100, padrão 20) e `after` UUID são aceitos, sem repetições.
 
@@ -104,8 +106,24 @@ npm run test:registration
 npm run test:authentication
 ```
 
-O teste exige Docker ativo e cria um container PostgreSQL 17.6 temporário, porta aleatória ligada somente a 127.0.0.1, sem volumes da aplicação. Verifica migrações novas/existentes, execução concorrente, reexecução, rollback e checksums; cadastro, limites, Argon2id, conflito concorrente e provisionamento repetido. Remove apenas seu próprio container ao terminar. O teste de autenticação também cria PostgreSQL exclusivo e chaves RSA efêmeras: cobre login, sessões simultâneas, claims/assinaturas/expiração adversos, paginação, prefixos, resolução interna e indisponibilidade. O smoke de infraestrutura verifica Chat 401 e recusa do socket sem token, além de saúde e roteamento; não pressupõe tela de login.
+O teste exige Docker ativo e cria um container PostgreSQL 17.6 temporário, porta aleatória ligada somente a 127.0.0.1, sem volumes da aplicação. Verifica migrações novas/existentes, execução concorrente, reexecução, rollback e checksums; cadastro, limites, Argon2id, conflito concorrente e provisionamento repetido. Remove apenas seu próprio container ao terminar. O teste de autenticação também cria PostgreSQL exclusivo e chaves RSA efêmeras: cobre login, sessões simultâneas, claims/assinaturas/expiração adversos, paginação, prefixos, resolução interna e indisponibilidade. O smoke verifica login real/socket válido e recusa sem token, além de saúde, duas réplicas e roteamento.
 
 ## Verificação isolada de clone limpo
 
-`node tests/clean-clone.mjs` exige também RTK no PATH (convenção deste ambiente). O verificador copia somente arquivos não ignorados, cria um snapshot Git temporário e faz um clone local, sem criar commits no repositório da dupla. Executa os passos acima usando a porta 8081 e projeto Compose exclusivo; no Windows usa Docker no WSL como root. Ao terminar, remove os containers e preserva o snapshot e o volume de teste, informando seus caminhos. O uso normal pelo README não exige RTK.
+A execução registrada em 20/11/2026 é histórica. `tests/clean-clone.mjs` cria commit auxiliar em snapshot temporário e seu smoke inicial ainda não provisiona contas para o fluxo atual. Não foi executado na fase 1. Antes de reutilizá-lo, adaptar provisionamento/credenciais do smoke e obter autorização aplicável aos commits auxiliares. O procedimento manual de instalação acima usa `npm ci`, setup e Compose; não exige RTK.
+
+## Integração final da fase 1 e navegador
+
+```sh
+npx playwright install chromium
+npm run typecheck
+npm run build
+npm run test:registration
+npm run test:authentication
+npm run test:chat-identity
+COMPOSE_PROJECT_NAME=scdphase1 PORT=18082 BASE_URL=http://localhost:18082 npm run test:phase-one
+```
+
+Use um nome exclusivo e uma porta livre para os testes isolados. O último comando constrói e inicia sua própria stack, habilita cadastro temporariamente, cria duas contas fictícias novas, restaura cadastro false, reexecuta migrações, reinicia PostgreSQL/Auth sem apagar volumes e confirma login após o reinício. Valida busca e resolução internas protegidas, smoke real e Chromium desktop (1440×1000)/celular (390×844): duas sessões, estados de erro/carregamento, logout/reload, ausência de storage, HTTP 401, handshake inválido, expiração e recuperação de foco com timers suspensos. Uma resposta antiga não pode derrubar a sessão seguinte. Os testes de banco anteriores cobrem também banco novo/legado, unicidade e claims adversos.
+
+Por padrão o script encerra apenas seu projeto com `down`, preservando volumes. `-- --keep-stack` mantém a stack para revisão; o comando informa a pasta temporária de screenshots e `users.json` (modo 600, senhas fictícias). Use esse arquivo somente localmente, sem anexá-lo a relatórios. Termine a revisão com `COMPOSE_PROJECT_NAME=scdphase1 PORT=18082 docker compose down` e remova o arquivo fictício. A stack de trabalho e seus volumes não são alterados. Não executar `tests/clean-clone.mjs` nesta fase; a evidência de clone limpo em PROGRESSO é histórica.

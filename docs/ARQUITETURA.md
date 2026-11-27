@@ -2,7 +2,7 @@
 
 ## Estado e objetivo
 
-Projeto acadêmico em dupla de Sistemas Distribuídos, CEFET-MG. A base do marco Ambiente e contratos está implementada e validada conforme `PROGRESSO.md`; a fase 1 está autorizada em `FASE1.md`. Persistência/cadastro (R1 I1) e login/JWT/operações de usuários (R1 I2) estão implementados; identidade no Chat (R1 I3) está implementada; interface permanece pendente.
+Projeto acadêmico em dupla de Sistemas Distribuídos, CEFET-MG. A base do marco Ambiente e contratos está implementada e validada conforme `PROGRESSO.md`; a fase 1 está autorizada em `FASE1.md`. A fase 1 implementa persistência/cadastro, login/JWT/operações de usuários, identidade no Chat e interface de acesso responsiva. Conversas/mensagens permanecem pendentes na fase 2.
 
 Fonte dos requisitos: [SD_TP_Final_2026.pdf](enunciado/SD_TP_Final_2026.pdf), duas páginas, fornecido pela professora. O relatório final deve ter até 10 páginas, incluir a URL do código e apresentar as decisões e os resultados dos estudos de caso. A apresentação ocorre em sala na data de entrega, ainda não registrada aqui.
 
@@ -50,7 +50,7 @@ flowchart TD
 
 Auth é proprietário dos usuários e credenciais. Chat é proprietário das conversas, membros e mensagens. Cada serviço possui seu esquema e suas migrações. Chat consulta a API interna de usuários para validar participantes, com timeout e erro explícito se Auth estiver indisponível. As réplicas compartilham o estado persistido e executam a mesma versão da aplicação.
 
-Organização prevista do monorepo: `apps/web`, `services/auth`, `services/chat`, `packages/contracts` e `tests`. Cada serviço separa transporte HTTP/socket, regras de negócio e persistência. Compartilhar contratos de entrada e saída, mantendo as regras nos serviços responsáveis. `packages/security` compartilha somente a verificação técnica de JWT; Auth deriva a chave pública da privada local, enquanto Chat recebe exclusivamente a pública para HTTP e handshake. O timer encerra sockets expirados; cada pacote revalida o prazo. Neste item não há salas de negócio nem mensagens.
+Organização prevista do monorepo: `apps/web`, `services/auth`, `services/chat`, `packages/contracts` e `tests`. Cada serviço separa transporte HTTP/socket, regras de negócio e persistência. Compartilhar contratos de entrada e saída, mantendo as regras nos serviços responsáveis. `packages/security` compartilha somente a verificação técnica de JWT; Auth deriva a chave pública da privada local, enquanto Chat recebe exclusivamente a pública para HTTP e handshake. O timer encerra sockets expirados; cada pacote revalida o prazo. Na fase 1 não há salas de negócio nem mensagens. A interface mantém JWT somente em memória, usa HTTP relativo e Socket.IO WebSocket com `auth.token`. Logout/expiração/HTTP 401/handshake não autenticado limpam a sessão e o socket. Cada tentativa possui uma geração; callbacks e respostas antigas não podem alterar a nova sessão. O prazo do JWT é observado por timer e também ao recuperar foco/visibilidade, cobrindo suspensão de abas. Atualizar a página exige novo login; não há refresh nem revogação no logout.
 
 Traefik expõe uma entrada na porta 8080, roteia `/api/auth`, `/api/chat` e `/socket.io` e serve a interface na raiz. Usar URLs relativas no navegador. Serviços internos e banco permanecem na rede Docker. Healthchecks orientam o encaminhamento para réplicas aptas. Migrações são uma etapa única anterior à inicialização das réplicas.
 
