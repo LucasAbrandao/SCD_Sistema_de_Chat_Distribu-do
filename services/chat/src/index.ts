@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { Conversations } from './persistence/conversations.js';
 import { createChatApp } from './transport/app.js';
 import { createIdentityVerifier, installSocketIdentity } from './transport/identity.js';
+import { containRedisPublication } from './transport/redis-publication.js';
 const keyFile = readFileSync(process.env.JWT_PUBLIC_KEY_FILE ?? 'secrets/jwt-public.pem', 'utf8');
 if (keyFile.includes('PRIVATE KEY')) throw new Error('Chat recebe somente chave pública.');
 const verify = createIdentityVerifier(createPublicKey(keyFile));
@@ -16,14 +17,15 @@ const pub = createClient({ url: process.env.REDIS_URL, socket: { connectTimeout:
 const sub = pub.duplicate();
 for (const client of [pub, sub]) client.on('error', () => console.error('Redis indisponível'));
 await Promise.all([pub.connect(), sub.connect()]);
+const conversations = new Conversations(pool);
 const app = createChatApp(verify, async () => {
   await pool.query('SELECT 1');
   if (!pub.isReady || !sub.isReady) throw new Error();
   await pub.ping();
-}, new Conversations(pool), process.env.AUTH_INTERNAL_URL ?? 'http://auth-1:3000');
+}, conversations, process.env.AUTH_INTERNAL_URL ?? 'http://auth-1:3000');
 const server = createServer(app);
 const io = new Server(server, { transports: ['websocket'], maxHttpBufferSize: 16384 });
-io.adapter(createAdapter(pub, sub));
-installSocketIdentity(io, verify);
+io.adapter(createAdapter(containRedisPublication(pub), sub));
+installSocketIdentity(io, verify, conversations);
 server.listen(3000, '0.0.0.0');
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { io.close(() => { void Promise.all([pool.end(), pub.quit(), sub.quit()]).then(() => process.exit(0)); }); });

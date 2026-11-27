@@ -15,11 +15,15 @@ Atualizado em 26/11/2026. A e B são identificadores provisórios dos integrante
 | Testes e carga | A / B | pendente | 100 usuários, 20 grupos e medições |
 | Relatório e apresentação | Ambos | pendente | Até 10 páginas, URL do código e ensaio |
 
-**Agora** — Execução de código R2–R4 autorizada em subetapas sequenciais, conforme [EXECUCAO.md](EXECUCAO.md). Base limpa R1 I4 `be38772`; R2 I1 concluído e aprovado; aguardando integração pelo principal. Cada subetapa terá novos chats planejador/revisor Sol 6.1 médio e executor Terra 6.1 médio.
+**Agora** — Execução de código R2–R4 autorizada em subetapas sequenciais, conforme [EXECUCAO.md](EXECUCAO.md). R2 I1 integrado em `64c5f6e`; R2 I2 aprovado, com [plano e passagem](R2_I2.md) e evidências abaixo. Cada subetapa terá novos chats planejador/revisor Sol 6.1 médio e executor Terra 6.1 médio.
 
-**Próximo passo** — Integrar R2 I1 aprovado e iniciar o planejamento do próximo item autorizado. Sem push/PR/publicação.
+**Próximo passo** — Principal integra R2 I2 em commit local e prepara R2 I3. Sem push/PR/publicação.
 
 **Limites** — Usuário delimitou R2–R4, sem R5/carga ou apresentação e sem novas perguntas. Seguir tolerância a falha de réplicas documentada e registrar limites da infraestrutura. Entrega informada para 30/11/2026. A tentativa anterior do R2 foi desfeita; suas evidências não são validação da nova execução.
+
+## R2 I2 — concluído
+
+Backend privado com validação, persistência idempotente e eventos após commit implementado; interface e grupos permanecem pendentes. Em 26/11/2026, `npm run typecheck`, `npm run build`, `git diff --check` e `test:chat-identity` passaram. A suíte integra Auth, PostgreSQL e Redis reais e duas instâncias Chat no mesmo processo: autorização, entrega, limites Unicode, idempotência concorrente, bigint, rollback induzido, rejeição de publicação simulada, retry e expiração com locks/pool. Perda de ack foi induzida por desconexão durante inserção; a rejeição de Redis é simulada na Promise de publicação, não uma queda real do serviço. REST passou 11/11 em duas repetições após uma primeira falha intermitente 503 em teste de expiração (esperado 401). Compose isolado `scdterra2i2:18086` validou o entrypoint por envio, evento e histórico; oito serviços saudáveis e migração concluída. Revisor repetiu tipos/build, identidade e REST (21/21), fluxo Compose e classificação dos cinco códigos de rede; não refez build Docker. Stack encerrada com `down`, sem remover volume. Testes de cliente, grupos, carga e recuperação completa pertencem às subetapas seguintes.
 
 ## R2 I1 — concluído
 

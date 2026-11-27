@@ -46,6 +46,31 @@ export class Conversations {
       throw error;
     } finally { if (!released) client.release(discard); }
   }
+  async send(user: string, input: { conversationId: string; clientMessageId: string; content: string }, exp: number) {
+    return this.transaction(exp, async client => {
+      // Serialize the sender's idempotency key before locking any conversation.
+      await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [user + ':' + input.clientMessageId]);
+      checkExpiry(exp);
+      const conversation = await client.query(`SELECT c.type, EXISTS(SELECT 1 FROM chat.conversation_members WHERE conversation_id=c.id AND user_id=$2) AS member FROM chat.conversations c WHERE c.id=$1`, [input.conversationId, user]);
+      checkExpiry(exp);
+      if (!conversation.rowCount) throw new HttpError(404, 'NOT_FOUND');
+      if (!conversation.rows[0].member) throw new HttpError(403, 'FORBIDDEN');
+      if (conversation.rows[0].type !== 'private') throw new HttpError(501, 'NOT_IMPLEMENTED');
+      const existing = await client.query('SELECT * FROM chat.messages WHERE sender_id=$1 AND client_message_id=$2', [user, input.clientMessageId]);
+      checkExpiry(exp);
+      if (existing.rowCount && (existing.rows[0].conversation_id !== input.conversationId || existing.rows[0].content !== input.content)) throw new HttpError(409, 'CONFLICT');
+      let row = existing.rows[0];
+      if (!row) {
+        const position = await client.query('UPDATE chat.conversations SET next_position=next_position+1 WHERE id=$1 RETURNING next_position-1 AS position', [input.conversationId]);
+        checkExpiry(exp);
+        const inserted = await client.query('INSERT INTO chat.messages(id,conversation_id,sender_id,client_message_id,content,position) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *', [randomUUID(), input.conversationId, user, input.clientMessageId, input.content, position.rows[0].position]);
+        checkExpiry(exp); row = inserted.rows[0];
+      }
+      const members = await client.query('SELECT user_id FROM chat.conversation_members WHERE conversation_id=$1 ORDER BY user_id', [input.conversationId]);
+      checkExpiry(exp);
+      return { message: { id:row.id, conversationId:row.conversation_id, senderId:row.sender_id, clientMessageId:row.client_message_id, content:row.content, position:row.position, createdAt:row.created_at.toISOString() }, participants: members.rows.map(r => r.user_id as string) };
+    });
+  }
   async create(ids: string[], exp: number) {
     return this.transaction(exp, async client => {
       const id = randomUUID();

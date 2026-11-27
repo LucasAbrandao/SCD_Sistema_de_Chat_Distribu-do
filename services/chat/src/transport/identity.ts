@@ -3,6 +3,8 @@ import type { Server } from 'socket.io';
 import { randomUUID } from 'node:crypto';
 import { createTokenVerifier, type Identity } from '@scd/security';
 import type { KeyObject } from 'node:crypto';
+import type { Conversations } from '../persistence/conversations.js';
+import { installMessages } from './messages.js';
 
 const message = 'Autenticação necessária.';
 const unauthenticated = () => ({ code: 'UNAUTHENTICATED', message, requestId: randomUUID() });
@@ -31,7 +33,7 @@ export function protectHttp(verify: VerifyIdentity): express.RequestHandler {
   };
 }
 
-export function installSocketIdentity(io: Server, verify: VerifyIdentity) {
+export function installSocketIdentity(io: Server, verify: VerifyIdentity, conversations: Conversations) {
   io.use(async (socket, next) => {
     try {
       const token: unknown = socket.handshake.auth?.token;
@@ -55,7 +57,7 @@ export function installSocketIdentity(io: Server, verify: VerifyIdentity) {
       if (expired(identity)) { expire(); return; }
       next();
     });
-    // No conversation rooms or message handlers until the messaging milestone.
-    // Socket.IO's own socket-ID room is transport infrastructure, not authorization.
+    void socket.join(`user:${identity.sub}`);
+    installMessages(io, socket, conversations);
   });
 }
