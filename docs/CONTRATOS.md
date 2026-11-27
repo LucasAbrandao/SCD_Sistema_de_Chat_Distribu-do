@@ -1,6 +1,6 @@
 # Contratos REST e Socket.IO — v1
 
-Estado: healthchecks, cadastro, login, busca de usuários, resolução interna e identidade Chat implementados (fase 1, R1 I1–I4). REST de conversas privadas e histórico, envio Socket.IO privado e interface estão implementados em R2; operações restantes respondem HTTP 501 `NOT_IMPLEMENTED`. Sem token válido retornam 401. Socket.IO aceita somente identidade JWT válida. Não existe bypass de autenticação.
+Estado: healthchecks, cadastro, login, busca de usuários, resolução interna e identidade Chat implementados (fase 1, R1 I1–I4). REST e envio Socket.IO de conversas privadas e grupos estão implementados; a interface privada foi entregue em R2 e a interface de grupos permanece pendente; operações restantes respondem HTTP 501 `NOT_IMPLEMENTED`. Sem token válido retornam 401. Socket.IO aceita somente identidade JWT válida. Não existe bypass de autenticação.
 
 ## Convenções
 
@@ -21,7 +21,7 @@ Erro HTTP: `{ "error": { "code": "UNAUTHENTICATED", "message": "Autenticação n
 | 501 | NOT_IMPLEMENTED | Operação ainda não entregue |
 | 500 | INTERNAL_ERROR | Falha inesperada |
 
-## REST (Auth e conversas privadas implementados)
+## REST (Auth, conversas privadas e grupos implementados)
 
 | Método e caminho | Entrada | Sucesso |
 |---|---|---|
@@ -35,7 +35,7 @@ Erro HTTP: `{ "error": { "code": "UNAUTHENTICATED", "message": "Autenticação n
 
 `User={id,username}`. `Conversation={id,type,name,participantIds,createdAt}`; nome nulo para privada. `Message={id,conversationId,senderId,clientMessageId,content,position,createdAt}`. Paginação em ordem crescente por ID nas listas e por posição no histórico; limite máximo 100, mínimo 1. `nextCursor` aponta para o último item quando houver mais; caso contrário, nulo. Ausência de `after` inicia a lista/histórico. Somente conversas do solicitante são retornadas.
 
-Username: 3–32 caracteres ASCII `[a-z0-9_]`, minúsculo, único; senha: 12–128 pontos de código Unicode, sem trim ou normalização silenciosa. Conteúdo: 1–4000 caracteres Unicode, rejeitar somente espaços, preservar texto aceito. Grupo: nome com 1–100 caracteres após trim; 2–100 participantes únicos incluindo criador. Privada: exatamente dois participantes distintos incluindo criador, sem nome. Chat valida IDs na API interna de Auth com timeout de 2 segundos; falha resulta em 503, sem criar conversa parcial. Endpoint interno fica fora das rotas públicas do Traefik e valida o mesmo JWT.
+Username: 3–32 caracteres ASCII `[a-z0-9_]`, minúsculo, único; senha: 12–128 pontos de código Unicode, sem trim ou normalização silenciosa. Conteúdo: 1–4000 caracteres Unicode, rejeitar somente espaços, preservar texto aceito. Grupo: nome com 1–100 pontos de código Unicode após trim, sem NUL ou surrogates isolados; 2–100 participantes únicos incluindo criador. Privada: exatamente dois participantes distintos incluindo criador, sem nome. Chat valida IDs na API interna de Auth com timeout de 2 segundos; falha resulta em 503, sem criar conversa parcial. Endpoint interno fica fora das rotas públicas do Traefik e valida o mesmo JWT.
 
 ## Cadastro implementado
 
@@ -53,7 +53,7 @@ Auth carrega `JWT_PRIVATE_KEY_FILE` (RSA de ao menos 2048 bits) na inicializaç�
 
 ## REST privado — R2 I1
 
-A criação privada exige dois participantes distintos incluindo o solicitante, sem nome; o Auth interno confirma sua existência antes da transação. A dupla identifica uma conversa única; retorno 201 na criação e 200 quando já existe. O corpo de grupo válido retorna 501, sem criar dados. A consulta interna tem prazo de dois segundos incluindo o corpo; falhas ou resposta inconsistente retornam 503 e participante ausente retorna 400. Histórico exige participação (403 para terceiro, 404 se inexistente). A migração reserva grupos, cuja criação permanece pendente. As listas usam cursores exclusivos; posições são strings decimais até o máximo de bigint. Consultas SQL possuem limites no servidor e identidade é revalidada após esperas. O prazo é verificado antes do commit; se o commit começar válido e terminar após a expiração, a resposta pode ser 401 ou incerta apesar da gravação. Após novo login a repetição da dupla retorna a conversa existente sem duplicação.
+A criação privada exige dois participantes distintos incluindo o solicitante, sem nome; o Auth interno confirma sua existência antes da transação. A dupla identifica uma conversa única; retorno 201 na criação e 200 quando já existe. Grupo válido cria conversa e membros atomicamente e retorna 201, inclusive para grupos com mesmo nome e participantes. A consulta interna tem prazo de dois segundos incluindo o corpo; falhas ou resposta inconsistente retornam 503 e participante ausente retorna 400. Histórico exige participação (403 para terceiro, 404 se inexistente). A migração existente suporta grupos. As listas usam cursores exclusivos; posições são strings decimais até o máximo de bigint. Consultas SQL possuem limites no servidor e identidade é revalidada após esperas. O prazo é verificado antes do commit; se o commit começar válido e terminar após a expiração, a resposta pode ser 401 ou incerta apesar da gravação. Após novo login a repetição da dupla retorna a conversa existente sem duplicação.
 
 ## Identidade e mensagens Socket.IO implementadas
 
@@ -68,7 +68,7 @@ Path `/socket.io`, namespace `/`, cliente e servidor `transports:['websocket']`.
 
 A identidade `{sub,iat,exp}` é definida pelo servidor em `socket.data.identity`. Cada socket entra na sala de usuário derivada do JWT; o cliente não escolhe salas. Timer e guarda por pacote encerram identidade expirada. HTTP mantém a identidade no contexto da requisição; healthchecks são públicos. Chave pública RSA de ao menos 2048 bits é obrigatória; não há consulta de revogação por conexão.
 
-O envio privado exige callback e exatamente os três campos do contrato. Conteúdo preservado tem 1–4000 pontos Unicode, não pode ser apenas espaços e rejeita NUL e surrogates isolados. Remetente vem de `sub`; UUIDs são normalizados. A chave `(remetente,clientMessageId)` é serializada antes do bloqueio da conversa: repetição idêntica retorna a mesma mensagem; conteúdo ou conversa diferente retorna CONFLICT, após autorização da conversa pedida. Grupos permanecem não implementados. A posição é alocada em transação e retornada como string. Ack confirma persistência, não leitura. Caso o ack não chegue em 5 segundos, o cliente pode reenviar com o mesmo ID. Se o commit começar vigente e terminar após expiração, o resultado pode ser incerto e recuperável por histórico ou retry após autenticação.
+O envio privado ou em grupo exige callback e exatamente os três campos do contrato. Conteúdo preservado tem 1–4000 pontos Unicode, não pode ser apenas espaços e rejeita NUL e surrogates isolados. Remetente vem de `sub`; UUIDs são normalizados. A chave `(remetente,clientMessageId)` é serializada antes do bloqueio da conversa: repetição idêntica retorna a mesma mensagem; conteúdo ou conversa diferente retorna CONFLICT, após autorização da conversa pedida. A posição é alocada em transação e retornada como string. Ack confirma persistência, não leitura. Caso o ack não chegue em 5 segundos, o cliente pode reenviar com o mesmo ID. Se o commit começar vigente e terminar após expiração, o resultado pode ser incerto e recuperável por histórico ou retry após autenticação.
 
 Eventos Redis ocorrem após commit e podem se perder. Não há promessa de entrega exatamente uma vez: deduplicar por ID e ordenar por posição. Recuperar histórico ao conectar, reconectar, detectar lacuna e a cada cinco segundos na conversa aberta. Atualizar lista ao recuperar foco e periodicamente (cinco segundos). Servidor associa salas de usuário; somente membros podem consultar/enviar/receber. Expiração durante conexão emite auth:expired e exige novo login.
 
@@ -80,4 +80,4 @@ Referências: [Socket.IO, opções](https://socket.io/docs/v4/server-options/), 
 
 ## Sessão da interface (R1 I4)
 
-Login via HTTP relativo; socket somente WebSocket com `auth.token`. JWT não é escrito em storage, cookies ou URL. Atualizar a página exige login. Logout local limpa memória e desconecta; não revoga o JWT emitido. A interface apresenta usuário e estado de conexão. `auth:expired`, `connect_error` com `UNAUTHENTICATED` e HTTP 401 de consulta protegida retornam ao login com explicação. O prazo absoluto `exp` é observado por timer e ao recuperar foco/visibilidade. Tentativas e callbacks carregam geração de sessão; respostas antigas são ignoradas e requisições antigas abortadas. A interface privada sincroniza listas completas e histórico paginado, mantendo o cursor HTTP separado de eventos e confirmações; deduplica mensagens e conserva a identidade da tentativa para retry manual. Grupos permanecem pendentes.
+Login via HTTP relativo; socket somente WebSocket com `auth.token`. JWT não é escrito em storage, cookies ou URL. Atualizar a página exige login. Logout local limpa memória e desconecta; não revoga o JWT emitido. A interface apresenta usuário e estado de conexão. `auth:expired`, `connect_error` com `UNAUTHENTICATED` e HTTP 401 de consulta protegida retornam ao login com explicação. O prazo absoluto `exp` é observado por timer e ao recuperar foco/visibilidade. Tentativas e callbacks carregam geração de sessão; respostas antigas são ignoradas e requisições antigas abortadas. A interface privada sincroniza listas completas e histórico paginado, mantendo o cursor HTTP separado de eventos e confirmações; deduplica mensagens e conserva a identidade da tentativa para retry manual. A interface de grupos permanece pendente.

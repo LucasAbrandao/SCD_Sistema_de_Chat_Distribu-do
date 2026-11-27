@@ -1,6 +1,6 @@
 # Progresso do trabalho final
 
-Atualizado em 26/11/2026. A e B são identificadores provisórios dos integrantes.
+Atualizado em 27/11/2026. A e B são identificadores provisórios dos integrantes.
 
 | Marco | Responsável | Estado | Evidência ou condição |
 |---|---|---|---|
@@ -10,14 +10,18 @@ Atualizado em 26/11/2026. A e B são identificadores provisórios dos integrante
 | Validação da interpretação de disponibilidade | Ambos | pendente | Confirmar com a professora máquinas distintas e falhas de infraestrutura |
 | Ambiente e contratos | Ambos | concluído | Build, tipos, oito componentes saudáveis, migração exit 0 e smoke aprovados também em clone limpo local |
 | Auth, interface e chat privado | A / B | concluído | Fases 1 e 2 validadas; evidências R2 I4 abaixo |
-| Grupos e autorização | A / B | pendente | Entrega a membros e bloqueio de terceiros |
+| Grupos e autorização | A / B | em andamento | Backend R3 I1 aprovado; interface R3 I2 pendente |
 | Réplicas e recuperação | B / A | pendente | Entrega entre instâncias e retomada após queda |
 | Testes e carga | A / B | pendente | 100 usuários, 20 grupos e medições |
 | Relatório e apresentação | Ambos | pendente | Até 10 páginas, URL do código e ensaio |
 
 **Agora** — Execução de código R2–R4 autorizada em subetapas sequenciais, conforme [EXECUCAO.md](EXECUCAO.md). R2 I1 integrado em `64c5f6e`; R2 I2 integrado em `347bb87`; R2 I3 integrado em `56a7759`; R2 I4 concluído e aprovado, com [plano](R2_I4.md) e evidências abaixo. Cada subetapa terá novos chats planejador/revisor Sol 6.1 médio e executor Terra 6.1 médio.
 
-**Próximo passo** — Integração local pelo principal e preparação de R3, conforme [EXECUCAO.md](EXECUCAO.md). Sem push/PR/publicação.
+### R3 I1 — backend de grupos (concluído e aprovado)
+
+Em 27/11/2026, tipos, build, `test:chat-identity` (11 testes) e `test:chat-rest` (11 testes) passaram. Auth, PostgreSQL e Redis reais e duas instâncias Chat no mesmo processo exercitaram grupo, terceiro externo, eventos entre instâncias e sessões, nomes Unicode, rollback induzido, Auth inconsistente/lento, grupos idênticos distintos e idempotência cruzada. Grupo de 100 teve todos os membros listados com JWT de teste e o último autenticou no Auth e enviou; não é teste de carga simultânea. Compose isolado `scdterra3i1:18094` construiu os entrypoints, validou três remetentes e externo, histórico e privado e comparou dados após reinício planejado de PostgreSQL e ambas Chat. Projeto encerrado sem apagar volume. O runner final `scdterra3i1e:18094` também comprovou nova mensagem após restart. Revisor independente repetiu tipos, build, identity e REST (22/22), inspeção Unicode, sintaxe e diff, e Compose final `scdreview3i1c:18100`, aprovado incluindo envio após restart; ambos os projetos foram encerrados sem remover volumes. As tentativas anteriores do revisor `scdreview3i1` e `scdreview3i1b` falharam no teste de reconexão pós-restart; corrigiram-se projeto fixo e guardas, prazo/prontidão e reconsulta de portas efêmeras. Foram falhas do teste, não evidência de falha de produção. Interface de grupos permanece pendente; alta disponibilidade e carga não foram validadas neste item.
+
+**Próximo passo** — Integrar R3 I1 pelo principal; interface R3 I2 permanece pendente. Sem push/PR/publicação.
 
 **Limites** — Usuário delimitou R2–R4, sem R5/carga ou apresentação e sem novas perguntas. Seguir tolerância a falha de réplicas documentada e registrar limites da infraestrutura. Entrega informada para 30/11/2026. A tentativa anterior do R2 foi desfeita; suas evidências não são validação da nova execução.
 

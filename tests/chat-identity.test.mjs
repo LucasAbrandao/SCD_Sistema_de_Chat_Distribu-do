@@ -111,6 +111,66 @@ test('R1 I3 real Auth → Chat, PostgreSQL, two Chat replicas and Redis', { time
       const alice = socketAt(bases[0], accessToken), bob = socketAt(bases[1], others[0].token), eve = socketAt(bases[1], others[1].token), alice2 = socketAt(bases[1], accessToken);
       sockets.push(alice,bob,eve,alice2); await Promise.all([alice,bob,eve,alice2].map(connect));
       const send = (socket, input) => new Promise((resolve,reject) => socket.timeout(4000).emit('message:send', input, (err,result) => err ? reject(err) : resolve(result)));
+      // The same two live Socket.IO instances exercise group delivery and global keys.
+      const carol = socketAt(bases[0], others[2].token); sockets.push(carol); await connect(carol);
+      const postGroup = (body) => fetch(bases[0]+'/api/chat/conversations', {method:'POST',headers:{authorization:`Bearer ${accessToken}`,'content-type':'application/json'},body:JSON.stringify(body)});
+      const groupBody = {type:'group',name:'  Grupo 🌎 é  ',participantIds:[user.id,others[0].id,others[2].id]};
+      const creations = await Promise.all([postGroup(groupBody),postGroup(groupBody)]);
+      assert.deepEqual(creations.map(r=>r.status),[201,201]);
+      const [group,group2] = await Promise.all(creations.map(r=>r.json()));
+      assert.notEqual(group.id,group2.id); assert.equal(group.name,'Grupo 🌎 é'); assert.equal(group.participantIds.length,3);
+      for (const person of [{token:accessToken},others[0],others[2]]) {
+        const list=await fetch(bases[1]+'/api/chat/conversations',{headers:{authorization:`Bearer ${person.token}`}});
+        assert.ok((await list.json()).items.some(c=>c.id===group.id));
+      }
+      const outside=await fetch(bases[0]+'/api/chat/conversations',{headers:{authorization:`Bearer ${others[1].token}`}});
+      assert.ok(!(await outside.json()).items.some(c=>c.id===group.id));
+      let groupLeak=false; eve.on('message:new',m=>{if(m.conversationId===group.id) groupLeak=true;});
+      const groupEvents=[alice,bob,carol,alice2].map(s=>once(s,'message:new'));
+      const groupInput={conversationId:group.id,clientMessageId:randomUUID(),content:'Olá grupo'};
+      const groupAck=await send(alice,groupInput); assert.equal(groupAck.ok,true);
+      for(const e of await Promise.all(groupEvents)) assert.deepEqual(e[0],groupAck.message);
+      for(const person of [{token:accessToken},others[0],others[2]]) {
+        const h=await fetch(bases[1]+`/api/chat/conversations/${group.id}/messages`,{headers:{authorization:`Bearer ${person.token}`}});
+        assert.deepEqual((await h.json()).items,[groupAck.message]);
+      }
+      assert.equal((await fetch(bases[0]+`/api/chat/conversations/${group.id}/messages`,{headers:{authorization:`Bearer ${others[1].token}`}})).status,403);
+      assert.equal((await send(eve,{...groupInput,clientMessageId:randomUUID()})).error.code,'FORBIDDEN');
+      assert.equal(groupLeak,false);
+      const sameGroup={...groupInput,clientMessageId:randomUUID()};
+      const duplicates=await Promise.all([send(alice,sameGroup),send(alice2,sameGroup)]); assert.deepEqual(duplicates[0],duplicates[1]);
+      assert.equal((await pool.query('SELECT count(*)::int n FROM chat.messages WHERE sender_id=$1 AND client_message_id=$2',[user.id,sameGroup.clientMessageId])).rows[0].n,1);
+      for (const target of [conversationId,group2.id]) {
+        const key=randomUUID(); const race=await Promise.all([send(alice,{...groupInput,clientMessageId:key}),send(alice2,{...groupInput,conversationId:target,clientMessageId:key})]);
+        assert.equal(race.filter(x=>x.ok).length,1); assert.equal(race.find(x=>!x.ok).error.code,'CONFLICT');
+      }
+      const orderedGroup=await Promise.all(Array.from({length:8},(_,i)=>send(i%2?alice:alice2,{...groupInput,clientMessageId:randomUUID(),content:`grupo ${i}`})));
+      assert.equal(new Set(orderedGroup.map(x=>x.message.position)).size,8);
+      const beforeInvalid=(await pool.query('SELECT count(*)::int n FROM chat.conversations')).rows[0].n;
+      for(const body of [
+        {...groupBody,name:''},{...groupBody,name:'   '},{...groupBody,name:'x'.repeat(101)},{...groupBody,name:'\u0000'},{...groupBody,name:'\ud800'},
+        {...groupBody,name:4},{type:'group',participantIds:groupBody.participantIds},{...groupBody,extra:true},
+        {...groupBody,participantIds:[user.id]},{...groupBody,participantIds:[user.id,user.id.toUpperCase()]},
+        {...groupBody,participantIds:[others[0].id,others[2].id]},{...groupBody,participantIds:[user.id,randomUUID()]},
+        {...groupBody,participantIds:[user.id,'invalid']},{...groupBody,participantIds:[user.id,...Array.from({length:100},()=>randomUUID())]}
+      ]) assert.equal((await postGroup(body)).status,400);
+      assert.equal((await pool.query('SELECT count(*)::int n FROM chat.conversations')).rows[0].n,beforeInvalid);
+      for(const name of ['x','🌎'.repeat(100)]) {const r=await postGroup({...groupBody,name}); assert.equal(r.status,201); assert.equal((await r.json()).name,name);}
+      const extraIds=Array.from({length:99},()=>randomUUID());
+      const fixtureHash=(await pool.query('SELECT password_hash FROM auth.users WHERE id=$1',[user.id])).rows[0].password_hash;
+      for(let i=0;i<extraIds.length;i++) await pool.query('INSERT INTO auth.users(id,username,password_hash) VALUES ($1,$2,$3)',[extraIds[i],`group_fixture_${i}`,fixtureHash]);
+      const hundred=await postGroup({...groupBody,participantIds:[user.id,...extraIds]}); assert.equal(hundred.status,201); const largeGroup=await hundred.json(); assert.equal(largeGroup.participantIds.length,100);
+      for(const id of extraIds) {
+        const token=await sign({...claims(),sub:id});
+        const page=await fetch(bases[1]+'/api/chat/conversations',{headers:{authorization:`Bearer ${token}`}});
+        assert.ok((await page.json()).items.some(c=>c.id===largeGroup.id));
+      }
+      const fixtureLogin=await fetch(authBase+'/api/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:'group_fixture_98',password:'fictional identity password'})}); assert.equal(fixtureLogin.status,200);
+      const fixtureSocket=socketAt(bases[1],(await fixtureLogin.json()).accessToken); sockets.push(fixtureSocket); await connect(fixtureSocket);
+      assert.equal((await send(fixtureSocket,{conversationId:largeGroup.id,clientMessageId:randomUUID(),content:'membro 100'})).ok,true);
+      await pool.query(`CREATE FUNCTION chat.test_group_members_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected'; END $$; CREATE TRIGGER test_group_members_failure BEFORE INSERT ON chat.conversation_members FOR EACH ROW EXECUTE FUNCTION chat.test_group_members_failure()`);
+      try { const n=(await pool.query('SELECT count(*)::int n FROM chat.conversations')).rows[0].n; assert.equal((await postGroup(groupBody)).status,500); assert.equal((await pool.query('SELECT count(*)::int n FROM chat.conversations')).rows[0].n,n); }
+      finally { await pool.query('DROP TRIGGER test_group_members_failure ON chat.conversation_members; DROP FUNCTION chat.test_group_members_failure()'); }
       const input = {conversationId,clientMessageId:randomUUID(),content:'  Olá 🌎\n é  '};
       let leaked = false; eve.on('message:new', () => { leaked = true; });
       const deliveries = [once(alice,'message:new'), once(bob,'message:new'), once(alice2,'message:new')];
@@ -189,8 +249,8 @@ test('R1 I3 real Auth → Chat, PostgreSQL, two Chat replicas and Redis', { time
       } finally { await new Promise(resolve=>temporaryIo.close(resolve)); await smallPool.end(); }
       assert.equal((await send(alice,{...input,conversationId:'invalid',clientMessageId:randomUUID()})).error.code,'VALIDATION_ERROR');
       const groupId=randomUUID(); await pool.query(`INSERT INTO chat.conversations(id,type,name) VALUES ($1,'group','test')`,[groupId]);
-      await pool.query('INSERT INTO chat.conversation_members(conversation_id,user_id) VALUES ($1,$2)',[groupId,user.id]);
-      assert.equal((await send(alice,{...input,conversationId:groupId,clientMessageId:randomUUID()})).error.code,'NOT_IMPLEMENTED');
+      await pool.query('INSERT INTO chat.conversation_members(conversation_id,user_id) VALUES ($1,$2),($1,$3)',[groupId,user.id,others[0].id]);
+      assert.equal((await send(alice,{...input,conversationId:groupId,clientMessageId:randomUUID()})).ok,true);
       eve.emit('join',`user:${user.id}`); await delay(50);
       assert.equal(ios[1].sockets.sockets.get(eve.id).rooms.has(`user:${user.id}`),false);
       // Client disconnects while the server waits before commit; retry recovers the durable write.

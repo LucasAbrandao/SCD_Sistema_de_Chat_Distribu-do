@@ -17,9 +17,13 @@ export function creation(body: unknown, user: string) {
   if (new Set(ids).size !== ids.length || !ids.includes(user.toLowerCase())) throw invalid();
   if (obj.type === 'private') {
     if (Object.keys(obj).sort().join(',') !== 'participantIds,type' || ids.length !== 2) throw invalid();
-    return ids.sort();
+    return { type: 'private' as const, ids: ids.sort() };
   }
-  if (obj.type === 'group' && Object.keys(obj).sort().join(',') === 'name,participantIds,type' && typeof obj.name === 'string' && [...obj.name.trim()].length >= 1 && [...obj.name.trim()].length <= 100 && ids.length >= 2 && ids.length <= 100) throw new HttpError(501, 'NOT_IMPLEMENTED');
+  if (obj.type === 'group' && Object.keys(obj).sort().join(',') === 'name,participantIds,type' && typeof obj.name === 'string' && ids.length >= 2 && ids.length <= 100) {
+    const name = obj.name.trim();
+    if ( /[\u0000\uD800-\uDFFF]/u.test(name.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '')) || [...name].length < 1 || [...name].length > 100) throw invalid();
+    return { type: 'group' as const, ids: ids.sort(), name };
+  }
   throw invalid();
 }
 export function pagination(url: string, kind: 'conversations' | 'messages') {

@@ -55,7 +55,6 @@ export class Conversations {
       checkExpiry(exp);
       if (!conversation.rowCount) throw new HttpError(404, 'NOT_FOUND');
       if (!conversation.rows[0].member) throw new HttpError(403, 'FORBIDDEN');
-      if (conversation.rows[0].type !== 'private') throw new HttpError(501, 'NOT_IMPLEMENTED');
       const existing = await client.query('SELECT * FROM chat.messages WHERE sender_id=$1 AND client_message_id=$2', [user, input.clientMessageId]);
       checkExpiry(exp);
       if (existing.rowCount && (existing.rows[0].conversation_id !== input.conversationId || existing.rows[0].content !== input.content)) throw new HttpError(409, 'CONFLICT');
@@ -71,9 +70,17 @@ export class Conversations {
       return { message: { id:row.id, conversationId:row.conversation_id, senderId:row.sender_id, clientMessageId:row.client_message_id, content:row.content, position:row.position, createdAt:row.created_at.toISOString() }, participants: members.rows.map(r => r.user_id as string) };
     });
   }
-  async create(ids: string[], exp: number) {
+  async create(input: { type: 'private'; ids: string[] } | { type: 'group'; ids: string[]; name: string }, exp: number) {
     return this.transaction(exp, async client => {
+      const ids = input.ids;
       const id = randomUUID();
+      if (input.type === 'group') {
+        const inserted = await client.query("INSERT INTO chat.conversations(id,type,name) VALUES ($1,'group',$2) RETURNING id,type,name,created_at", [id, input.name]);
+        checkExpiry(exp);
+        await client.query('INSERT INTO chat.conversation_members(conversation_id,user_id) SELECT $1, unnest($2::uuid[])', [id, ids]);
+        checkExpiry(exp);
+        return { created: true, conversation: this.conversation({ ...inserted.rows[0], participants: ids }) };
+      }
       const inserted = await client.query(`INSERT INTO chat.conversations(id,type,private_low,private_high) VALUES ($1,'private',$2,$3) ON CONFLICT (private_low,private_high) DO NOTHING RETURNING id`, [id, ...ids]);
       checkExpiry(exp);
       if (inserted.rowCount) {

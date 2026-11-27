@@ -26,7 +26,8 @@
     "test:phase-two": "node tests/phase-two.mjs",
     "test:web-chat-controller": "node --test tests/web-chat-controller.test.mjs",
     "test:web-chat": "node tests/web-chat.mjs",
-    "test:chat-rest": "npm run build && node --test tests/chat-rest.test.mjs"
+    "test:chat-rest": "npm run build && node --test tests/chat-rest.test.mjs",
+    "test:chat-groups-compose": "bash scripts/test-chat-groups-compose.sh"
   },
   "devDependencies": {
     "@playwright/test": "1.57.0",

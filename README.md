@@ -1,6 +1,6 @@
 # Sistema de chat distribuído
 
-Fase 1 de usuários/autenticação implementada: persistência, cadastro, login/JWT, consultas protegidas e interface responsiva. Chat autentica HTTP e Socket.IO. R2 acrescenta conversas privadas, envio e interface com sincronização de histórico; grupos permanecem pendentes. Consulte [arquitetura](docs/ARQUITETURA.md), [contratos](docs/CONTRATOS.md) e [progresso](docs/PROGRESSO.md).
+Fase 1 de usuários/autenticação implementada: persistência, cadastro, login/JWT, consultas protegidas e interface responsiva. Chat autentica HTTP e Socket.IO. R2 acrescenta conversas privadas, envio e interface com sincronização de histórico; o backend de grupos está implementado em R3 I1, com interface pendente. Consulte [arquitetura](docs/ARQUITETURA.md), [contratos](docs/CONTRATOS.md) e [progresso](docs/PROGRESSO.md).
 
 ## Requisitos
 
@@ -85,9 +85,9 @@ O script valida o arquivo inteiro antes de enviar requisições e usa exclusivam
 
 ## Identidade no Chat (R1 I3)
 
-HTTP de negócio `/api/chat/*` exige um único header Bearer válido; healthchecks continuam públicos. Sem identidade retorna 401 `UNAUTHENTICATED`; token válido permite criar e listar conversas privadas e consultar seu histórico. Envio e publicação de mensagens privadas estão implementados; grupos ainda não estão implementados. Use `npm run test:chat-rest` para executar a integração isolada com PostgreSQL e Auth reais.
+HTTP de negócio `/api/chat/*` exige um único header Bearer válido; healthchecks continuam públicos. Sem identidade retorna 401 `UNAUTHENTICATED`; token válido permite criar e listar conversas privadas e grupos e consultar seu histórico. Envio e publicação estão implementados para ambos; a interface de grupos ainda está pendente. Use `npm run test:chat-rest` para executar a integração isolada com PostgreSQL e Auth reais.
 
-Conecte Socket.IO com `transports:['websocket']` e `auth:{token:accessToken}`. Falha no handshake retorna `connect_error` com `data:{code:"UNAUTHENTICATED",message,requestId}`. A identidade verificada fica em `socket.data.identity` no servidor. O servidor associa o socket à sala do usuário autenticado para entregar eventos privados. O timer emite `auth:expired` e desconecta; é removido ao encerrar o socket. Uma checagem adicional antes de processar cada pacote impede aceitar eventos expirados se o event loop atrasar o timer. Um novo login e uma nova conexão são necessários após expiração; logout não revoga tokens emitidos.
+Conecte Socket.IO com `transports:['websocket']` e `auth:{token:accessToken}`. Falha no handshake retorna `connect_error` com `data:{code:"UNAUTHENTICATED",message,requestId}`. A identidade verificada fica em `socket.data.identity` no servidor. O servidor associa o socket à sala do usuário autenticado para entregar eventos aos participantes. O timer emite `auth:expired` e desconecta; é removido ao encerrar o socket. Uma checagem adicional antes de processar cada pacote impede aceitar eventos expirados se o event loop atrasar o timer. Um novo login e uma nova conexão são necessários após expiração; logout não revoga tokens emitidos.
 
 ```sh
 npm run test:chat-identity
@@ -156,3 +156,13 @@ COMPOSE_PROJECT_NAME=scdphase2 PORT=18090 BASE_URL=http://127.0.0.1:18090 npm ru
 O comando recusa recursos existentes do projeto e porta ocupada; constrói a stack, executa a regressão da fase 1 e o fluxo privado em Chromium e pelo Traefik. Reinicia PostgreSQL e ambas as Chat com o mesmo volume, reexecuta migrações e compara histórico integral; testa retomada e novas mensagens. O cadastro é temporariamente habilitado. Ao fim encerra somente esse projeto sem `-v`, preservando seu volume, e remove as credenciais temporárias e as capturas do teste privado. As capturas da regressão R1 permanecem na pasta temporária informada pelo comando, sem o arquivo de credenciais. Não usar contra a stack da dupla. É reinício planejado local, não teste de tolerância a falhas de infraestrutura.
 
 Para suítes locais com processos e containers de banco isolados, execute `npm run test:registration`, `npm run test:authentication`, `npm run test:chat-identity`, `npm run test:chat-rest` e `npm run test:web-chat-controller`. Elas complementam a integração Compose; não substituem o comando acima.
+
+### Integração do backend de grupos
+
+`npm run test:chat-identity` e `npm run test:chat-rest` executam testes com dependências reais isoladas. Para testar também os entrypoints em Compose, escolha um projeto Docker inédito e uma porta livre:
+
+```sh
+COMPOSE_PROJECT_NAME=scdgrupoteste PORT=18094 npm run test:chat-groups-compose
+```
+
+O comando recusa recursos já associados ao projeto e porta ocupada, cria credenciais temporárias, habilita cadastro apenas nessa stack e publica portas efêmeras das duas Chat em localhost para testar distribuição. Ao terminar, encerra o projeto sem apagar o volume PostgreSQL; não altera `.env` nem as chaves locais. O teste reinicia PostgreSQL e Chat com o mesmo volume. Isso não comprova recuperação de falha de réplica. A interface para criação e uso de grupos ainda não está pronta.

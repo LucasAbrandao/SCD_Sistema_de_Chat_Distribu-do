@@ -21,12 +21,12 @@ export function createChatApp(verify: VerifyIdentity, ready: () => Promise<void>
       const exp = res.locals.identity.exp as number;
       pagination(req.originalUrl, 'conversations');
       if (req.originalUrl.includes('?')) throw invalid();
-      const ids = creation(req.body, res.locals.identity.sub);
+      const input = creation(req.body, res.locals.identity.sub);
       if (!conversations) throw new HttpError(501, 'NOT_IMPLEMENTED');
       let found: boolean;
-      try { found = await resolveUsers(authUrl, res.locals.token, ids); } finally { checkExpiry(exp); }
+      try { found = await resolveUsers(authUrl, res.locals.token, input.ids); } finally { checkExpiry(exp); }
       if (!found) throw invalid();
-      const result = await conversations.create(ids, exp);
+      const result = await conversations.create(input, exp);
       res.status(result.created ? 201 : 200).json(result.conversation);
     } catch (error) { next(error); }
   });

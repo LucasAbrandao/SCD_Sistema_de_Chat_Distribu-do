@@ -118,6 +118,11 @@ test('REST privado com PostgreSQL e Auth reais', { timeout: 120000 }, async t =>
       mode='redirect'; r=await call(base,'/api/chat/conversations',users[0],body); assert.equal(r.status,503); assert.equal(redirected,false);
       mode='missing'; r=await call(base,'/api/chat/conversations',users[0],body); assert.equal(r.status,400);
       mode='slow'; const begun=Date.now(); r=await call(base,'/api/chat/conversations',users[0],body); assert.equal(r.status,503); assert.ok(Date.now()-begun<2300);
+      const groupBody={type:'group',name:'Falha Auth',participantIds:[users[0].id,users[2].id]};
+      for (mode of ['duplicate','status','unexpected','incomplete','invalidjson','redirect','slow']) { r=await call(base,'/api/chat/conversations',users[0],groupBody); assert.equal(r.status,503,mode); }
+      mode='missing'; r=await call(base,'/api/chat/conversations',users[0],groupBody); assert.equal(r.status,400);
+      const offline=await start(createChatApp(createIdentityVerifier(keys.publicKey),async()=>{},new Conversations(pool),'http://127.0.0.1:1'));
+      assert.equal((await call(offline,'/api/chat/conversations',users[0],groupBody)).status,503);
       mode='gated'; const exp=await shortExpiry();
       const token=await new SignJWT({sub:users[0].id,iss:'scd-auth',aud:'scd-chat',iat:exp-3600,exp}).setProtectedHeader({alg:'RS256'}).sign(keys.privateKey);
       const pending=call(base,'/api/chat/conversations',{token},body);
