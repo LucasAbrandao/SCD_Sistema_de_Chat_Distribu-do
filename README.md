@@ -1,6 +1,6 @@
 # Sistema de chat distribuído
 
-Base do marco **Ambiente e contratos**, com persistência, cadastro, login/JWT e consultas de usuários (fase 1, itens R1 I1–I2). Identidade no Chat, interface de acesso e mensagens permanecem pendentes. Consulte [arquitetura](docs/ARQUITETURA.md), [contratos](docs/CONTRATOS.md) e [progresso](docs/PROGRESSO.md).
+Base do marco **Ambiente e contratos**, com persistência, cadastro, login/JWT e consultas de usuários (fase 1, itens R1 I1–I3). Chat autentica HTTP e Socket.IO; interface de acesso e mensagens permanecem pendentes. Consulte [arquitetura](docs/ARQUITETURA.md), [contratos](docs/CONTRATOS.md) e [progresso](docs/PROGRESSO.md).
 
 ## Requisitos
 
@@ -20,7 +20,7 @@ docker compose up --build -d --wait --wait-timeout 180
 npm run smoke
 ```
 
-Abra http://localhost:8080. `setup` gera `.env` com senha local aleatória e um par RSA em `secrets/`, preservando arquivos existentes. Não versionar esses arquivos. Auth usa a chave privada para emitir JWT RS256; a chave pública está preparada para Chat no I3. `.env.example` documenta a configuração sem segredos reais. Apenas Traefik publica porta, ligada a 127.0.0.1; nenhuma infraestrutura externa é criada.
+Abra http://localhost:8080. `setup` gera `.env` com senha local aleatória e um par RSA em `secrets/`, preservando arquivos existentes. Não versionar esses arquivos. Auth usa a chave privada para emitir JWT RS256; Chat carrega exclusivamente a chave pública RSA (ao menos 2048 bits); chave inválida ou privada impede a inicialização. `.env.example` documenta a configuração sem segredos reais. Apenas Traefik publica porta, ligada a 127.0.0.1; nenhuma infraestrutura externa é criada.
 
 Se Docker estiver apenas no WSL, mantenha um terminal Ubuntu aberto e execute os comandos `docker compose ...` na mesma pasta (ou prefixe-os com `wsl -u root --` se o usuário Linux ainda não tiver acesso ao socket). O terminal mantém a distribuição ativa; encerrá-la pode parar também os containers. Node e npm podem rodar no PowerShell. Não compartilhe `node_modules` entre instalações Node Linux/Windows; o build Docker usa seu próprio `npm ci`.
 
@@ -31,7 +31,7 @@ Se Docker estiver apenas no WSL, mantenha um terminal Ubuntu aberto e execute os
 - `packages/contracts`: tipos públicos REST e eventos; `docs/CONTRATOS.md` distingue Auth implementado das operações Chat previstas.
 - `docs`: arquitetura, contratos e progresso; `docs/enunciado` guarda o PDF original da professora.
 - `infra`: Nginx e configuração dinâmica de Traefik via arquivo, sem acesso ao socket Docker.
-- `tests/smoke.mjs`: verifica interface, duas réplicas por serviço, healthchecks, login inválido 401, API interna não exposta, Chat 501 e recusa do handshake pelo proxy.
+- `tests/smoke.mjs`: verifica interface, duas réplicas por serviço, healthchecks, login inválido 401, API interna não exposta, Chat 401 sem token e recusa do handshake sem identidade pelo proxy.
 
 Compose inicia PostgreSQL com volume persistente, Redis, tarefa única `migrate`, duas réplicas de cada serviço, web e Traefik. O executor `scripts/migrate.mjs` cria os esquemas `auth`/`chat` e a tabela `auth.users`. Registra versão, checksum e horário em `public.scd_migrations`, serializa execuções por advisory lock e aplica SQL + registro em uma transação por arquivo. Reexecução preserva dados; erro desfaz o arquivo atual e impede a inicialização das réplicas. Migrações anteriores bem sucedidas permanecem registradas. Versões aplicadas alteradas/ausentes ou inseridas fora de ordem interrompem a execução. Adicione arquivos `NNN_nome.sql` novos, sem BEGIN/COMMIT; nunca edite os já aplicados. Os esquemas da versão inicial (sem registro) são adotados sem apagá-los. Tabelas inesperadas incompatíveis provocam falha explícita, sem apagar ou sobrescrever dados. Esta base compartilha um usuário PostgreSQL de desenvolvimento; isolamento de propriedade é por esquema.
 
@@ -79,7 +79,21 @@ O script valida o arquivo inteiro antes de enviar requisições e usa exclusivam
 
 `GET /api/auth/users?q=demo_&limit=20&after=UUID` busca prefixo literal (underscore incluído), ordena por UUID e retorna `{items,nextCursor}`. Omita `after` na primeira página; repita o cursor enquanto não for nulo. Apenas `q` (0–32 caracteres do domínio de username), `limit` (1–100, padrão 20) e `after` UUID são aceitos, sem repetições.
 
-`POST /internal/users/resolve`, somente na rede Docker Auth, recebe `{ids:[UUID]}` com 1–100 IDs únicos e o mesmo header Bearer; retorna `{users,missingIds}` sem hashes. Não é API pública do Traefik. Contrato e API do verificador técnico reutilizável em [CONTRATOS.md](docs/CONTRATOS.md#login-e-usuários-implementados-r1-i2). Chat continua pendente no I3.
+`POST /internal/users/resolve`, somente na rede Docker Auth, recebe `{ids:[UUID]}` com 1–100 IDs únicos e o mesmo header Bearer; retorna `{users,missingIds}` sem hashes. Não é API pública do Traefik. Contrato e API do verificador técnico reutilizável em [CONTRATOS.md](docs/CONTRATOS.md#login-e-usuários-implementados-r1-i2). Chat reutiliza a mesma política conforme a seção abaixo.
+
+## Identidade no Chat (R1 I3)
+
+HTTP de negócio `/api/chat/*` exige um único header Bearer válido; healthchecks continuam públicos. Sem identidade retorna 401 `UNAUTHENTICATED`; token válido alcança 501 `NOT_IMPLEMENTED` nas rotas de conversas/histórico. Nenhuma conversa/mensagem é persistida ou publicada neste item.
+
+Conecte Socket.IO com `transports:['websocket']` e `auth:{token:accessToken}`. Falha no handshake retorna `connect_error` com `data:{code:"UNAUTHENTICATED",message,requestId}`. A identidade verificada fica em `socket.data.identity` no servidor. Nenhuma sala de conversa ou usuário é associada nesta fase. O timer emite `auth:expired` e desconecta; é removido ao encerrar o socket. Uma checagem adicional antes de processar cada pacote impede aceitar eventos expirados se o event loop atrasar o timer. Um novo login e uma nova conexão são necessários após expiração; logout não revoga tokens emitidos.
+
+```sh
+npm run test:chat-identity
+# Opcional: validação live em projeto isolado previamente iniciado, com duas réplicas.
+COMPOSE_PROJECT_NAME=scdr1i1 PORT=18081 BASE_URL=http://localhost:18081 node tests/chat-proxy.mjs
+```
+
+O teste automatizado cria PostgreSQL e Redis exclusivos, sem volumes, Auth HTTP real e dois servidores Chat com adaptador Redis. Cobre assinatura/claims adversos, HTTP protegido, identidade, expiração ativa e ausência de mensagens. Chaves efêmeras ficam no teste; tokens de expiração próxima usam `iat` retroativo e preservam `exp-iat=3600`, sem bypass de produção. O script live habilita cadastro nas duas Auth do projeto indicado, cria uma conta fictícia única e restaura cadastro `false` em `finally`; preserva contas e volumes, sem editar `.env`. Usa a chave local exclusivamente no teste de expiração e também verifica diretamente ambas as Chat pela rede privada. Exige `COMPOSE_PROJECT_NAME` diferente de `scd`, `PORT` e `BASE_URL` explícitos; use apenas projeto de teste.
 
 ## Testes de cadastro e migrações
 
@@ -90,7 +104,7 @@ npm run test:registration
 npm run test:authentication
 ```
 
-O teste exige Docker ativo e cria um container PostgreSQL 17.6 temporário, porta aleatória ligada somente a 127.0.0.1, sem volumes da aplicação. Verifica migrações novas/existentes, execução concorrente, reexecução, rollback e checksums; cadastro, limites, Argon2id, conflito concorrente e provisionamento repetido. Remove apenas seu próprio container ao terminar. O teste de autenticação também cria PostgreSQL exclusivo e chaves RSA efêmeras: cobre login, sessões simultâneas, claims/assinaturas/expiração adversos, paginação, prefixos, resolução interna e indisponibilidade. O smoke de infraestrutura continua cobrindo as operações ainda pendentes e a recusa atual do Chat.
+O teste exige Docker ativo e cria um container PostgreSQL 17.6 temporário, porta aleatória ligada somente a 127.0.0.1, sem volumes da aplicação. Verifica migrações novas/existentes, execução concorrente, reexecução, rollback e checksums; cadastro, limites, Argon2id, conflito concorrente e provisionamento repetido. Remove apenas seu próprio container ao terminar. O teste de autenticação também cria PostgreSQL exclusivo e chaves RSA efêmeras: cobre login, sessões simultâneas, claims/assinaturas/expiração adversos, paginação, prefixos, resolução interna e indisponibilidade. O smoke de infraestrutura verifica Chat 401 e recusa do socket sem token, além de saúde e roteamento; não pressupõe tela de login.
 
 ## Verificação isolada de clone limpo
 

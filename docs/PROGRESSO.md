@@ -15,9 +15,9 @@ Atualizado em 26/11/2026. A e B são identificadores provisórios dos integrante
 | Testes e carga | A / B | pendente | 100 usuários, 20 grupos e medições |
 | Relatório e apresentação | Ambos | pendente | Até 10 páginas, URL do código e ensaio |
 
-**Agora** — Fase 1 (usuários e autenticação) autorizada em quatro itens sequenciais na branch `codex/roadmap-entrega`, conforme [FASE1.md](FASE1.md). R1 I1 concluído e aprovado na revisão independente; I2 concluído e aprovado na revisão independente; I3–I4 pendentes. Executor e revisor independentes por item; commits locais pelo orquestrador após aprovação, sem push/PR.
+**Agora** — Fase 1 (usuários e autenticação) autorizada em quatro itens sequenciais na branch `codex/roadmap-entrega`, conforme [FASE1.md](FASE1.md). R1 I1 concluído e aprovado na revisão independente; I2 concluído e aprovado na revisão independente; I3 concluído e aprovado na revisão independente; I4 pendente. Executor e revisor independentes por item; commits locais pelo orquestrador após aprovação, sem push/PR.
 
-**Próximo passo** — R1 I1 commitado em `e08ab4f`; o orquestrador confere a aprovação de I2 e faz seu commit local autorizado antes de iniciar identidade no Chat (I3).
+**Próximo passo** — R1 I2 commitado em `1f15c32`; o orquestrador confere a aprovação de I3 e faz seu commit local autorizado antes de iniciar interface e integração final (I4).
 
 **Parada desta etapa** — Encerrar após a fase 1; conversas e mensagens continuam pendentes. O repositório já possui o commit base `ec7ab11`; as referências abaixo à ausência de commit descrevem apenas o ambiente histórico de 20/11.
 
@@ -57,6 +57,24 @@ Estado: **concluído**, aprovado na revisão independente em 26/11/2026. Sem alt
 Revisor independente repetiu tipos, build, os 20 testes, smoke e diff/check, todos aprovados. Cenários adicionais com PostgreSQL exclusivo: 45 contas paginadas em 20/20/5 sem lacunas/duplicações, parâmetros repetidos codificados, controles inválidos, claims assinados adversos nos dois endpoints protegidos e header Authorization duplicado recusado com 401. Conferiu cadastro false nas duas Auth, oito componentes healthy e migrate exit 0; não refez o build Docker, executado pelo executor. Sem achados bloqueantes.
 
 Contrato técnico do verificador e API interna em [CONTRATOS.md](CONTRATOS.md#login-e-usuários-implementados-r1-i2); comandos em [README](../README.md#login-token-e-consultas-de-usuários). Chaves dos testes são efêmeras; tokens ficam só em memória/headers, sem logs ou URLs. Nenhum commit/push/PR/publicação; `clean-clone.mjs` não executado.
+
+## Evidências executadas em 26/11/2026 — R1 I3
+
+Estado: **concluído**, aprovado na revisão independente em 26/11/2026. Chat reutiliza `@scd/security` com pública RSA e separa transporte HTTP/socket da inicialização de infraestrutura. Não há salas de negócio nem handlers/persistência/publicação de mensagens.
+
+| Comando/cenário executado | Resultado |
+|---|---|
+| `npm run typecheck` e `npm run build` | Cinco workspaces aprovados; Chat compila o verificador compartilhado também em build individual |
+| `npm run test:registration` e `npm run test:authentication` | 20 testes I1/I2 aprovados, com PostgreSQL exclusivo |
+| `npm run test:chat-identity` / `node --test tests/chat-identity.test.mjs` | 9 testes com PostgreSQL/Redis exclusivos, Auth HTTP real e duas Chat com adaptador Redis; identidade server-side, assinatura/algoritmos/claims adversos e ausentes/tipos inválidos, HTTP 401 antes de 501, headers duplicados, token em query recusado, expiração ativa e guarda de pacote com timer ainda pendente, desconexão e ausência de mensagens; transporte do adaptador Redis conferido por evento exclusivo do teste |
+| Compose `scdr1i1:18081`: `docker compose up --build -d --wait --wait-timeout 180` com `COMPOSE_PROJECT_NAME=scdr1i1 PORT=18081` | Build com `npm ci`, oito componentes healthy; migrate exit 0; volume preservado |
+| `COMPOSE_PROJECT_NAME=scdr1i1 PORT=18081 BASE_URL=http://localhost:18081 node tests/chat-proxy.mjs` | Cadastro fictício e login pelo Traefik; 12 conexões e requisições HTTP autenticadas; conexão direta a cada Chat na rede privada com token do Auth; `auth:expired` precede disconnect pelo proxy; cadastro temporariamente true e restaurado false nas duas Auth sem editar `.env`, contas/volumes preservados |
+| `BASE_URL=http://localhost:18081 npm run smoke` | Interface inicial/saúde/duas réplicas preservadas, Chat 401 sem token e socket recusado com code/message/requestId; nenhuma tela de login pressuposta |
+| `git diff --check` | Sem erros de whitespace |
+
+Revisor independente repetiu tipos/build e os 29 testes I1/I2/I3, script live pelo Traefik, smoke e diff/check, todos aprovados. Conferiu oito componentes healthy e migrate exit 0. Probes adicionais: header/query não substituem `auth.token`; `auth.token` array/null recusado; `aud` numérico, `sub` nulo, `exp` fracionário e duração incorreta recusados em HTTP/socket; entrypoint real rejeita arquivo de chave privada antes de acessar infraestrutura. Sem achados bloqueantes. O revisor não refez o build Docker, executado pelo executor; validou o ambiente resultante. Cadastro restaurado false nas duas Auth.
+
+Tokens de expiração próxima são assinados somente nos testes, com `iat` retroativo e duração contratual de 3600 segundos. O processo recebe somente pública; nenhum bypass de teste entra em produção. Timer é limpo ao desconectar; nova checagem de prazo antes de cada pacote cobre atraso do event loop. Futuras operações assíncronas deverão checar validade antes de efeitos de negócio. Sem revogação/consulta de existência a cada conexão. Interface continua pendente em I4; conversas/mensagens ficam na fase 2. Não foram executados commits, push, PR, publicação nem `clean-clone.mjs` pelo executor.
 
 ## Evidências executadas em 20/11/2026
 

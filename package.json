@@ -20,7 +20,8 @@
     "migrate": "node scripts/migrate.mjs",
     "provision:users": "node scripts/provision-users.mjs",
     "test:registration": "npm run build --workspace @scd/auth && node --test tests/registration.test.mjs",
-    "test:authentication": "npm run build --workspace @scd/auth && node --test tests/authentication.test.mjs"
+    "test:authentication": "npm run build --workspace @scd/auth && node --test tests/authentication.test.mjs",
+    "test:chat-identity": "npm run build && node --test tests/chat-identity.test.mjs"
   },
   "devDependencies": {
     "@types/node": "22.19.1",

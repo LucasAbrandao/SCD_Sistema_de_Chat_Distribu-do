@@ -1,6 +1,6 @@
 # Contratos REST e Socket.IO — v1
 
-Estado: healthchecks, cadastro, login, busca de usuários e resolução interna implementados (fase 1, R1 I1–I2). Rotas de negócio do Chat respondem HTTP 501 `NOT_IMPLEMENTED`. Socket.IO completa o transporte WebSocket e recusa o namespace com `connect_error.data.code=NOT_IMPLEMENTED`. Não existe bypass de autenticação.
+Estado: healthchecks, cadastro, login, busca de usuários, resolução interna e identidade Chat implementados (fase 1, R1 I1–I3). Rotas de negócio Chat exigem autenticação e então respondem HTTP 501 `NOT_IMPLEMENTED`; sem token válido retornam 401. Socket.IO aceita somente identidade JWT válida. Não existe bypass de autenticação.
 
 ## Convenções
 
@@ -45,15 +45,15 @@ Username: 3–32 caracteres ASCII `[a-z0-9_]`, minúsculo, único; senha: 12–1
 
 Login reutiliza a validação estrita de credenciais do cadastro e preserva a senha integral. Usuário inexistente e senha incorreta retornam o mesmo 401 `UNAUTHENTICATED`, com mensagem genérica. Sessões simultâneas do mesmo usuário são permitidas. A resposta de sucesso tem `Cache-Control: no-store`; não há refresh nem revogação.
 
-Auth carrega `JWT_PRIVATE_KEY_FILE` (RSA de ao menos 2048 bits) na inicialização; configuração inválida impede a subida. Emissão fixa `RS256`, `iss=scd-auth`, `aud=scd-chat`, `sub` UUID e `exp=iat+3600`. A política compartilhada em `@scd/security` exporta `createTokenVerifier(publicKey)` → função assíncrona `(token) => {sub,iat,exp}`. Aceita chave pública `KeyObject`/`CryptoKey`; nenhuma chave privada ou persistência faz parte do pacote. Exige os cinco claims, tipos e valores exatos, assinatura válida, `iat` não futuro e expiração vigente. Rejeita algoritmo alternativo, audiência em array, `nbf` futuro/inválido e cabeçalhos críticos desconhecidos. Erros da biblioteca são convertidos pelo transporte para 401 genérico. Chat adotará essa função no I3; neste item continua 501/recusa de socket.
+Auth carrega `JWT_PRIVATE_KEY_FILE` (RSA de ao menos 2048 bits) na inicialização; configuração inválida impede a subida. Emissão fixa `RS256`, `iss=scd-auth`, `aud=scd-chat`, `sub` UUID e `exp=iat+3600`. A política compartilhada em `@scd/security` exporta `createTokenVerifier(publicKey)` → função assíncrona `(token) => {sub,iat,exp}`. Aceita chave pública `KeyObject`/`CryptoKey`; nenhuma chave privada ou persistência faz parte do pacote. Exige os cinco claims, tipos e valores exatos, assinatura válida, `iat` não futuro e expiração vigente. Rejeita algoritmo alternativo, audiência em array, `nbf` futuro/inválido e cabeçalhos críticos desconhecidos. Erros da biblioteca são convertidos pelo transporte para 401 genérico. Chat reutiliza essa função no HTTP e no handshake Socket.IO.
 
 `GET /api/auth/users` exige um único header Bearer; token em query não autentica. Parâmetros permitidos apenas `q`, `limit`, `after`, sem repetições. `q` é prefixo literal de 0–32 caracteres `[a-z0-9_]`; `_` é literal e `%` é inválido pelo domínio (400), nunca curinga. `limit` é decimal canônico de 1–100 (padrão 20), `after` é UUID exclusivo. Resultado em ordem UUID ascendente, consulta de um item adicional para calcular `nextCursor`; último lote tem cursor nulo.
 
 `POST /internal/users/resolve` recebe somente `{ids}` com 1–100 UUIDs únicos (comparação sem distinção de maiúsculas). Exige o mesmo Bearer e política JWT da busca. Retorna `users` em ordem UUID e `missingIds` na ordem solicitada, IDs normalizados para minúsculas. Só retorna `{id,username}`; corpo inválido 400, token inválido 401 e banco indisponível 503. Acesso é exclusivamente pela rede interna (`http://auth-1:3000/internal/users/resolve`); Traefik não encaminha `/internal` a Auth. Não existe autenticação por chave interna nem acesso direto de Chat às tabelas Auth. Ambas as operações retornam `Cache-Control: no-store`.
 
-## Socket.IO previsto
+## Identidade Socket.IO implementada; mensagens previstas
 
-Path `/socket.io`, namespace `/`, cliente e servidor `transports:['websocket']`. Handshake `auth:{token:JWT}`; token validado antes de associar salas autorizadas. `connect_error` usa mensagem legível e `data:{code,message,requestId}`. Na base atual `data` contém code e requestId; a mensagem é a propriedade `message` do erro.
+Path `/socket.io`, namespace `/`, cliente e servidor `transports:['websocket']`. Handshake `auth:{token:JWT}`; token validado antes de associar salas autorizadas. `connect_error` usa mensagem legível e `data:{code,message,requestId}`. Identidade inválida retorna `UNAUTHENTICATED`; a mesma mensagem genérica consta em `error.message` e `error.data.message`. Token em query, header ou payload de evento não substitui `auth.token`.
 
 | Evento | Direção | Payload / resposta |
 |---|---|---|
@@ -62,7 +62,9 @@ Path `/socket.io`, namespace `/`, cliente e servidor `transports:['websocket']`.
 | message:new | Chat → membros | `Message` persistida, após commit |
 | auth:expired | Chat → cliente | sem payload; servidor desconecta em seguida |
 
-Remetente vem de `sub`; clientes não enviam senderId, position ou createdAt. `clientMessageId` UUID estável por tentativa lógica e único por remetente. Mesmo ID com conversa/conteúdo iguais retorna mensagem existente; diferentes geram CONFLICT. Posição cresce por conversa mediante bloqueio transacional da linha da conversa, com restrições únicas. Ack confirma persistência, sem confirmar leitura. Se o ack não chegar em 5 segundos, o cliente pode reenviar com o mesmo ID.
+Neste item, identidade `{sub,iat,exp}` fica somente em `socket.data.identity`, definida pelo servidor antes da conexão; não há associação a salas de usuário/conversa nem handlers de mensagens. O timer de expiração emite `auth:expired` antes de desconectar e é limpo no disconnect. A validade é conferida novamente antes da conexão e em cada pacote recebido para cobrir atraso do timer; futuras operações assíncronas de negócio devem verificar validade antes de persistir/publicar. Nenhuma mensagem é persistida/publicada ou confirmada neste item. Adaptador Redis permanece ativo. HTTP armazena a identidade verificada em `res.locals.identity`; healthchecks são públicos e todas as rotas `/api/chat` restantes passam pela proteção antes do 501. Chave pública RSA de ao menos 2048 bits obrigatória; arquivo de chave privada é rejeitado na subida. Sem consulta de existência/revogação por conexão: validade decorre da assinatura e dos claims.
+
+Regras das mensagens para fases posteriores: remetente vem de `sub`; clientes não enviam senderId, position ou createdAt. `clientMessageId` UUID estável por tentativa lógica e único por remetente. Mesmo ID com conversa/conteúdo iguais retorna mensagem existente; diferentes geram CONFLICT. Posição cresce por conversa mediante bloqueio transacional da linha da conversa, com restrições únicas. Ack confirma persistência, sem confirmar leitura. Se o ack não chegar em 5 segundos, o cliente pode reenviar com o mesmo ID.
 
 Eventos Redis ocorrem após commit e podem se perder. Não há promessa de entrega exatamente uma vez: deduplicar por ID e ordenar por posição. Recuperar histórico ao conectar, reconectar, detectar lacuna e a cada cinco segundos na conversa aberta. Atualizar lista ao recuperar foco e periodicamente (cinco segundos). Servidor associa salas de usuário; somente membros podem consultar/enviar/receber. Expiração durante conexão emite auth:expired e exige novo login.
 
