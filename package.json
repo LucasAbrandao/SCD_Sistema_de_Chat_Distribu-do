@@ -36,8 +36,10 @@
     "quality": "npm run format:check && npm run lint && npm run typecheck",
     "test:contract-guardrails": "npm run build --workspace @scd/contracts && npm run build --workspace @scd/security && tsc -p tests/tsconfig.contract-guardrails.json",
     "test:diagnostics": "npm run build --workspace @scd/auth && npm run build --workspace @scd/chat && node --test tests/diagnostics.test.mjs",
-    "test:local": "node --test --test-concurrency=1 tests/registration.test.mjs tests/authentication.test.mjs tests/chat-identity.test.mjs tests/chat-rest.test.mjs tests/diagnostics.test.mjs tests/auth-deadline.test.mjs tests/web-chat-controller.test.mjs",
-    "verify:local": "npm run quality && npm run build && npm run test:contract-guardrails && npm run test:local"
+    "test:local": "node --test --test-concurrency=1 tests/registration.test.mjs tests/authentication.test.mjs tests/chat-identity.test.mjs tests/chat-rest.test.mjs tests/diagnostics.test.mjs tests/auth-deadline.test.mjs tests/web-chat-controller.test.mjs tests/load-test-accounting.test.mjs tests/load-test-schedule.test.mjs tests/load-test-abort.test.mjs",
+    "verify:local": "npm run quality && npm run build && npm run test:contract-guardrails && npm run test:local",
+    "test:load-unit": "node --test tests/load-test-accounting.test.mjs tests/load-test-schedule.test.mjs tests/load-test-abort.test.mjs",
+    "test:load": "bash scripts/run-load-test.sh"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

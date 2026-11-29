@@ -1,0 +1,5 @@
+ Container scdr5i1b1128-auth-1-1 Running 
+ Container scdr5i1b1128-chat-1-1 Running 
+ Container scdr5i1b1128-chat-2-1 Stopping 
+ Container scdr5i1b1128-chat-2-1 Stopped 
+ Container scdr5i1b1128-auth-2-1 Running 

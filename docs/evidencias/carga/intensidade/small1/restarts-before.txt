@@ -1,0 +1,9 @@
+/scdr5i3small1-auth-2-1 running 0
+/scdr5i3small1-chat-2-1 exited 0
+/scdr5i3small1-auth-1-1 running 0
+/scdr5i3small1-chat-1-1 running 0
+/scdr5i3small1-migrate-1 exited 0
+/scdr5i3small1-postgres-1 running 0
+/scdr5i3small1-redis-1 running 0
+/scdr5i3small1-traefik-1 running 0
+/scdr5i3small1-web-1 running 0

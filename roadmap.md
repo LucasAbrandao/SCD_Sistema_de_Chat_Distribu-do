@@ -1,6 +1,6 @@
 # Roadmap de implementação e entrega
 
-Preparado em 26/11/2026 a partir do enunciado, da documentação e da inspeção do código na base `ec7ab11`. Fotografia inicial preservada abaixo; fase 1 implementada em 26/11/2026 conforme evidências em PROGRESSO. Fases 2–6 continuam **pendentes**; o planejamento não comprova sua implementação.
+Preparado em 26/11/2026 a partir do enunciado, da documentação e da inspeção do código na base `ec7ab11`. A fotografia inicial e os planos históricos estão preservados abaixo. Estado atual em 29/11/2026: fases 1–5 **concluídas**, conforme [PROGRESSO](docs/PROGRESSO.md); fase 6 **pendente**. O planejamento, isoladamente, não comprova implementação.
 
 **Fonte principal:** [enunciado original — SD_TP_Final_2026.pdf](docs/enunciado/SD_TP_Final_2026.pdf). As referências a páginas abaixo usam a numeração das duas páginas do PDF.
 
@@ -12,7 +12,7 @@ Prompt sugerido:
 
 > Leia AGENTS.md, roadmap.md, docs/ARQUITETURA.md, docs/CONTRATOS.md, docs/PROGRESSO.md e as páginas pertinentes de docs/enunciado/SD_TP_Final_2026.pdf. Quero planejar a fase N deste roadmap. Confira a implementação e as dependências, diferencie o que já existe do que falta e proponha a menor entrega integrada com validações e critérios de conclusão. Nesta mensagem estou pedindo planejamento; implementação dependerá da minha instrução. Não avance para outras fases nem faça commits, push, PR ou publicação sem pedido explícito.
 
-Este roadmap organiza as fases e seus critérios; as autorizações posteriores constam em [FASE1.md](docs/FASE1.md) e [EXECUCAO.md](docs/EXECUCAO.md). O usuário autorizou R2–R4 em subetapas; carga, relatório e apresentação ficam para depois.
+Este roadmap organiza as fases e seus critérios; as autorizações posteriores constam em [FASE1.md](docs/FASE1.md), [EXECUCAO.md](docs/EXECUCAO.md) e [TESTE_DE_CARGA.md](docs/TESTE_DE_CARGA.md). O usuário autorizou R2–R4 e, em 28/11/2026, R5 em subetapas; relatório e apresentação permanecem para depois.
 
 ## Contexto compartilhado e fontes
 
@@ -201,7 +201,7 @@ Pontos de partida: `compose.yaml`, `infra/routes.yaml`, módulos de Chat/Auth, s
 
 ## Fase 5 — Testes completos e estudos de carga
 
-**Estado:** pendente; depende dos fluxos das fases 1–4. **Fonte:** [PDF original, página 2, Tabela 1](docs/enunciado/SD_TP_Final_2026.pdf), testes unitários, integração e mínimo de 100 usuários simultâneos e 20 grupos; página 1, avaliação dos estudos de caso.
+**Estado:** concluída e aprovada independentemente em 29/11/2026. [Resultados, logs e limites](docs/evidencias/carga/intensidade/RESULTADOS.md), [revisão final](docs/evidencias/carga/intensidade/REVISAO.md) e [subetapas R5](docs/TESTE_DE_CARGA.md). Abaixo está o plano histórico executado. **Fonte:** [PDF original, página 2, Tabela 1](docs/enunciado/SD_TP_Final_2026.pdf), testes unitários, integração e mínimo de 100 usuários simultâneos e 20 grupos; página 1, avaliação dos estudos de caso.
 
 ### Contexto de entrada
 
@@ -229,12 +229,12 @@ Pontos de partida: `tests/`, scripts de dados fictícios, scripts npm, configura
 
 ### Critérios de conclusão e evidências
 
-- [ ] Testes unitários e de integração efetivamente executados e aprovados, com cobertura das regras centrais.
-- [ ] Interface/backend e fluxo autenticar → enviar → receber → consultar histórico validados.
-- [ ] Carga mínima comprovada, com simultaneidade, 20 grupos ativos e mensagens reais.
-- [ ] Comparação uma/duas réplicas inclui distribuição e resultados de todas as rodadas, não só a melhor.
-- [ ] Falhas, perdas, duplicações, mensagens recuperadas e limitações são quantificadas.
-- [ ] Outra pessoa consegue repetir os experimentos a partir dos comandos e configurações salvos.
+- [x] Testes unitários e de integração efetivamente executados e aprovados, com cobertura das regras centrais.
+- [x] Interface/backend e fluxo autenticar → enviar → receber → consultar histórico validados.
+- [x] Carga mínima comprovada, com simultaneidade, 20 grupos ativos e mensagens reais.
+- [x] Comparação uma/duas réplicas inclui distribuição e resultados de todas as rodadas, não só a melhor.
+- [x] Falhas, perdas, duplicações, mensagens recuperadas e limitações são quantificadas.
+- [x] Outra pessoa consegue repetir os experimentos a partir dos comandos e configurações salvos.
 
 **Passagem à fase 6:** entregar resultados e conclusões para o relatório, distinguindo hipóteses, medições e limites do ambiente.
 

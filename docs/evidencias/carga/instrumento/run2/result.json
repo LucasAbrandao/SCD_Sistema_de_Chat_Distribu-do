@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "parameters": {
+    "groupsCount": 2,
+    "users": 10,
+    "waves": 2,
+    "interval": 1000,
+    "duration": 2000,
+    "drain": 1500,
+    "negative": false
+  },
+  "errors": [],
+  "loginLatency": {
+    "n": 10,
+    "p50": 32.46025,
+    "p95": 41.10066699999999,
+    "p99": 41.10066699999999
+  },
+  "authInstances": {
+    "a7895026db0d": 5,
+    "53b52914bd49": 5
+  },
+  "scheduleDelay": {
+    "n": 20,
+    "p50": 1.4877919999998994,
+    "p95": 2.8716669999994338,
+    "p99": 2.9229169999998703
+  },
+  "push": {
+    "planned": 20,
+    "emitted": 20,
+    "ackOk": 20,
+    "ackTimeout": 0,
+    "lateAck": 0,
+    "errors": {},
+    "persisted": 0,
+    "expectedPairs": 100,
+    "observedPairs": 100,
+    "missing": 0,
+    "missingPersisted": 0,
+    "onTime": 100,
+    "late": 0,
+    "rawEvents": 100,
+    "duplicates": 0,
+    "unknown": 0,
+    "unauthorized": 0,
+    "inconsistent": 0,
+    "historyDuplicates": 0,
+    "ackLatency": {
+      "n": 20,
+      "p50": 24.40795900000012,
+      "p95": 31.331207999999606,
+      "p99": 32.659499999997934
+    },
+    "deliveryLatency": {
+      "n": 80,
+      "p50": 24.344458999999915,
+      "p95": 31.195707999999286,
+      "p99": 32.60095799999908
+    },
+    "echoLatency": {
+      "n": 20,
+      "p50": 24.31733399999939,
+      "p95": 31.219958000001498,
+      "p99": 32.64025000000038
+    },
+    "lateDeliveryLatency": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    }
+  },
+  "audited": {
+    "planned": 20,
+    "emitted": 20,
+    "ackOk": 20,
+    "ackTimeout": 0,
+    "lateAck": 0,
+    "errors": {},
+    "persisted": 20,
+    "expectedPairs": 100,
+    "observedPairs": 100,
+    "missing": 0,
+    "missingPersisted": 0,
+    "onTime": 100,
+    "late": 0,
+    "rawEvents": 100,
+    "duplicates": 0,
+    "unknown": 0,
+    "unauthorized": 0,
+    "inconsistent": 0,
+    "historyDuplicates": 0,
+    "ackLatency": {
+      "n": 20,
+      "p50": 24.40795900000012,
+      "p95": 31.331207999999606,
+      "p99": 32.659499999997934
+    },
+    "deliveryLatency": {
+      "n": 80,
+      "p50": 24.344458999999915,
+      "p95": 31.195707999999286,
+      "p99": 32.60095799999908
+    },
+    "echoLatency": {
+      "n": 20,
+      "p50": 24.31733399999939,
+      "p95": 31.219958000001498,
+      "p99": 32.64025000000038
+    },
+    "lateDeliveryLatency": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    }
+  },
+  "diagnostics": [
+    {
+      "elapsed": 18620.315417,
+      "instances": [
+        {
+          "instance": "01ed8b894c15",
+          "current": 10,
+          "accepted": 10
+        }
+      ]
+    },
+    {
+      "elapsed": 19625.564709,
+      "instances": [
+        {
+          "instance": "01ed8b894c15",
+          "current": 10,
+          "accepted": 10
+        }
+      ]
+    },
+    {
+      "elapsed": 20625.911625,
+      "instances": [
+        {
+          "instance": "01ed8b894c15",
+          "current": 10,
+          "accepted": 10
+        }
+      ]
+    },
+    {
+      "elapsed": 21627.444834,
+      "instances": [
+        {
+          "instance": "01ed8b894c15",
+          "current": 10,
+          "accepted": 10
+        }
+      ]
+    }
+  ],
+  "disconnects": [
+    {
+      "user": 0,
+      "elapsed": 22142.831042,
+      "reason": "io client disconnect"
+    },
+    {
+      "user": 1,
+      "elapsed": 22142.959292,
+      "reason": "io client disconnect"
+    },
+    {
+      "user": 2,
+      "elapsed": 22143.057959,
+      "reason": "io client disconnect"
+    },
+    {
+      "user": 3,
+      "elapsed": 22143.138084,
+      "reason": "io client disconnect"
+    },
+    {
+      "user": 4,
+      "elapsed": 22143.19425,
+      "reason": "io client disconnect"
+    },
+    {
+      "user": 5,
+      "elapsed": 22143.464292,
+      "reason": "io client disconnect"
+    },
+    {
+      "user": 6,
+      "elapsed": 22143.549334,
+      "reason": "io client disconnect"
+    },
+    {
+      "user": 7,
+      "elapsed": 22143.598042,
+      "reason": "io client disconnect"
+    },
+    {
+      "user": 8,
+      "elapsed": 22143.647959,
+      "reason": "io client disconnect"
+    },
+    {
+      "user": 9,
+      "elapsed": 22143.800292,
+      "reason": "io client disconnect"
+    }
+  ]
+}

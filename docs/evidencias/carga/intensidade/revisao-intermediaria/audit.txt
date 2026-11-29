@@ -1,0 +1,3 @@
+r01: emitted/persisted=20, recipient/echo=80/20, pairs=100, missing=0, abort=None, hashes/images/snapshot/teardown OK
+r02: emitted/persisted=20, recipient/echo=80/20, pairs=100, missing=0, abort=None, hashes/images/snapshot/teardown OK
+r03: emitted/persisted=1, recipient/echo=4/1, pairs=5, missing=95, abort={'reason': 'unauthorized delivery', 'monotonicMs': 28573.854417, 'utc': '2026-11-29T03:04:42.096Z', 'wave': 0}, hashes/images/snapshot/teardown OK

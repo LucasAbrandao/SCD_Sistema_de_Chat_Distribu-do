@@ -1,0 +1,286 @@
+{
+  "schema": 1,
+  "parameters": {
+    "groupsCount": 2,
+    "users": 10,
+    "waves": 2,
+    "interval": 1000,
+    "duration": 2000,
+    "drain": 1500,
+    "negative": false
+  },
+  "errors": [],
+  "seed": "f47aaa0f27bbcc36",
+  "registrationFailures": 0,
+  "confirmedMissing": 0,
+  "windowStartUtc": "2026-11-29T02:11:33.368Z",
+  "windowEndUtc": "2026-11-29T02:11:35.368Z",
+  "loginAttempts": [
+    {
+      "user": 5,
+      "started": 105.754084,
+      "finished": 136.134584,
+      "status": 200,
+      "instance": "9c21211ad110"
+    },
+    {
+      "user": 2,
+      "started": 105.656792,
+      "finished": 136.787917,
+      "status": 200,
+      "instance": "9c21211ad110"
+    },
+    {
+      "user": 3,
+      "started": 105.698375,
+      "finished": 139.900542,
+      "status": 200,
+      "instance": "747f4a88f6a3"
+    },
+    {
+      "user": 0,
+      "started": 105.425334,
+      "finished": 140.108959,
+      "status": 200,
+      "instance": "747f4a88f6a3"
+    },
+    {
+      "user": 1,
+      "started": 105.605459,
+      "finished": 140.218667,
+      "status": 200,
+      "instance": "747f4a88f6a3"
+    },
+    {
+      "user": 7,
+      "started": 105.80375,
+      "finished": 140.322667,
+      "status": 200,
+      "instance": "9c21211ad110"
+    },
+    {
+      "user": 8,
+      "started": 105.828584,
+      "finished": 140.405167,
+      "status": 200,
+      "instance": "9c21211ad110"
+    },
+    {
+      "user": 6,
+      "started": 105.779125,
+      "finished": 145.783667,
+      "status": 200,
+      "instance": "9c21211ad110"
+    },
+    {
+      "user": 4,
+      "started": 105.727084,
+      "finished": 147.309709,
+      "status": 200,
+      "instance": "747f4a88f6a3"
+    },
+    {
+      "user": 9,
+      "started": 105.867459,
+      "finished": 148.531167,
+      "status": 200,
+      "instance": "747f4a88f6a3"
+    }
+  ],
+  "loginLatency": {
+    "n": 10,
+    "p50": 34.57329100000001,
+    "p95": 42.659666,
+    "p99": 42.659666
+  },
+  "authInstances": {
+    "9c21211ad110": 5,
+    "747f4a88f6a3": 5
+  },
+  "scheduleDelay": {
+    "n": 20,
+    "p50": 1.5026250000009895,
+    "p95": 1.9884579999998095,
+    "p99": 2.048208000000159
+  },
+  "push": {
+    "planned": 20,
+    "emitted": 20,
+    "ackOk": 20,
+    "ackTimeout": 0,
+    "lateAck": 0,
+    "errors": {},
+    "persisted": 0,
+    "expectedPairs": 100,
+    "ackWithinWindow": 20,
+    "pushWithinWindow": 100,
+    "expectedRecipientPairs": 80,
+    "expectedEchoes": 20,
+    "expectedPersistedPairs": 0,
+    "observedPairs": 100,
+    "observedRecipients": 80,
+    "observedEchoes": 20,
+    "missing": 0,
+    "missingPersisted": 0,
+    "onTime": 100,
+    "late": 0,
+    "rawEvents": 100,
+    "duplicates": 0,
+    "unknown": 0,
+    "unauthorized": 0,
+    "inconsistent": 0,
+    "historyDuplicates": 0,
+    "ackLatency": {
+      "n": 20,
+      "p50": 22.400958000001992,
+      "p95": 27.07837500000096,
+      "p99": 27.553665999999794
+    },
+    "deliveryLatency": {
+      "n": 80,
+      "p50": 22.398291000001336,
+      "p95": 26.959915999999794,
+      "p99": 27.60212500000125
+    },
+    "echoLatency": {
+      "n": 20,
+      "p50": 22.209625000003143,
+      "p95": 26.972750000000815,
+      "p99": 27.536457999998674
+    },
+    "lateDeliveryLatency": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    }
+  },
+  "audited": {
+    "planned": 20,
+    "emitted": 20,
+    "ackOk": 20,
+    "ackTimeout": 0,
+    "lateAck": 0,
+    "errors": {},
+    "persisted": 20,
+    "expectedPairs": 100,
+    "ackWithinWindow": 20,
+    "pushWithinWindow": 100,
+    "expectedRecipientPairs": 80,
+    "expectedEchoes": 20,
+    "expectedPersistedPairs": 100,
+    "observedPairs": 100,
+    "observedRecipients": 80,
+    "observedEchoes": 20,
+    "missing": 0,
+    "missingPersisted": 0,
+    "onTime": 100,
+    "late": 0,
+    "rawEvents": 100,
+    "duplicates": 0,
+    "unknown": 0,
+    "unauthorized": 0,
+    "inconsistent": 0,
+    "historyDuplicates": 0,
+    "ackLatency": {
+      "n": 20,
+      "p50": 22.400958000001992,
+      "p95": 27.07837500000096,
+      "p99": 27.553665999999794
+    },
+    "deliveryLatency": {
+      "n": 80,
+      "p50": 22.398291000001336,
+      "p95": 26.959915999999794,
+      "p99": 27.60212500000125
+    },
+    "echoLatency": {
+      "n": 20,
+      "p50": 22.209625000003143,
+      "p95": 26.972750000000815,
+      "p99": 27.536457999998674
+    },
+    "lateDeliveryLatency": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    }
+  },
+  "diagnostics": [
+    {
+      "elapsed": 28539.382,
+      "instances": [
+        {
+          "instance": "aa1e74f4d86d",
+          "current": 10,
+          "accepted": 10
+        }
+      ]
+    },
+    {
+      "elapsed": 29548.326875,
+      "instances": [
+        {
+          "instance": "aa1e74f4d86d",
+          "current": 10,
+          "accepted": 10
+        }
+      ]
+    },
+    {
+      "elapsed": 30546.334584,
+      "instances": [
+        {
+          "instance": "aa1e74f4d86d",
+          "current": 10,
+          "accepted": 10
+        }
+      ]
+    },
+    {
+      "elapsed": 31548.146625,
+      "instances": [
+        {
+          "instance": "aa1e74f4d86d",
+          "current": 10,
+          "accepted": 10
+        }
+      ]
+    }
+  ],
+  "generatorResources": [
+    {
+      "elapsed": 29544.136875,
+      "rssBytes": 62832640,
+      "cpu": {
+        "user": 242588,
+        "system": 39845
+      }
+    },
+    {
+      "elapsed": 30543.5615,
+      "rssBytes": 62996480,
+      "cpu": {
+        "user": 250141,
+        "system": 41645
+      }
+    },
+    {
+      "elapsed": 31544.322,
+      "rssBytes": 63045632,
+      "cpu": {
+        "user": 254454,
+        "system": 42678
+      }
+    }
+  ],
+  "eventLoopDelayMs": {
+    "max": 25.411583,
+    "p95": 21.118975
+  },
+  "disconnects": [],
+  "offeredPerSecond": 10,
+  "ackPerSecondDuringWindow": 10,
+  "pushPairsPerSecondDuringWindow": 50
+}

@@ -1,0 +1,218 @@
+ Image scdr5-load:local-auth Building 
+ Image scdr5-load:local-auth Building 
+ Image scdr5-load:local-chat Building 
+ Image scdr5-load:local-chat Building 
+ Image scdr5-load:local-auth Building 
+ Image scdr5-load:local-web Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 3.40kB done
+#1 DONE 0.0s
+
+#2 [migrate internal] load build definition from Dockerfile
+#2 DONE 0.0s
+
+#2 [chat-2 internal] load build definition from Dockerfile
+#2 transferring dockerfile: 726B done
+#2 DONE 0.0s
+
+#3 [chat-2 internal] load metadata for docker.io/library/node:22.19.0-bookworm-slim
+#3 ...
+
+#4 [web internal] load metadata for docker.io/library/nginx:1.28.0-alpine
+#4 DONE 0.6s
+
+#3 [web internal] load metadata for docker.io/library/node:22.19.0-bookworm-slim
+#3 DONE 0.6s
+
+#5 [chat-1 internal] load .dockerignore
+#5 transferring context: 101B done
+#5 DONE 0.0s
+
+#6 [auth-2 build  1/11] FROM docker.io/library/node:22.19.0-bookworm-slim@sha256:4a4884e8a44826194dff92ba316264f392056cbe243dcc9fd3551e71cea02b90
+#6 resolve docker.io/library/node:22.19.0-bookworm-slim@sha256:4a4884e8a44826194dff92ba316264f392056cbe243dcc9fd3551e71cea02b90 0.0s done
+#6 DONE 0.0s
+
+#7 [web web 1/3] FROM docker.io/library/nginx:1.28.0-alpine@sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284
+#7 resolve docker.io/library/nginx:1.28.0-alpine@sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284 0.0s done
+#7 DONE 0.0s
+
+#8 [chat-1 internal] load build context
+#8 transferring context: 496.70kB 0.0s done
+#8 DONE 0.0s
+
+#9 [auth-1 build  8/11] COPY packages/security/package.json packages/security/package.json
+#9 CACHED
+
+#10 [auth-1 build  2/11] WORKDIR /app
+#10 CACHED
+
+#11 [auth-1 build  5/11] COPY services/auth/package.json services/auth/package.json
+#11 CACHED
+
+#12 [auth-1 build  3/11] COPY package*.json ./
+#12 CACHED
+
+#13 [auth-1 build  7/11] COPY packages/contracts/package.json packages/contracts/package.json
+#13 CACHED
+
+#14 [auth-1 build  6/11] COPY services/chat/package.json services/chat/package.json
+#14 CACHED
+
+#15 [auth-1 build  4/11] COPY apps/web/package.json apps/web/package.json
+#15 CACHED
+
+#16 [auth-1 build  9/11] RUN npm ci
+#16 CACHED
+
+#17 [migrate build 10/11] COPY . .
+#17 DONE 0.0s
+
+#18 [web build 11/11] RUN npm run build
+#18 0.139 
+#18 0.139 > scd-chat@0.1.0 build
+#18 0.139 > npm run build --workspaces --if-present
+#18 0.139 
+#18 0.208 
+#18 0.208 > @scd/web@0.1.0 build
+#18 0.208 > npm run build --workspace @scd/contracts && tsc --noEmit && vite build
+#18 0.208 
+#18 0.264 
+#18 0.264 > @scd/contracts@0.1.0 build
+#18 0.264 > tsc -p tsconfig.json
+#18 0.264 
+#18 1.590 vite v7.3.8 building client environment for production...
+#18 1.622 transforming...
+#18 2.175 ✓ 70 modules transformed.
+#18 2.245 rendering chunks...
+#18 2.250 computing gzip size...
+#18 2.256 dist/index.html                   0.40 kB │ gzip:  0.28 kB
+#18 2.256 dist/assets/index-O4b8wF6i.css    6.39 kB │ gzip:  2.07 kB
+#18 2.256 dist/assets/index-DMGdE6y3.js   256.70 kB │ gzip: 80.37 kB
+#18 2.257 ✓ built in 651ms
+#18 2.267 
+#18 2.267 > @scd/auth@0.1.0 build
+#18 2.267 > npm run build --workspace @scd/security && npm run build --workspace @scd/contracts && tsc -p tsconfig.json
+#18 2.267 
+#18 2.314 
+#18 2.314 > @scd/security@0.1.0 build
+#18 2.314 > tsc -p tsconfig.json
+#18 2.314 
+#18 2.767 
+#18 2.767 > @scd/contracts@0.1.0 build
+#18 2.767 > tsc -p tsconfig.json
+#18 2.767 
+#18 3.612 
+#18 3.612 > @scd/chat@0.1.0 build
+#18 3.612 > npm run build --workspace @scd/security && npm run build --workspace @scd/contracts && tsc -p tsconfig.json
+#18 3.612 
+#18 3.655 
+#18 3.655 > @scd/security@0.1.0 build
+#18 3.655 > tsc -p tsconfig.json
+#18 3.655 
+#18 4.069 
+#18 4.069 > @scd/contracts@0.1.0 build
+#18 4.069 > tsc -p tsconfig.json
+#18 4.069 
+#18 5.480 
+#18 5.480 > @scd/contracts@0.1.0 build
+#18 5.480 > tsc -p tsconfig.json
+#18 5.480 
+#18 5.839 
+#18 5.839 > @scd/security@0.1.0 build
+#18 5.839 > tsc -p tsconfig.json
+#18 5.839 
+#18 DONE 6.2s
+
+#19 [web web 2/3] COPY --from=build /app/apps/web/dist /usr/share/nginx/html
+#19 CACHED
+
+#20 [web web 3/3] COPY infra/nginx.conf /etc/nginx/conf.d/default.conf
+#20 CACHED
+
+#21 [web] exporting to image
+#21 exporting layers done
+#21 exporting manifest sha256:a44f8e6842b3bd97ac1590c46cad26ffe627f9ea168a042a31e587ed758b0eab done
+#21 exporting config sha256:130ad9a7d1f74debe4d94bbba38b6c03d7eff0f613c1b90ddd07c67ca32bcd33 done
+#21 exporting attestation manifest sha256:908988f9c7d3df0fa2e729c95a426be7bc2bcd6fa4685c81435c23de5a4972e8 done
+#21 exporting manifest list sha256:b80fe1c151cb9aa2e78d18deb5e895ae933f1f5603617c4ded07edeb948ae332 done
+#21 naming to docker.io/library/scdr5-load:local-web done
+#21 unpacking to docker.io/library/scdr5-load:local-web done
+#21 DONE 0.0s
+
+#22 [chat-1] exporting to image
+#22 exporting layers 0.1s done
+#22 exporting manifest sha256:8cc16799b418cefd5630596850a83413cf3f327d40fb3d555794d5e35d247049 0.0s done
+#22 exporting config sha256:95e0d770ea8922b896dfcc118ffa6c218444e0cad29906c3cc74c15f640aff3e 0.0s done
+#22 exporting attestation manifest sha256:1d2440c82b5627d44b39e1cf5f2200b66e57abec3c07e08d52f65efa90c1cc22 0.0s done
+#22 exporting manifest list sha256:0f8afaf2e4dfa47140cb31a388e3f21cedf8c4dbb5474db186fa868028486895
+#22 ...
+
+#23 [web] resolving provenance for metadata file
+#23 DONE 0.0s
+
+#22 [chat-1] exporting to image
+#22 exporting manifest list sha256:0f8afaf2e4dfa47140cb31a388e3f21cedf8c4dbb5474db186fa868028486895 0.0s done
+#22 naming to docker.io/library/scdr5-load:local-chat done
+#22 unpacking to docker.io/library/scdr5-load:local-chat 0.1s done
+#22 DONE 0.3s
+
+#24 [auth-2] exporting to image
+#24 exporting layers 0.1s done
+#24 exporting manifest sha256:bf62582b1542684424207c543b290552c8bbede409a47581a654a59e09917adb 0.0s done
+#24 exporting config sha256:80762e271d7d5dbef638dcc4f4bf0a4b5383c0586d73810a83b5809899a41764 0.0s done
+#24 exporting attestation manifest sha256:2b1d5d23e406e272721c724e065a14c818eefab62cf83795ab6a53ce97944f38 0.0s done
+#24 exporting manifest list sha256:ca4f0b41abe52b0c50a79b9313c379820196669b9222f744c25372f0657ce933 0.0s done
+#24 naming to docker.io/library/scdr5-load:local-auth done
+#24 unpacking to docker.io/library/scdr5-load:local-auth 0.1s done
+#24 DONE 0.3s
+
+#25 [migrate] exporting to image
+#25 exporting layers 0.1s done
+#25 exporting manifest sha256:8abd4331fee31e8fdf575c4a2d840222f3439966beb4a1705cd76cc1fcc4b892 0.0s done
+#25 exporting config sha256:c5c33ef4a1a17bfb5326b22dc4b75a54eb70e1538dbdd97af01e350a425880d7 0.0s done
+#25 exporting attestation manifest sha256:e8a980b803f8b0d037ff89c788784428bfbd5b2b39baf5d8025e58354615ce4f 0.0s done
+#25 exporting manifest list sha256:7122ded7576a16c3fb68545e3fa0a3b802f0cdfb64efbe5849f0a0cc70db0202 0.0s done
+#25 naming to docker.io/library/scdr5-load:local-auth done
+#25 unpacking to docker.io/library/scdr5-load:local-auth 0.1s done
+#25 DONE 0.3s
+
+#26 [chat-2] exporting to image
+#26 exporting layers 0.1s done
+#26 exporting manifest sha256:e1d3d65b752adeef58306c7c98bee87193277981424634422b5299930faa6cfb 0.0s done
+#26 exporting config sha256:44efdca43a33c449e8abadcda3cec7f1a9e26ae56ca4abe8cb7fb6eb389368be 0.0s done
+#26 exporting attestation manifest sha256:1f4e3d7821a76479d2852fb85519ea60779345fc0261624a47bea51f610ab29f 0.0s done
+#26 exporting manifest list sha256:d6136b6ddbcf64bd2c39d0c46a33a03458fa8444e7944254d397351856d0323f 0.0s done
+#26 naming to docker.io/library/scdr5-load:local-chat done
+#26 unpacking to docker.io/library/scdr5-load:local-chat 0.1s done
+#26 DONE 0.3s
+
+#27 [auth-1] exporting to image
+#27 exporting layers 0.1s done
+#27 exporting manifest sha256:75cf13de6ab855b461b0a65e42851255fd3682eb2803970edcf7b570a18524d3 0.0s done
+#27 exporting config sha256:71b40615fee1542aeea51e9bf42da88136655e86af65f674a0d7a83160e1f623 0.0s done
+#27 exporting attestation manifest sha256:4569dcb766186d95732770c0bbf0d74b64a299ea6bee1b77bd12d157077d7eb7 0.0s done
+#27 exporting manifest list sha256:1203881ec22c6b943daa57c94f12e3f23949307d36cfe5695e516c4bff2e8b9e 0.0s done
+#27 naming to docker.io/library/scdr5-load:local-auth done
+#27 unpacking to docker.io/library/scdr5-load:local-auth 0.1s done
+#27 DONE 0.3s
+
+#28 [auth-1] resolving provenance for metadata file
+#28 DONE 0.0s
+
+#29 [chat-1] resolving provenance for metadata file
+#29 DONE 0.1s
+
+#30 [auth-2] resolving provenance for metadata file
+#30 DONE 0.1s
+
+#31 [migrate] resolving provenance for metadata file
+#31 DONE 0.0s
+
+#32 [chat-2] resolving provenance for metadata file
+#32 DONE 0.0s
+ Image scdr5-load:local-chat Built 
+ Image scdr5-load:local-auth Built 
+ Image scdr5-load:local-auth Built 
+ Image scdr5-load:local-auth Built 
+ Image scdr5-load:local-chat Built 
+ Image scdr5-load:local-web Built 

@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "parameters": {
+    "groupsCount": 20,
+    "users": 100,
+    "waves": 24,
+    "interval": 5000,
+    "duration": 120000,
+    "drain": 15000,
+    "negative": false
+  },
+  "expectedMessages": 2400,
+  "expectedRecipientPairs": 9600,
+  "expectedEchoes": 2400,
+  "errors": [
+    "preparation: registration failures: 100"
+  ],
+  "seed": "c50d48d2902e2e1b",
+  "registrationFailures": 100,
+  "partial": {
+    "planned": 0,
+    "emitted": 0,
+    "ackOk": 0,
+    "ackTimeout": 0,
+    "lateAck": 0,
+    "errors": {},
+    "persisted": 0,
+    "expectedPairs": 0,
+    "emittedWithinWindow": 0,
+    "ackWithinWindow": 0,
+    "pushWithinWindow": 0,
+    "expectedRecipientPairs": 0,
+    "expectedEchoes": 0,
+    "expectedPersistedPairs": 0,
+    "observedPairs": 0,
+    "observedRecipients": 0,
+    "observedEchoes": 0,
+    "missing": 0,
+    "missingPersisted": 0,
+    "onTime": 0,
+    "late": 0,
+    "rawEvents": 0,
+    "duplicates": 0,
+    "unknown": 0,
+    "unauthorized": 0,
+    "inconsistent": 0,
+    "historyDuplicates": 0,
+    "ackLatency": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    },
+    "deliveryLatency": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    },
+    "echoLatency": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    },
+    "lateDeliveryLatency": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    }
+  },
+  "loginAttempts": [],
+  "loginLatency": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "p99": null
+  },
+  "authInstances": {},
+  "diagnostics": [],
+  "scheduleDelay": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "p99": null
+  }
+}

@@ -1,0 +1,854 @@
+
+> scd-chat@0.1.0 verify:local
+> npm run quality && npm run build && npm run test:contract-guardrails && npm run test:local
+
+
+> scd-chat@0.1.0 quality
+> npm run format:check && npm run lint && npm run typecheck
+
+
+> scd-chat@0.1.0 format:check
+> prettier --check "apps/web/src/**/*.{ts,tsx,css}" "apps/web/index.html" "services/*/src/**/*.ts" "packages/*/src/**/*.ts" "scripts/*.mjs" "tests/*.mjs" "package.json" "{apps,services,packages}/*/{package,tsconfig}.json" "tsconfig*.json" "eslint.config.mjs" ".prettierrc.json" "tests/contract-guardrails.ts" "tests/tsconfig.contract-guardrails.json" ".github/workflows/quality.yml"
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> scd-chat@0.1.0 lint
+> eslint "{apps/web/src,services/*/src,packages/*/src}/**/*.{ts,tsx}" "{scripts,tests}/*.mjs" eslint.config.mjs tests/contract-guardrails.ts --max-warnings=0
+
+
+> scd-chat@0.1.0 typecheck
+> npm run typecheck --workspaces --if-present
+
+
+> @scd/web@0.1.0 typecheck
+> npm run build --workspace @scd/contracts && tsc --noEmit
+
+
+> @scd/contracts@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @scd/auth@0.1.0 typecheck
+> npm run build --workspace @scd/security && npm run build --workspace @scd/contracts && tsc -p tsconfig.json --noEmit
+
+
+> @scd/security@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @scd/contracts@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @scd/chat@0.1.0 typecheck
+> npm run build --workspace @scd/security && npm run build --workspace @scd/contracts && tsc -p tsconfig.json --noEmit
+
+
+> @scd/security@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @scd/contracts@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @scd/contracts@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @scd/security@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> scd-chat@0.1.0 build
+> npm run build --workspaces --if-present
+
+
+> @scd/web@0.1.0 build
+> npm run build --workspace @scd/contracts && tsc --noEmit && vite build
+
+
+> @scd/contracts@0.1.0 build
+> tsc -p tsconfig.json
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 70 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.40 kB │ gzip:  0.28 kB
+dist/assets/index-O4b8wF6i.css    6.39 kB │ gzip:  2.07 kB
+dist/assets/index-DMGdE6y3.js   256.70 kB │ gzip: 80.37 kB
+✓ built in 355ms
+
+> @scd/auth@0.1.0 build
+> npm run build --workspace @scd/security && npm run build --workspace @scd/contracts && tsc -p tsconfig.json
+
+
+> @scd/security@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @scd/contracts@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @scd/chat@0.1.0 build
+> npm run build --workspace @scd/security && npm run build --workspace @scd/contracts && tsc -p tsconfig.json
+
+
+> @scd/security@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @scd/contracts@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @scd/contracts@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @scd/security@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> scd-chat@0.1.0 test:contract-guardrails
+> npm run build --workspace @scd/contracts && npm run build --workspace @scd/security && tsc -p tests/tsconfig.contract-guardrails.json
+
+
+> @scd/contracts@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @scd/security@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> scd-chat@0.1.0 test:local
+> node --test --test-concurrency=1 tests/registration.test.mjs tests/authentication.test.mjs tests/chat-identity.test.mjs tests/chat-rest.test.mjs tests/diagnostics.test.mjs tests/auth-deadline.test.mjs tests/web-chat-controller.test.mjs tests/r5-accounting.test.mjs tests/r5-schedule.test.mjs tests/r5-abort.test.mjs
+
+TAP version 13
+# Subtest: limite total de resolução inclui headers
+ok 1 - limite total de resolução inclui headers
+  ---
+  duration_ms: 2010.638792
+  type: 'test'
+  ...
+# Subtest: limite total de resolução inclui body
+ok 2 - limite total de resolução inclui body
+  ---
+  duration_ms: 2008.719875
+  type: 'test'
+  ...
+# Subtest: RS256 verifier rejects adverse signatures, required and optional claims
+ok 3 - RS256 verifier rejects adverse signatures, required and optional claims
+  ---
+  duration_ms: 1214.64275
+  type: 'test'
+  ...
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"login","code":"UNAUTHENTICATED","requestId":"15a9ed82-1f93-42ca-b43f-d5737c93ef91"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"login","code":"UNAUTHENTICATED","requestId":"91cd437e-36ad-4174-a27d-79a4f9bf7161"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"login","code":"VALIDATION_ERROR","requestId":"33acdcf7-2050-46d5-8bf3-81d5ef193224"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"login","code":"VALIDATION_ERROR","requestId":"3659e1b9-75e0-45c4-891c-ac93d6ef0f5f"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"login","code":"VALIDATION_ERROR","requestId":"5973edac-90c7-4a2a-a57e-465149be262f"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"login","code":"VALIDATION_ERROR","requestId":"d92ffba1-9de6-4948-8c73-a9d94dcb2b7d"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"login","code":"VALIDATION_ERROR","requestId":"43af9eb1-2f11-4048-8fd3-3825bf091d8e"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"login","code":"VALIDATION_ERROR","requestId":"5762f548-d7c9-4558-aff9-eb8282ba943c"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"login","code":"VALIDATION_ERROR","requestId":"3d00f1e3-4c5a-433b-8ee6-ac1133f715df"}
+# Subtest: R1 I2: real PostgreSQL and HTTP login, users and internal resolution
+    # Subtest: login preserves password, issues required claims and allows concurrent sessions
+    ok 1 - login preserves password, issues required claims and allows concurrent sessions
+      ---
+      duration_ms: 75.807833
+      type: 'test'
+      ...
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"login","code":"VALIDATION_ERROR","requestId":"0fd00f9d-a946-4fc8-af67-e4236d54a528"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"login","code":"VALIDATION_ERROR","requestId":"b9e3a10b-119b-438a-be4d-e10ffa23afd6"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"login","code":"VALIDATION_ERROR","requestId":"1b4e73bd-c267-4c55-94d3-dfb69b76e26e"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"login","code":"VALIDATION_ERROR","requestId":"3f3e7d16-63f1-482d-8976-a65998b4121e"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"login","code":"VALIDATION_ERROR","requestId":"0a34afe6-ea6e-4bc9-8c32-1815473d1c58"}
+    # Subtest: login shares strict JSON UTF-8 and size validation
+    ok 2 - login shares strict JSON UTF-8 and size validation
+      ---
+      duration_ms: 2.503208
+      type: 'test'
+      ...
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"UNAUTHENTICATED","requestId":"9edf247e-6b8d-459e-b361-b2c9c5c4319a"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"resolve","code":"UNAUTHENTICATED","requestId":"60852c46-f605-474f-a93f-2e1025294885"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"UNAUTHENTICATED","requestId":"344018dd-87c7-4b1a-93f5-72ffa1fe8604"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"resolve","code":"UNAUTHENTICATED","requestId":"e1d924f6-dff6-4cd9-8a1b-3ff0c3fe1ba2"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"UNAUTHENTICATED","requestId":"26793a2a-78c9-42ee-8af4-bb28784307f8"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"resolve","code":"UNAUTHENTICATED","requestId":"4dcf145c-4279-4c37-8527-f6dbdcd0c8f8"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"UNAUTHENTICATED","requestId":"717f334a-3f53-4d5d-87bd-2eb9e4d6bae2"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"resolve","code":"UNAUTHENTICATED","requestId":"23b64a99-9a35-42fb-b953-86273a7f0253"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"UNAUTHENTICATED","requestId":"f6345cb6-3923-4e7e-9637-189793611a97"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"resolve","code":"UNAUTHENTICATED","requestId":"20f7084a-c914-4d06-b740-fe0d84e69992"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"UNAUTHENTICATED","requestId":"329711c8-dc88-4540-92fd-a836830e5263"}
+    # Subtest: protected endpoints reject absent/adverse tokens, even future nbf
+    ok 3 - protected endpoints reject absent/adverse tokens, even future nbf
+      ---
+      duration_ms: 6.732917
+      type: 'test'
+      ...
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"VALIDATION_ERROR","requestId":"43f7b329-ef3a-4d68-abe3-b491ea5e565a"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"VALIDATION_ERROR","requestId":"5e04dca9-732a-4e21-bdf8-e601a8b081f1"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"VALIDATION_ERROR","requestId":"d943e587-c2a9-474b-a9d3-10b472d4ef61"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"VALIDATION_ERROR","requestId":"962c2a57-d118-4012-af52-7ba9e8e2de3b"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"VALIDATION_ERROR","requestId":"8122f288-af63-480c-b7b9-d56e2a51e151"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"VALIDATION_ERROR","requestId":"0d7d763f-aae7-4726-806d-e5e47b95a1c8"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"VALIDATION_ERROR","requestId":"f3d95263-a5d9-46b0-87a7-17ddc6bafddf"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"VALIDATION_ERROR","requestId":"55fb2989-7e9a-47af-9ff7-03de272393f9"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"VALIDATION_ERROR","requestId":"92a63691-5bff-4d6c-b8e1-8fe20b44ceaf"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"VALIDATION_ERROR","requestId":"2fb98d8c-4a91-43d8-8e62-dbe076d1b1fe"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"VALIDATION_ERROR","requestId":"bd0bbed5-af5f-4d60-a9fe-b4deae1d9c08"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"VALIDATION_ERROR","requestId":"17546e8c-e583-4696-aab0-e78f379d503e"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"VALIDATION_ERROR","requestId":"34d1a70a-18ea-4aed-a4f6-9401c7761a68"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"VALIDATION_ERROR","requestId":"51942c82-7619-4ab8-b51a-525f72889957"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"VALIDATION_ERROR","requestId":"952e13e3-5c51-4f0e-b1e9-5e138cbaa685"}
+    # Subtest: literal prefixes, UUID ordering, exclusive cursor and exact nextCursor
+    ok 4 - literal prefixes, UUID ordering, exclusive cursor and exact nextCursor
+      ---
+      duration_ms: 81.453375
+      type: 'test'
+      ...
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"resolve","code":"VALIDATION_ERROR","requestId":"8feb7be2-bfb2-47f5-957f-5e97d4210039"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"resolve","code":"VALIDATION_ERROR","requestId":"95463b5e-6ece-44ae-83ca-20cdb75f7db2"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"resolve","code":"VALIDATION_ERROR","requestId":"38b3a60e-dc6f-40a4-bfa0-93240a74d4f5"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"resolve","code":"VALIDATION_ERROR","requestId":"9a9dcfbe-e230-42de-966f-b47f2a8cd47c"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"resolve","code":"VALIDATION_ERROR","requestId":"b735eb88-2431-4c3f-94f7-1345cfd21773"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"resolve","code":"VALIDATION_ERROR","requestId":"5922a251-eda2-4ea0-95c9-9d6edb5af671"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"resolve","code":"VALIDATION_ERROR","requestId":"18b8bda3-cf63-4036-92c9-2eb2d48d4b83"}
+    # Subtest: internal resolve validates unique UUIDs and returns public users/missingIds
+    ok 5 - internal resolve validates unique UUIDs and returns public users/missingIds
+      ---
+      duration_ms: 7.448334
+      type: 'test'
+      ...
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"login","code":"DEPENDENCY_UNAVAILABLE","requestId":"b9c64bc4-a389-41d3-900e-6dde25a4efb1"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"users","code":"DEPENDENCY_UNAVAILABLE","requestId":"75955a92-e90a-466c-ae9d-9b171a5a599e"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"resolve","code":"DEPENDENCY_UNAVAILABLE","requestId":"280d941c-763e-4392-a137-7d4322375624"}
+    # Subtest: dependency failure sanitizes login and protected user errors
+    ok 6 - dependency failure sanitizes login and protected user errors
+      ---
+      duration_ms: 4.766375
+      type: 'test'
+      ...
+    1..6
+ok 4 - R1 I2: real PostgreSQL and HTTP login, users and internal resolution
+  ---
+  duration_ms: 1916.8305
+  type: 'test'
+  ...
+# Subtest: Chat rejects private, symmetric, non-RSA and weak verification keys
+ok 5 - Chat rejects private, symmetric, non-RSA and weak verification keys
+  ---
+  duration_ms: 9.048792
+  type: 'test'
+  ...
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"message:send","code":"DEPENDENCY_UNAVAILABLE","requestId":"7a20409c-be05-4c8b-8e00-8e44b80ecde9"}
+# Subtest: socket classifies database connection failures as unavailable
+ok 6 - socket classifies database connection failures as unavailable
+  ---
+  duration_ms: 13.463
+  type: 'test'
+  ...
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"message:send","code":"VALIDATION_ERROR","requestId":"8473c82d-d85f-4229-a35c-8fc5f2b1b2b0"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"message:send","code":"VALIDATION_ERROR","requestId":"ad08350f-7af9-4c8e-a037-976be3f55b1f"}
+# Subtest: R1 I3 real Auth → Chat, PostgreSQL, two Chat replicas and Redis
+    # Subtest: real login identity accepted on both replicas, rooms and message scope preserved
+    ok 1 - real login identity accepted on both replicas, rooms and message scope preserved
+      ---
+      duration_ms: 213.738584
+      type: 'test'
+      ...
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"history","code":"FORBIDDEN","requestId":"6b352b37-8191-495f-827d-f46f11efa12a"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"message:send","code":"FORBIDDEN","requestId":"01eb77a7-8bb0-4aa2-ae25-6d10b65beced"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"message:send","code":"CONFLICT","requestId":"e5414eb5-7fa1-4ed1-aff1-264c176c91bb"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"message:send","code":"CONFLICT","requestId":"89cf405c-7fa9-4a45-bf0f-b8e82a79e974"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"a91ab41d-b438-42f2-8483-ba40f396d9d3"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"5b75f213-5c45-4b8d-b99b-7ca63ca3ab17"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"671076cb-e523-42bd-8bc9-7e5f8200db58"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"8f580fc1-74c4-41b5-b153-a4ca0f2bddee"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"6ed9e0cc-88c6-4947-80e4-0dca19e88597"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"6ddfc821-10db-49c2-aefe-adbfa91185d2"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"dba86e57-5a7c-4a4f-8978-e08005e355c6"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"c6625003-8673-4b0a-921e-c63349a018be"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"b7eb6429-05ee-479b-ba0e-70883f618b15"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"18951597-5040-4aae-b62b-bbc3e4f1575b"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"9c6487ea-060f-43e6-a4f2-2c2b5d03b78e"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"3b652cef-2815-4062-98c6-ff00dc1e82a8"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"d9329fa0-3e10-4117-8fdb-f590ca49dbc6"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"122f31dd-beae-418c-9aa9-7d6eb3fbee9a"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"INTERNAL_ERROR","requestId":"a0e7f46a-0946-4595-8632-8ac1f0157e01"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"history","code":"FORBIDDEN","requestId":"1ae6bdd5-e73b-4b02-b082-5965da05942f"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"message:send","code":"FORBIDDEN","requestId":"4f965a8d-a806-4089-86ae-2fe909132ebe"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"message:send","code":"VALIDATION_ERROR","requestId":"ce265158-76e0-4511-a5eb-9ed885029559"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"message:send","code":"VALIDATION_ERROR","requestId":"05f19e7a-c722-429e-8d92-2093eebd35ed"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"message:send","code":"VALIDATION_ERROR","requestId":"41238791-e2e9-412b-8fd3-cda485206506"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"message:send","code":"VALIDATION_ERROR","requestId":"b98d1f09-1b43-4c6f-85d4-703bf4407ff0"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"message:send","code":"VALIDATION_ERROR","requestId":"619871eb-3d09-46d1-aa3a-2d0b7d5e205e"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"message:send","code":"VALIDATION_ERROR","requestId":"d9657712-290c-4b0e-86c7-349fb394284e"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"message:send","code":"CONFLICT","requestId":"21b7f7e7-1356-40e8-a06d-b67b59e839a5"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"message:send","code":"CONFLICT","requestId":"bb728b80-d7c5-49fc-888a-44aeb7e2593a"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"message:send","code":"INTERNAL_ERROR","requestId":"6f1d484c-9b97-4566-a53b-9c6680130765"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"redis:publish","code":"PUBLICATION_FAILED","requestId":"046e0052-a04f-4128-967e-c1bc3a811940"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"redis:publish","code":"PUBLICATION_FAILED","requestId":"4953e9fe-83ab-49e1-950e-7b47fb5189c6"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"message:send","code":"VALIDATION_ERROR","requestId":"4daef9b5-b7d5-4286-afd9-237d0d010f32"}
+    # Subtest: private messages authorize, persist, broadcast and deduplicate across replicas
+    ok 2 - private messages authorize, persist, broadcast and deduplicate across replicas
+      ---
+      duration_ms: 7752.496709
+      type: 'test'
+      ...
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"03e6bd79-9c84-4cc7-8522-f8d4b794bce3"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"450e4071-fc1a-41f5-b2c3-4eac6a3150f6"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"523e1918-8739-4ce5-ba43-c21136ac852b"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"a1809d89-5721-45ea-a60d-b7f3d9696220"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"9a24a164-cb37-4443-b12b-ab874a39302d"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"92c4706f-d6d9-45c3-a6d9-97d75f345c07"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"39247d41-17c0-4b74-906b-a402235dbc9d"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"86413268-521b-4e2b-8e66-9a448d8ea17e"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"a12532da-e900-43f1-a43b-b66f950467f6"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"e2d90d70-1f84-4707-8665-5934f149a198"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"17aa2d93-cf5a-4ced-b70a-0b06da0cf840"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"b061768a-85d4-4e4d-b237-6f551d845c03"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"c57b1608-ea42-4db7-bf2d-e5c8248206eb"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"40e53e16-e429-42b0-b976-bc7bc374a546"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"f18b8f64-0d05-4850-bd7f-28542b7aa43d"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"a521d9d1-e268-46f3-b402-30b0e40069a8"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"c642f09f-a318-41bc-bcaa-208c342a667a"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"55b3997b-12e0-43b2-ba8c-5d25083053f3"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"0c7b2e1e-2078-4263-9ed4-72e75edc943e"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"ac86a0dd-8a24-4ccf-9572-becb3075a4d6"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"b0e0ff9d-e33e-4792-abe8-b30f25d2dd36"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"82df6c1f-0ce2-4bc1-84e8-9bf4b4d289c9"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"295fa1b9-4550-4417-87a1-817ff887d300"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"5108d2aa-19b0-4dbb-af78-d4439cfc7452"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"dc8d9924-a93a-42b0-b859-49f60c26d6e2"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"f900357b-9ed1-4968-a72f-0b069a8dd23a"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"766922b8-6658-4505-968e-5731338010d7"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"91f955fd-9f3c-484c-a21e-5890f7979da0"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"c1576f0b-94ab-4eee-9451-f2acb8214bff"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"ee87e525-a548-4949-a738-745a5e6d6e2e"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"13b354cb-0dd0-4cf0-9ff9-b8ed642ac61c"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"4a992b53-c777-44e0-a8d6-3c6e2fd3dc68"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"99c30bf7-6c82-495c-b418-092e28127de0"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"9233d93e-f1db-4eea-b833-392978002a60"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"671382ec-6b49-4388-a2e3-83d48268d671"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"861e58dc-eff6-4a26-acfb-53031f1a4bbc"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"ad261947-be7f-48fa-ab63-bdabbec0b951"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"5bf8abe1-f628-4bbd-ae41-15f9e03a5e17"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"4ca27544-1720-4f50-837f-9e5233c94958"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"59f0536f-aff2-4d35-b4d3-c4e71b712ccc"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"47b2b9a8-ae9c-44b1-b9ba-07ad40a9f780"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"62c7e448-26b3-44ee-a93c-772b99ce1939"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"3c3cba71-2624-4751-91dc-025873e3ec8d"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"c1db1351-0b2d-4509-b2db-ea3c9e4d583c"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"752cb875-e6a0-475a-bd18-289f4bd49ede"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"33fd8597-7a7e-42b8-9810-fbb69eefd4d0"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"1e8b7da3-d49e-4b9b-b718-ddda2084284e"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"a063fb20-917a-4305-b3e0-49ede8f768d8"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"cb9ac25f-a617-4693-be84-9654677f868b"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"e00070d3-d588-4998-b52d-31c8181a09ec"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"dbdaf737-5c17-4d27-8751-af4674514028"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"78439c87-6977-4a5b-b971-8727c9fef61b"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"bb608186-c3e7-41fe-ab93-ef00551c5349"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"d0650ef8-adb5-4403-bc27-d87f98cb2b17"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"c5779751-89a9-40b4-9099-79b954f08a17"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"95189369-03bf-4f22-aec9-27e89a8e01ca"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"284c79d7-98bd-429c-a33b-89f526b746f0"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"04dda461-6617-4f1a-8a0a-6fb1720e7e09"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"cec92a03-d4e6-423f-bb86-778e0377146d"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"c9f8de05-fc9b-44f1-9b2f-3e179fe877c5"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"f6082c49-d3ce-4f35-8d97-f43d915df6d7"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"edbc4bbd-440d-4e6c-a0a5-6899e020c960"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"d34f0196-60e9-4dca-b14f-9a93d6d679e6"}
+    # Subtest: strict adversarial tokens are denied before connection on HTTP and socket
+    ok 3 - strict adversarial tokens are denied before connection on HTTP and socket
+      ---
+      duration_ms: 157.489
+      type: 'test'
+      ...
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"e6d47197-d56e-4f44-aaaa-33d69be5d979"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"UNAUTHENTICATED","requestId":"7fc35174-b12c-4589-94a6-ea9821305996"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"5017ee5e-3b1c-4462-abd6-75f769011ed4"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"history","code":"UNAUTHENTICATED","requestId":"c2d66378-d2f6-4cc8-b833-283ba28a1e3c"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"history","code":"NOT_FOUND","requestId":"e4f336d5-bb97-45c8-a00d-b3f36676be41"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"439f7dc6-65d4-4a1c-b073-cad2ddec8550"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"757270dc-b1ea-44e8-9109-53010ecb695a"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"UNAUTHENTICATED","requestId":"5ff276d4-4cee-4d94-98d9-03b473257eae"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"3e70459e-ed68-49ec-bd7c-f463700f3bbc"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"history","code":"UNAUTHENTICATED","requestId":"121dcf6d-59e2-4040-9cdf-0124bba48803"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"history","code":"NOT_FOUND","requestId":"20b173da-aed3-4139-9cc4-0db67ac60291"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"d80b8c6c-d2ca-4b8e-999b-947fd162b1ad"}
+    # Subtest: health public, business HTTP authenticates and ignores query tokens
+    ok 4 - health public, business HTTP authenticates and ignores query tokens
+      ---
+      duration_ms: 20.272792
+      type: 'test'
+      ...
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"9072682b-dff3-40dc-9f3e-de5c5f17c223"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"47b23ffa-9701-4df6-8ab9-5ef4bc634581"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"handshake","code":"UNAUTHENTICATED","requestId":"59b7e076-4559-4567-87e5-b170adbbb36c"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"877e3fa1-4d67-47a6-b0c1-5392148eea80"}
+    # Subtest: expiry emits auth:expired before disconnect and expired token cannot reconnect
+    ok 5 - expiry emits auth:expired before disconnect and expired token cannot reconnect
+      ---
+      duration_ms: 3829.49875
+      type: 'test'
+      ...
+    # Subtest: packet guard closes an expired socket even before the timer runs
+    ok 6 - packet guard closes an expired socket even before the timer runs
+      ---
+      duration_ms: 3.867375
+      type: 'test'
+      ...
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"5cfb4bbb-9ad1-4185-9181-d775efa72ec9"}
+    # Subtest: duplicate Authorization headers are refused
+    ok 7 - duplicate Authorization headers are refused
+      ---
+      duration_ms: 2.079
+      type: 'test'
+      ...
+    # Subtest: client disconnect clears expiration timer and leaves no socket
+    ok 8 - client disconnect clears expiration timer and leaves no socket
+      ---
+      duration_ms: 2105.097333
+      type: 'test'
+      ...
+    1..8
+ok 7 - R1 I3 real Auth → Chat, PostgreSQL, two Chat replicas and Redis
+  ---
+  duration_ms: 15702.458834
+  type: 'test'
+  ...
+# Subtest: REST privado com PostgreSQL e Auth reais
+    # Subtest: criações simultâneas em ordem inversa são atômicas
+    ok 1 - criações simultâneas em ordem inversa são atômicas
+      ---
+      duration_ms: 32.091
+      type: 'test'
+      ...
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"history","code":"FORBIDDEN","requestId":"ab5135ae-a045-4f73-b1f6-73a9d5f344a6"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"history","code":"NOT_FOUND","requestId":"b54bd82f-df80-4750-8d77-3bb4cf04b772"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"VALIDATION_ERROR","requestId":"42d29959-1435-419a-8fc8-5bed71d763de"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"VALIDATION_ERROR","requestId":"260a604d-a604-497e-acd0-e3d0827b9a26"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"VALIDATION_ERROR","requestId":"bbeb0ec6-65d0-4ba0-bfce-3a393fd6196e"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"history","code":"VALIDATION_ERROR","requestId":"79287c1b-b79d-4e40-8f5f-1da77dcc777f"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"history","code":"VALIDATION_ERROR","requestId":"c60ffd36-e594-4037-bb23-019d4561e1f8"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"eebdecb8-ed07-4da2-99fe-be15770c7a15"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"97843932-acf0-4f9d-a55d-ba036e929918"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"29f0c5fd-c4ee-4191-8cce-171208f437c0"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"afc80317-af40-4461-a3de-4bd219c06421"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"55ada30f-7c9a-4045-981d-336e47a1265f"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"019871d1-fe5f-4610-baf9-1a2704cc12df"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"0f6791a0-57a9-448a-88fa-7b3c11e627fe"}
+    # Subtest: autorização, paginação bigint e entradas inválidas
+    ok 2 - autorização, paginação bigint e entradas inválidas
+      ---
+      duration_ms: 31.465042
+      type: 'test'
+      ...
+    # Subtest: paginação de mais de cem conversas sem lacunas
+    ok 3 - paginação de mais de cem conversas sem lacunas
+      ---
+      duration_ms: 88.706083
+      type: 'test'
+      ...
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"DEPENDENCY_UNAVAILABLE","requestId":"0b802619-0f30-42de-ac61-eda5184ce12f"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"DEPENDENCY_UNAVAILABLE","requestId":"d55ff325-6f98-49eb-b075-8be50d12f411"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"DEPENDENCY_UNAVAILABLE","requestId":"70daf5f0-31f7-4adb-82ac-4dec18a82121"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"DEPENDENCY_UNAVAILABLE","requestId":"084c7ef0-5b7e-4a30-a0e3-5fa514ea9228"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"DEPENDENCY_UNAVAILABLE","requestId":"4eb8dd5b-4b29-4b0b-900d-c1cf8ea4dcb2"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"DEPENDENCY_UNAVAILABLE","requestId":"184fdbad-2353-4025-9b21-a85c4ba2199d"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"00c39b92-1d9f-40c1-88fb-aa9ac077c57c"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"DEPENDENCY_UNAVAILABLE","requestId":"d9222747-499e-4868-aade-f744617ef256"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"DEPENDENCY_UNAVAILABLE","requestId":"c9093896-5b5f-45ae-86c6-e56d50037d32"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"DEPENDENCY_UNAVAILABLE","requestId":"e76bce21-0b9e-4e57-8854-165ae4cefab8"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"DEPENDENCY_UNAVAILABLE","requestId":"5234c043-ef1d-4f84-a0b0-8fb7668f1d9c"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"DEPENDENCY_UNAVAILABLE","requestId":"49446b98-0883-4411-903d-9dd2ce00094e"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"DEPENDENCY_UNAVAILABLE","requestId":"c5ed6419-69fa-4d8b-8159-2a9fb8a6b3aa"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"DEPENDENCY_UNAVAILABLE","requestId":"f13cd441-5bd0-4f52-88ab-1d691d268f44"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"DEPENDENCY_UNAVAILABLE","requestId":"55d3cbd1-d2de-43cb-8a2d-8357b4a4984b"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"VALIDATION_ERROR","requestId":"adeee4aa-265e-435a-b3ce-1b3cb3e384c4"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"DEPENDENCY_UNAVAILABLE","requestId":"4f41249c-2c5b-4d21-815c-05e7fe9b12d8"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"UNAUTHENTICATED","requestId":"22e56c12-11da-4bb8-a6fb-90138cda18be"}
+    # Subtest: Auth inválido, corpo lento e expiração não criam registros
+    ok 4 - Auth inválido, corpo lento e expiração não criam registros
+      ---
+      duration_ms: 5118.044333
+      type: 'test'
+      ...
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"UNAUTHENTICATED","requestId":"fc116993-a6e8-4087-9ba0-41f845009de9"}
+    # Subtest: expiração durante constraints adiadas antes do commit faz rollback
+    ok 5 - expiração durante constraints adiadas antes do commit faz rollback
+      ---
+      duration_ms: 976.399375
+      type: 'test'
+      ...
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"UNAUTHENTICATED","requestId":"5f3599b3-df30-4435-9071-2a3be6efe8ba"}
+    # Subtest: resultado tardio de commit durável é recuperado idempotentemente
+    ok 6 - resultado tardio de commit durável é recuperado idempotentemente
+      ---
+      duration_ms: 1334.809709
+      type: 'test'
+      ...
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"DEPENDENCY_UNAVAILABLE","requestId":"9c46eac0-e533-42b5-9b00-bcbc2ea25cbe"}
+    # Subtest: statement timeout cancela SQL e a sessão é descartada
+    ok 7 - statement timeout cancela SQL e a sessão é descartada
+      ---
+      duration_ms: 1825.561416
+      type: 'test'
+      ...
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"DEPENDENCY_UNAVAILABLE","requestId":"dce0f60e-b011-48d4-915d-3daa833f45ba"}
+    # Subtest: timeout de cliente destrói conexão com consulta pendente
+    ok 8 - timeout de cliente destrói conexão com consulta pendente
+      ---
+      duration_ms: 1336.653083
+      type: 'test'
+      ...
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"64b20f1a-c630-40c4-905f-98702ce805b6"}
+    # Subtest: espera pelo pool revalida expiração e mantém pool utilizável
+    ok 9 - espera pelo pool revalida expiração e mantém pool utilizável
+      ---
+      duration_ms: 1538.229041
+      type: 'test'
+      ...
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"DEPENDENCY_UNAVAILABLE","requestId":"dbf3ca9d-59a2-4ffe-9f2e-76ddba6435d4"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"create-conversation","code":"UNAUTHENTICATED","requestId":"1f77cba1-cae7-4bc2-a3cf-f00bdc46f888"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"list-conversations","code":"UNAUTHENTICATED","requestId":"e731715c-ec4c-4d62-bee4-1bf13a0aa787"}
+# {"service":"chat","instance":"MacBook-Air-de-Pedro.local","operation":"history","code":"UNAUTHENTICATED","requestId":"656fe8dc-3a55-4cb7-bc04-b5e6b221f50d"}
+    # Subtest: lock com timeout e expiração faz rollback sem registros parciais
+    ok 10 - lock com timeout e expiração faz rollback sem registros parciais
+      ---
+      duration_ms: 4992.832958
+      type: 'test'
+      ...
+    1..10
+ok 8 - REST privado com PostgreSQL e Auth reais
+  ---
+  duration_ms: 18567.023417
+  type: 'test'
+  ...
+# Subtest: HTTP Auth and Chat correlate safe error reports
+ok 9 - HTTP Auth and Chat correlate safe error reports
+  ---
+  duration_ms: 24.930208
+  type: 'test'
+  ...
+# Subtest: socket failures and publication rejection retain correlation without affecting ack
+ok 10 - socket failures and publication rejection retain correlation without affecting ack
+  ---
+  duration_ms: 0.744167
+  type: 'test'
+  ...
+# Subtest: handshake errors use the same correlation as diagnostics
+ok 11 - handshake errors use the same correlation as diagnostics
+  ---
+  duration_ms: 0.210333
+  type: 'test'
+  ...
+# Subtest: concurrent publication rejections retain separate captured correlations
+ok 12 - concurrent publication rejections retain separate captured correlations
+  ---
+  duration_ms: 0.595541
+  type: 'test'
+  ...
+# Subtest: closed waves use the strict threshold and exclude open waves
+ok 13 - closed waves use the strict threshold and exclude open waves
+  ---
+  duration_ms: 1.030375
+  type: 'test'
+  ...
+# Subtest: availability needs 15 seconds and recovery resets it
+ok 14 - availability needs 15 seconds and recovery resets it
+  ---
+  duration_ms: 0.090959
+  type: 'test'
+  ...
+# Subtest: unauthorized identifiable event aborts even with inconsistent payload before ack
+ok 15 - unauthorized identifiable event aborts even with inconsistent payload before ack
+  ---
+  duration_ms: 0.188958
+  type: 'test'
+  ...
+# Subtest: cancellation during wait stops next wave
+ok 16 - cancellation during wait stops next wave
+  ---
+  duration_ms: 0.071042
+  type: 'test'
+  ...
+# Subtest: same settlement counts timeout and late error only once
+ok 17 - same settlement counts timeout and late error only once
+  ---
+  duration_ms: 0.736375
+  type: 'test'
+  ...
+# Subtest: audit failure preserves frozen window and push with original abort
+ok 18 - audit failure preserves frozen window and push with original abort
+  ---
+  duration_ms: 0.254417
+  type: 'test'
+  ...
+# Subtest: reconciles events before ack, duplicates, timeouts, late delivery and history
+ok 19 - reconciles events before ack, duplicates, timeouts, late delivery and history
+  ---
+  duration_ms: 0.838208
+  type: 'test'
+  ...
+# Subtest: detects inconsistencies, late push, missing emission and duplicate persistence
+ok 20 - detects inconsistencies, late push, missing emission and duplicate persistence
+  ---
+  duration_ms: 0.132
+  type: 'test'
+  ...
+# Subtest: nearest-rank percentiles
+ok 21 - nearest-rank percentiles
+  ---
+  duration_ms: 0.048708
+  type: 'test'
+  ...
+# Subtest: history recovery does not credit push and an ack does not imply delivery
+ok 22 - history recovery does not credit push and an ack does not imply delivery
+  ---
+  duration_ms: 0.084042
+  type: 'test'
+  ...
+# Subtest: wrong payload and duplicate position are rejected as integrity errors
+ok 23 - wrong payload and duplicate position are rejected as integrity errors
+  ---
+  duration_ms: 0.14375
+  type: 'test'
+  ...
+# Subtest: absolute waves do not wait for acknowledgements and retain all planned sends
+ok 24 - absolute waves do not wait for acknowledgements and retain all planned sends
+  ---
+  duration_ms: 0.500083
+  type: 'test'
+  ...
+# Subtest: R1 I1: PostgreSQL real isolado, migrações, cadastro e provisionamento
+    # Subtest: fresh, concurrent runners and reexecution preserve records and versions
+    ok 1 - fresh, concurrent runners and reexecution preserve records and versions
+      ---
+      duration_ms: 30.105375
+      type: 'test'
+      ...
+    # Subtest: upgrade existing schemas without registry preserves data
+    ok 2 - upgrade existing schemas without registry preserves data
+      ---
+      duration_ms: 18.445
+      type: 'test'
+      ...
+    # Subtest: unexpected incompatible users table is preserved and stops migration without recording success
+    ok 3 - unexpected incompatible users table is preserved and stops migration without recording success
+      ---
+      duration_ms: 16.699
+      type: 'test'
+      ...
+    # Subtest: failed SQL rolls back DDL and version; checksum drift/missing/out-of-order stop safely
+    ok 4 - failed SQL rolls back DDL and version; checksum drift/missing/out-of-order stop safely
+      ---
+      duration_ms: 16.585291
+      type: 'test'
+      ...
+    # Subtest: valid registration returns only public fields and salted Argon2id verifies unchanged password
+    ok 5 - valid registration returns only public fields and salted Argon2id verifies unchanged password
+      ---
+      duration_ms: 95.948375
+      type: 'test'
+      ...
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"VALIDATION_ERROR","requestId":"56fc5541-43b1-4856-8d98-2e3f0ecf14b4"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"VALIDATION_ERROR","requestId":"3c236175-6d75-4c8e-9e2c-615f7db4a006"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"VALIDATION_ERROR","requestId":"2492cc2a-ea73-44c9-b7ba-850e79f6ed58"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"VALIDATION_ERROR","requestId":"629ef561-0c85-4b99-9bba-d1d34a09e5f8"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"VALIDATION_ERROR","requestId":"74fe9c7f-782d-4c4a-8d6e-0e7f1e4b14db"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"VALIDATION_ERROR","requestId":"debaad35-8453-4750-b51f-f6e62c2cbcc7"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"VALIDATION_ERROR","requestId":"99c10a20-a333-40bc-afa2-7ca472d6df74"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"VALIDATION_ERROR","requestId":"91852b4a-f140-4eb5-8773-dc9d950c8f53"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"VALIDATION_ERROR","requestId":"ced39200-7dd2-4a6a-a40c-e09ddd027381"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"VALIDATION_ERROR","requestId":"952d78f6-83e3-47eb-aa30-bdfacbab5750"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"VALIDATION_ERROR","requestId":"489fa36b-6a43-401b-ad77-45f681e9e53d"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"VALIDATION_ERROR","requestId":"ef3e17c1-e2d3-4191-abbc-6084391400c4"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"VALIDATION_ERROR","requestId":"9c042c9d-390f-459a-a701-0dc5d49bb4a6"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"VALIDATION_ERROR","requestId":"612c3c66-09dd-444e-8f4c-803fd01b1d88"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"VALIDATION_ERROR","requestId":"c9ed8ffe-afbc-423d-80ca-89db9fb10800"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"VALIDATION_ERROR","requestId":"6743780a-9ef2-47d3-b84c-8f9135ca5a93"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"VALIDATION_ERROR","requestId":"1809847f-1145-44e2-b5b5-870ecc76dd33"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"VALIDATION_ERROR","requestId":"7129b5d1-95a5-4501-aca1-0c783f0df16d"}
+    # Subtest: validation rejects unknown fields, malformed/non-JSON/oversized bodies and boundaries; Unicode password preserved
+    ok 6 - validation rejects unknown fields, malformed/non-JSON/oversized bodies and boundaries; Unicode password preserved
+      ---
+      duration_ms: 63.937416
+      type: 'test'
+      ...
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"VALIDATION_ERROR","requestId":"75289c73-5e3f-4e11-b62a-6c8183b7b09d"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"VALIDATION_ERROR","requestId":"eb39c10d-6c44-4b46-b59c-a87928318f9b"}
+    # Subtest: transport rejects non-UTF8 charset and invalid UTF8 bytes; valid replacement character is preserved
+    ok 7 - transport rejects non-UTF8 charset and invalid UTF8 bytes; valid replacement character is preserved
+      ---
+      duration_ms: 32.582583
+      type: 'test'
+      ...
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"FORBIDDEN","requestId":"caa8a301-2d68-4abc-b276-e46dc792a91d"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"FORBIDDEN","requestId":"9fe8879e-b6bf-4895-b53e-e8e8c13467c3"}
+    # Subtest: disabled by default and explicitly disabled reject without inserting
+    ok 8 - disabled by default and explicitly disabled reject without inserting
+      ---
+      duration_ms: 4.622292
+      type: 'test'
+      ...
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"CONFLICT","requestId":"56d86097-ad50-47d3-9de4-a4d0be4e3c6f"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"CONFLICT","requestId":"dcad4af2-23b4-4573-83a8-bed44a9833e5"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"CONFLICT","requestId":"209a4fa7-efc6-4e3f-9dc0-c5357e39e9cc"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"CONFLICT","requestId":"2e54f970-43c5-471d-8cfb-f35ff1c1c66b"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"CONFLICT","requestId":"6c0789bc-a835-474d-81df-3642c19f7159"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"CONFLICT","requestId":"a4f8164c-a452-4210-b5d1-1496bafcd2f4"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"CONFLICT","requestId":"e6d69354-b461-40cd-bf21-4aa99e9b426c"}
+    # Subtest: concurrent duplicate registrations produce exactly one user, others conflict
+    ok 9 - concurrent duplicate registrations produce exactly one user, others conflict
+      ---
+      duration_ms: 53.099708
+      type: 'test'
+      ...
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"CONFLICT","requestId":"47065733-bb6d-46cb-b6a5-75788219fa51"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"CONFLICT","requestId":"f20b2f3b-1bcb-4a22-82b1-60e3e439cedc"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"FORBIDDEN","requestId":"ca35b35c-8af6-4e78-971b-d5c6193c7470"}
+    # Subtest: provision is repeatable, preserves existing credentials, respects disabled and validates whole file
+    ok 10 - provision is repeatable, preserves existing credentials, respects disabled and validates whole file
+      ---
+      duration_ms: 77.359583
+      type: 'test'
+      ...
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"login","code":"VALIDATION_ERROR","requestId":"5f0a9c54-c989-4ec2-bf70-31b7437f8c93"}
+# {"service":"auth","instance":"MacBook-Air-de-Pedro.local","operation":"register","code":"DEPENDENCY_UNAVAILABLE","requestId":"c9bc57fb-0dfa-45d1-9364-2d50ae82a117"}
+    # Subtest: health and login validation remain intact; unavailable DB gives sanitized structured 503
+    ok 11 - health and login validation remain intact; unavailable DB gives sanitized structured 503
+      ---
+      duration_ms: 18.6415
+      type: 'test'
+      ...
+    1..11
+ok 25 - R1 I1: PostgreSQL real isolado, migrações, cadastro e provisionamento
+  ---
+  duration_ms: 1492.42625
+  type: 'test'
+  ...
+# Subtest: HTTP cursor remains independent of higher event; pages merge without duplicates and use bigint order
+ok 26 - HTTP cursor remains independent of higher event; pages merge without duplicates and use bigint order
+  ---
+  duration_ms: 5.525333
+  type: 'test'
+  ...
+# Subtest: retry retains payload and a late error cannot regress a persisted attempt
+ok 27 - retry retains payload and a late error cannot regress a persisted attempt
+  ---
+  duration_ms: 1.860541
+  type: 'test'
+  ...
+# Subtest: old history cannot replace a new selection
+ok 28 - old history cannot replace a new selection
+  ---
+  duration_ms: 4.054083
+  type: 'test'
+  ...
+# Subtest: search exposes loading and empty, and obsolete creation cannot select or report error
+ok 29 - search exposes loading and empty, and obsolete creation cannot select or report error
+  ---
+  duration_ms: 0.348208
+  type: 'test'
+  ...
+# Subtest: dispose aborts ongoing list and name requests
+ok 30 - dispose aborts ongoing list and name requests
+  ---
+  duration_ms: 1.576
+  type: 'test'
+  ...
+# Subtest: list refresh starts from zero and finds a new UUID before the old cursor
+ok 31 - list refresh starts from zero and finds a new UUID before the old cursor
+  ---
+  duration_ms: 2.802709
+  type: 'test'
+  ...
+# Subtest: late search cannot overwrite a newer query
+ok 32 - late search cannot overwrite a newer query
+  ---
+  duration_ms: 0.159083
+  type: 'test'
+  ...
+# Subtest: most recent creation wins regardless of response order and ignores older errors
+ok 33 - most recent creation wins regardless of response order and ignores older errors
+  ---
+  duration_ms: 0.407834
+  type: 'test'
+  ...
+# Subtest: group validation, unique members, pending guard and explicit repeat
+ok 34 - group validation, unique members, pending guard and explicit repeat
+  ---
+  duration_ms: 0.372583
+  type: 'test'
+  ...
+# Subtest: mixed list includes new group before earlier cursor
+ok 35 - mixed list includes new group before earlier cursor
+  ---
+  duration_ms: 2.970708
+  type: 'test'
+  ...
+# Subtest: selection, cancellation and dispose discard obsolete group results
+ok 36 - selection, cancellation and dispose discard obsolete group results
+  ---
+  duration_ms: 0.228667
+  type: 'test'
+  ...
+# Subtest: directory paginates once, coalesces requests and refreshes for a new participant
+ok 37 - directory paginates once, coalesces requests and refreshes for a new participant
+  ---
+  duration_ms: 10.166375
+  type: 'test'
+  ...
+# Subtest: directory retries failures on a later sync and preserves names from search
+ok 38 - directory retries failures on a later sync and preserves names from search
+  ---
+  duration_ms: 2.702792
+  type: 'test'
+  ...
+# Subtest: new demand during directory scan is rechecked and disposed cache does not leak
+ok 39 - new demand during directory scan is rechecked and disposed cache does not leak
+  ---
+  duration_ms: 5.082
+  type: 'test'
+  ...
+# Subtest: polling and focus reuse known directory; dispose cleans interval and listeners
+ok 40 - polling and focus reuse known directory; dispose cleans interval and listeners
+  ---
+  duration_ms: 5.064625
+  type: 'test'
+  ...
+# Subtest: directory response after dispose cannot reach the next controller
+ok 41 - directory response after dispose cannot reach the next controller
+  ---
+  duration_ms: 2.866458
+  type: 'test'
+  ...
+# Subtest: failure on a later directory page retries on next sync without losing known names
+ok 42 - failure on a later directory page retries on next sync without losing known names
+  ---
+  duration_ms: 2.700333
+  type: 'test'
+  ...
+# Subtest: ack timeout, retry, late callbacks and dispose preserve persisted attempts
+ok 43 - ack timeout, retry, late callbacks and dispose preserve persisted attempts
+  ---
+  duration_ms: 1.548958
+  type: 'test'
+  ...
+1..43
+# tests 78
+# suites 0
+# pass 78
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44327.841334

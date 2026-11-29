@@ -1,0 +1,5 @@
+ Container scdr5i3review01-auth-1-1 Running 
+ Container scdr5i3review01-chat-1-1 Running 
+ Container scdr5i3review01-chat-2-1 Stopping 
+ Container scdr5i3review01-chat-2-1 Stopped 
+ Container scdr5i3review01-auth-2-1 Running 

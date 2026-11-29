@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "parameters": {
+    "groupsCount": 2,
+    "users": 10,
+    "waves": 2,
+    "interval": 1000,
+    "duration": 2000,
+    "drain": 1500,
+    "negative": false
+  },
+  "errors": [
+    "Unexpected token 'B', \"Bad Gateway\" is not valid JSON"
+  ]
+}

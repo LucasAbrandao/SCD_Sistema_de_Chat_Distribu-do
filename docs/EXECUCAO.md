@@ -1,5 +1,7 @@
 # Execução de código — R2 a R4
 
+**Autorização atual, 28/11/2026, concluída em 29/11/2026:** executar R5/testes de carga em subetapas com pares novos de chats Sol 6.1 médio e Terra 6.1 médio, sem subagentes. [Resultados e acompanhamento R5](TESTE_DE_CARGA.md). Essa autorização supera as restrições históricas abaixo que adiavam R5; R6 permanece pendente. Não houve commits, push, PR ou publicação nesta execução, pois não foram solicitados na conversa atual.
+
 Autorização de 26/11/2026: continuar R2, R3 e R4 em subetapas sequenciais. O usuário delimitou depois: não iniciar R5; testes de carga, relatório e apresentação serão planejados posteriormente. Não fazer novas perguntas; executar o código com as decisões já documentadas. Entrega informada para segunda-feira, 30/11/2026. Base inicial `be38772` (R1 I4), branch `codex/roadmap-entrega`. A tentativa anterior do R2 foi desfeita a pedido do usuário; suas implementações não compõem esta base.
 
 Cada subetapa tem dois chats novos e independentes: planejador/revisor GPT-6.1 Sol, esforço médio; executor GPT-6.1 Terra, esforço médio (Terra mais recente disponível). O seletor de velocidade não é exposto pela API de chats; modo rápido não pode ser confirmado por ela. O principal orquestra, confere os resultados e cria um commit local por subetapa aprovada. Sem push, PR ou publicação externa. Não reutilizar o par de uma subetapa na próxima.

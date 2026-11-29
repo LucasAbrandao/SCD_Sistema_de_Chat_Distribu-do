@@ -1,0 +1,4 @@
+early-error: idempotent, final wave closed, timeout/late flags OK
+timeout-error: idempotent, final wave closed, timeout/late flags OK
+timeout-success: idempotent, final wave closed, timeout/late flags OK
+delayed-success: idempotent, final wave closed, timeout/late flags OK

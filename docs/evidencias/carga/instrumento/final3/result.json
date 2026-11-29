@@ -1,0 +1,286 @@
+{
+  "schema": 1,
+  "parameters": {
+    "groupsCount": 2,
+    "users": 10,
+    "waves": 2,
+    "interval": 1000,
+    "duration": 2000,
+    "drain": 1500,
+    "negative": false
+  },
+  "errors": [],
+  "seed": "6f304df0a637d4a9",
+  "registrationFailures": 0,
+  "confirmedMissing": 0,
+  "windowStartUtc": "2026-11-29T02:10:07.941Z",
+  "windowEndUtc": "2026-11-29T02:10:09.941Z",
+  "loginAttempts": [
+    {
+      "user": 4,
+      "started": 109.053833,
+      "finished": 137.766292,
+      "status": 200,
+      "instance": "275de9cdd833"
+    },
+    {
+      "user": 0,
+      "started": 108.753667,
+      "finished": 138.682375,
+      "status": 200,
+      "instance": "275de9cdd833"
+    },
+    {
+      "user": 3,
+      "started": 109.022792,
+      "finished": 139.079833,
+      "status": 200,
+      "instance": "e83c3a2ace1b"
+    },
+    {
+      "user": 1,
+      "started": 108.929917,
+      "finished": 139.254083,
+      "status": 200,
+      "instance": "e83c3a2ace1b"
+    },
+    {
+      "user": 7,
+      "started": 109.138833,
+      "finished": 140.01,
+      "status": 200,
+      "instance": "e83c3a2ace1b"
+    },
+    {
+      "user": 5,
+      "started": 109.083792,
+      "finished": 142.373292,
+      "status": 200,
+      "instance": "275de9cdd833"
+    },
+    {
+      "user": 6,
+      "started": 109.111583,
+      "finished": 148.270208,
+      "status": 200,
+      "instance": "275de9cdd833"
+    },
+    {
+      "user": 2,
+      "started": 108.985083,
+      "finished": 148.729458,
+      "status": 200,
+      "instance": "275de9cdd833"
+    },
+    {
+      "user": 9,
+      "started": 109.190875,
+      "finished": 148.849375,
+      "status": 200,
+      "instance": "e83c3a2ace1b"
+    },
+    {
+      "user": 8,
+      "started": 109.1655,
+      "finished": 149.494042,
+      "status": 200,
+      "instance": "e83c3a2ace1b"
+    }
+  ],
+  "loginLatency": {
+    "n": 10,
+    "p50": 30.861875000000012,
+    "p95": 40.32520800000002,
+    "p99": 40.32520800000002
+  },
+  "authInstances": {
+    "275de9cdd833": 5,
+    "e83c3a2ace1b": 5
+  },
+  "scheduleDelay": {
+    "n": 20,
+    "p50": 0.3553329999995185,
+    "p95": 3.7831249999981083,
+    "p99": 4.03045800000109
+  },
+  "push": {
+    "planned": 20,
+    "emitted": 20,
+    "ackOk": 20,
+    "ackTimeout": 0,
+    "lateAck": 0,
+    "errors": {},
+    "persisted": 0,
+    "expectedPairs": 100,
+    "ackWithinWindow": 20,
+    "pushWithinWindow": 100,
+    "expectedRecipientPairs": 80,
+    "expectedEchoes": 20,
+    "expectedPersistedPairs": 0,
+    "observedPairs": 100,
+    "observedRecipients": 80,
+    "observedEchoes": 20,
+    "missing": 0,
+    "missingPersisted": 0,
+    "onTime": 100,
+    "late": 0,
+    "rawEvents": 100,
+    "duplicates": 0,
+    "unknown": 0,
+    "unauthorized": 0,
+    "inconsistent": 0,
+    "historyDuplicates": 0,
+    "ackLatency": {
+      "n": 20,
+      "p50": 11.907333999999537,
+      "p95": 27.49120799999946,
+      "p99": 28.05395800000042
+    },
+    "deliveryLatency": {
+      "n": 80,
+      "p50": 11.933833999999479,
+      "p95": 27.5570000000007,
+      "p99": 28.19250000000102
+    },
+    "echoLatency": {
+      "n": 20,
+      "p50": 11.89195899999686,
+      "p95": 27.48162500000035,
+      "p99": 27.994332999998733
+    },
+    "lateDeliveryLatency": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    }
+  },
+  "audited": {
+    "planned": 20,
+    "emitted": 20,
+    "ackOk": 20,
+    "ackTimeout": 0,
+    "lateAck": 0,
+    "errors": {},
+    "persisted": 20,
+    "expectedPairs": 100,
+    "ackWithinWindow": 20,
+    "pushWithinWindow": 100,
+    "expectedRecipientPairs": 80,
+    "expectedEchoes": 20,
+    "expectedPersistedPairs": 100,
+    "observedPairs": 100,
+    "observedRecipients": 80,
+    "observedEchoes": 20,
+    "missing": 0,
+    "missingPersisted": 0,
+    "onTime": 100,
+    "late": 0,
+    "rawEvents": 100,
+    "duplicates": 0,
+    "unknown": 0,
+    "unauthorized": 0,
+    "inconsistent": 0,
+    "historyDuplicates": 0,
+    "ackLatency": {
+      "n": 20,
+      "p50": 11.907333999999537,
+      "p95": 27.49120799999946,
+      "p99": 28.05395800000042
+    },
+    "deliveryLatency": {
+      "n": 80,
+      "p50": 11.933833999999479,
+      "p95": 27.5570000000007,
+      "p99": 28.19250000000102
+    },
+    "echoLatency": {
+      "n": 20,
+      "p50": 11.89195899999686,
+      "p95": 27.48162500000035,
+      "p99": 27.994332999998733
+    },
+    "lateDeliveryLatency": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    }
+  },
+  "diagnostics": [
+    {
+      "elapsed": 28540.060542,
+      "instances": [
+        {
+          "instance": "2d8f94fc036d",
+          "current": 10,
+          "accepted": 10
+        }
+      ]
+    },
+    {
+      "elapsed": 29544.338833,
+      "instances": [
+        {
+          "instance": "2d8f94fc036d",
+          "current": 10,
+          "accepted": 10
+        }
+      ]
+    },
+    {
+      "elapsed": 30546.607417,
+      "instances": [
+        {
+          "instance": "2d8f94fc036d",
+          "current": 10,
+          "accepted": 10
+        }
+      ]
+    },
+    {
+      "elapsed": 31547.337917,
+      "instances": [
+        {
+          "instance": "2d8f94fc036d",
+          "current": 10,
+          "accepted": 10
+        }
+      ]
+    }
+  ],
+  "generatorResources": [
+    {
+      "elapsed": 29542.633958,
+      "rssBytes": 80347136,
+      "cpu": {
+        "user": 254183,
+        "system": 41183
+      }
+    },
+    {
+      "elapsed": 30542.896583,
+      "rssBytes": 80592896,
+      "cpu": {
+        "user": 259322,
+        "system": 42424
+      }
+    },
+    {
+      "elapsed": 31543.495458,
+      "rssBytes": 75137024,
+      "cpu": {
+        "user": 266051,
+        "system": 43891
+      }
+    }
+  ],
+  "eventLoopDelayMs": {
+    "max": 24.182783,
+    "p95": 21.086207
+  },
+  "disconnects": [],
+  "offeredPerSecond": 10,
+  "ackPerSecondDuringWindow": 10,
+  "pushPairsPerSecondDuringWindow": 50
+}

@@ -1,0 +1,4 @@
+
+> scd-chat@0.1.0 load:r5
+> bash scripts/r5-run.sh
+

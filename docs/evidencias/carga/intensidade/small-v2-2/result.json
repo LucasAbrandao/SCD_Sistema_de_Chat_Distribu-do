@@ -1,0 +1,1336 @@
+{
+  "schema": 1,
+  "parameters": {
+    "groupsCount": 2,
+    "users": 10,
+    "waves": 2,
+    "interval": 1000,
+    "duration": 2000,
+    "drain": 15000,
+    "negative": false,
+    "abortControl": false
+  },
+  "expectedMessages": 20,
+  "expectedRecipientPairs": 80,
+  "expectedEchoes": 20,
+  "errors": [],
+  "seed": "5235493200000001",
+  "registrationFailures": 0,
+  "windowStartUtc": "2026-11-29T02:58:15.824Z",
+  "windowEndUtc": "2026-11-29T02:58:17.824Z",
+  "windowStartMonotonicMs": 28524.525125,
+  "emissionEndMonotonicMs": 30524.731458,
+  "emissionEndUtc": "2026-11-29T02:58:17.825Z",
+  "push": {
+    "planned": 20,
+    "emitted": 20,
+    "ackOk": 20,
+    "ackTimeout": 0,
+    "lateAck": 0,
+    "errors": {},
+    "persisted": 0,
+    "expectedPairs": 100,
+    "emittedWithinWindow": 20,
+    "ackWithinWindow": 20,
+    "pushWithinWindow": 100,
+    "expectedRecipientPairs": 80,
+    "expectedEchoes": 20,
+    "expectedPersistedPairs": 0,
+    "observedPairs": 100,
+    "observedRecipients": 80,
+    "observedEchoes": 20,
+    "missing": 0,
+    "missingPersisted": 0,
+    "onTime": 100,
+    "late": 0,
+    "rawEvents": 100,
+    "duplicates": 0,
+    "unknown": 0,
+    "unauthorized": 0,
+    "inconsistent": 0,
+    "historyDuplicates": 0,
+    "ackLatency": {
+      "n": 20,
+      "p50": 19.824916999998095,
+      "p95": 24.636916999999812,
+      "p99": 26.37750000000233
+    },
+    "deliveryLatency": {
+      "n": 80,
+      "p50": 19.949458000002778,
+      "p95": 25.01995900000111,
+      "p99": 26.523333000001003
+    },
+    "echoLatency": {
+      "n": 20,
+      "p50": 19.677207999997336,
+      "p95": 24.585084000002098,
+      "p99": 26.289333000000624
+    },
+    "lateDeliveryLatency": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    }
+  },
+  "pushFreezeMonotonicMs": 45526.318,
+  "pushFreezeUtc": "2026-11-29T02:58:32.826Z",
+  "inFlightAtClose": 0,
+  "maxInFlight": 10,
+  "eventLoopDelayMs": {
+    "max": 24.657919,
+    "p95": 21.086207
+  },
+  "audit": {
+    "status": "complete"
+  },
+  "confirmedMissing": 0,
+  "loginAttempts": [
+    {
+      "user": 4,
+      "started": 114.611333,
+      "finished": 139.819667,
+      "status": 200,
+      "instance": "b4e6539ac840"
+    },
+    {
+      "user": 5,
+      "started": 114.642958,
+      "finished": 140.849375,
+      "status": 200,
+      "instance": "cbd83912b50e"
+    },
+    {
+      "user": 0,
+      "started": 114.29875,
+      "finished": 141.258833,
+      "status": 200,
+      "instance": "cbd83912b50e"
+    },
+    {
+      "user": 3,
+      "started": 114.574875,
+      "finished": 141.541333,
+      "status": 200,
+      "instance": "cbd83912b50e"
+    },
+    {
+      "user": 8,
+      "started": 114.734208,
+      "finished": 141.807542,
+      "status": 200,
+      "instance": "b4e6539ac840"
+    },
+    {
+      "user": 2,
+      "started": 114.533875,
+      "finished": 146.105167,
+      "status": 200,
+      "instance": "cbd83912b50e"
+    },
+    {
+      "user": 1,
+      "started": 114.476708,
+      "finished": 148.678042,
+      "status": 200,
+      "instance": "b4e6539ac840"
+    },
+    {
+      "user": 6,
+      "started": 114.673583,
+      "finished": 148.791208,
+      "status": 200,
+      "instance": "b4e6539ac840"
+    },
+    {
+      "user": 9,
+      "started": 114.761833,
+      "finished": 156.7385,
+      "status": 200,
+      "instance": "cbd83912b50e"
+    },
+    {
+      "user": 7,
+      "started": 114.703,
+      "finished": 157.052042,
+      "status": 200,
+      "instance": "b4e6539ac840"
+    }
+  ],
+  "loginLatency": {
+    "n": 10,
+    "p50": 27.067250000000016,
+    "p95": 42.343542,
+    "p99": 42.343542
+  },
+  "authInstances": {
+    "b4e6539ac840": 5,
+    "cbd83912b50e": 5
+  },
+  "scheduleDelay": {
+    "n": 20,
+    "p50": 2.999667000000045,
+    "p95": 3.367207999999664,
+    "p99": 3.591667000000598
+  },
+  "audited": {
+    "planned": 20,
+    "emitted": 20,
+    "ackOk": 20,
+    "ackTimeout": 0,
+    "lateAck": 0,
+    "errors": {},
+    "persisted": 20,
+    "expectedPairs": 100,
+    "emittedWithinWindow": 20,
+    "ackWithinWindow": 20,
+    "pushWithinWindow": 100,
+    "expectedRecipientPairs": 80,
+    "expectedEchoes": 20,
+    "expectedPersistedPairs": 100,
+    "observedPairs": 100,
+    "observedRecipients": 80,
+    "observedEchoes": 20,
+    "missing": 0,
+    "missingPersisted": 0,
+    "onTime": 100,
+    "late": 0,
+    "rawEvents": 100,
+    "duplicates": 0,
+    "unknown": 0,
+    "unauthorized": 0,
+    "inconsistent": 0,
+    "historyDuplicates": 0,
+    "ackLatency": {
+      "n": 20,
+      "p50": 19.824916999998095,
+      "p95": 24.636916999999812,
+      "p99": 26.37750000000233
+    },
+    "deliveryLatency": {
+      "n": 80,
+      "p50": 19.949458000002778,
+      "p95": 25.01995900000111,
+      "p99": 26.523333000001003
+    },
+    "echoLatency": {
+      "n": 20,
+      "p50": 19.677207999997336,
+      "p95": 24.585084000002098,
+      "p99": 26.289333000000624
+    },
+    "lateDeliveryLatency": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    }
+  },
+  "diagnostics": [
+    {
+      "elapsed": 28524.449667,
+      "instances": [
+        {
+          "instance": "7d1082d11e06",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a0c0411469f7",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    },
+    {
+      "elapsed": 29534.878458,
+      "instances": [
+        {
+          "instance": "7d1082d11e06",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a0c0411469f7",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    },
+    {
+      "elapsed": 30532.897292,
+      "instances": [
+        {
+          "instance": "7d1082d11e06",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a0c0411469f7",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    },
+    {
+      "elapsed": 31535.838208,
+      "instances": [
+        {
+          "instance": "7d1082d11e06",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a0c0411469f7",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    },
+    {
+      "elapsed": 32536.037,
+      "instances": [
+        {
+          "instance": "7d1082d11e06",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a0c0411469f7",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    },
+    {
+      "elapsed": 33536.058875,
+      "instances": [
+        {
+          "instance": "7d1082d11e06",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a0c0411469f7",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    },
+    {
+      "elapsed": 34535.697583,
+      "instances": [
+        {
+          "instance": "7d1082d11e06",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a0c0411469f7",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    },
+    {
+      "elapsed": 35534.588375,
+      "instances": [
+        {
+          "instance": "7d1082d11e06",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a0c0411469f7",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    },
+    {
+      "elapsed": 36540.164458,
+      "instances": [
+        {
+          "instance": "7d1082d11e06",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a0c0411469f7",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    },
+    {
+      "elapsed": 37536.398333,
+      "instances": [
+        {
+          "instance": "7d1082d11e06",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a0c0411469f7",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    },
+    {
+      "elapsed": 38539.16375,
+      "instances": [
+        {
+          "instance": "7d1082d11e06",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a0c0411469f7",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    },
+    {
+      "elapsed": 39541.306542,
+      "instances": [
+        {
+          "instance": "7d1082d11e06",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a0c0411469f7",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    },
+    {
+      "elapsed": 40539.53475,
+      "instances": [
+        {
+          "instance": "7d1082d11e06",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a0c0411469f7",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    },
+    {
+      "elapsed": 41542.234542,
+      "instances": [
+        {
+          "instance": "7d1082d11e06",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a0c0411469f7",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    },
+    {
+      "elapsed": 42540.835875,
+      "instances": [
+        {
+          "instance": "7d1082d11e06",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a0c0411469f7",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    },
+    {
+      "elapsed": 43542.087917,
+      "instances": [
+        {
+          "instance": "7d1082d11e06",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a0c0411469f7",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    },
+    {
+      "elapsed": 44540.385875,
+      "instances": [
+        {
+          "instance": "7d1082d11e06",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a0c0411469f7",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    }
+  ],
+  "generatorResources": [
+    {
+      "elapsed": 29530.13675,
+      "rssBytes": 83558400,
+      "cpu": {
+        "user": 227558,
+        "system": 39236
+      }
+    },
+    {
+      "elapsed": 30529.427417,
+      "rssBytes": 83640320,
+      "cpu": {
+        "user": 237775,
+        "system": 41051
+      }
+    },
+    {
+      "elapsed": 31530.922458,
+      "rssBytes": 83656704,
+      "cpu": {
+        "user": 243163,
+        "system": 42549
+      }
+    },
+    {
+      "elapsed": 32530.769583,
+      "rssBytes": 83673088,
+      "cpu": {
+        "user": 248242,
+        "system": 44060
+      }
+    },
+    {
+      "elapsed": 33531.904625,
+      "rssBytes": 83722240,
+      "cpu": {
+        "user": 253182,
+        "system": 45497
+      }
+    },
+    {
+      "elapsed": 34533.175375,
+      "rssBytes": 83755008,
+      "cpu": {
+        "user": 257591,
+        "system": 47026
+      }
+    },
+    {
+      "elapsed": 35532.202625,
+      "rssBytes": 83836928,
+      "cpu": {
+        "user": 261711,
+        "system": 48137
+      }
+    },
+    {
+      "elapsed": 36534.453542,
+      "rssBytes": 84017152,
+      "cpu": {
+        "user": 266365,
+        "system": 49651
+      }
+    },
+    {
+      "elapsed": 37534.533917,
+      "rssBytes": 84033536,
+      "cpu": {
+        "user": 270272,
+        "system": 50708
+      }
+    },
+    {
+      "elapsed": 38534.316,
+      "rssBytes": 84033536,
+      "cpu": {
+        "user": 273098,
+        "system": 51932
+      }
+    },
+    {
+      "elapsed": 39535.569583,
+      "rssBytes": 84115456,
+      "cpu": {
+        "user": 277832,
+        "system": 53493
+      }
+    },
+    {
+      "elapsed": 40535.993792,
+      "rssBytes": 84131840,
+      "cpu": {
+        "user": 282832,
+        "system": 54945
+      }
+    },
+    {
+      "elapsed": 41537.293042,
+      "rssBytes": 84131840,
+      "cpu": {
+        "user": 286333,
+        "system": 56283
+      }
+    },
+    {
+      "elapsed": 42537.648292,
+      "rssBytes": 84131840,
+      "cpu": {
+        "user": 291373,
+        "system": 57480
+      }
+    },
+    {
+      "elapsed": 43537.430083,
+      "rssBytes": 84279296,
+      "cpu": {
+        "user": 295505,
+        "system": 58948
+      }
+    },
+    {
+      "elapsed": 44538.252792,
+      "rssBytes": 84279296,
+      "cpu": {
+        "user": 300150,
+        "system": 60174
+      }
+    }
+  ],
+  "disconnects": [],
+  "offeredPerSecond": 10,
+  "ackPerSecondDuringWindow": 10,
+  "pushPairsPerSecondDuringWindow": 50,
+  "attempts": [
+    {
+      "attempt": "a0-0",
+      "message": "m0-0",
+      "user": 0,
+      "group": 0,
+      "wave": 0,
+      "sent": 28527.17475,
+      "ackMs": 21.23425000000134,
+      "timeout": false,
+      "lateAck": false,
+      "error": null,
+      "persisted": true,
+      "events": [
+        {
+          "user": 3,
+          "latencyMs": 21.054375000003347
+        },
+        {
+          "user": 0,
+          "latencyMs": 21.21820800000205
+        },
+        {
+          "user": 4,
+          "latencyMs": 21.36408300000039
+        },
+        {
+          "user": 1,
+          "latencyMs": 21.408792000001995
+        },
+        {
+          "user": 2,
+          "latencyMs": 21.44354200000089
+        }
+      ]
+    },
+    {
+      "attempt": "a0-1",
+      "message": "m0-1",
+      "user": 1,
+      "group": 0,
+      "wave": 0,
+      "sent": 28527.571208,
+      "ackMs": 16.212916999997105,
+      "timeout": false,
+      "lateAck": false,
+      "error": null,
+      "persisted": true,
+      "events": [
+        {
+          "user": 4,
+          "latencyMs": 15.83245899999747
+        },
+        {
+          "user": 1,
+          "latencyMs": 16.075583999998344
+        },
+        {
+          "user": 2,
+          "latencyMs": 16.284499999997934
+        },
+        {
+          "user": 3,
+          "latencyMs": 17.222416999997222
+        },
+        {
+          "user": 0,
+          "latencyMs": 17.264541999997164
+        }
+      ]
+    },
+    {
+      "attempt": "a0-2",
+      "message": "m0-2",
+      "user": 2,
+      "group": 0,
+      "wave": 0,
+      "sent": 28527.644917,
+      "ackMs": 22.235415999999532,
+      "timeout": false,
+      "lateAck": false,
+      "error": null,
+      "persisted": true,
+      "events": [
+        {
+          "user": 2,
+          "latencyMs": 21.933499999999185
+        },
+        {
+          "user": 1,
+          "latencyMs": 21.97008300000016
+        },
+        {
+          "user": 4,
+          "latencyMs": 22.000707999999577
+        },
+        {
+          "user": 3,
+          "latencyMs": 22.367165999999997
+        },
+        {
+          "user": 0,
+          "latencyMs": 22.401499999999942
+        }
+      ]
+    },
+    {
+      "attempt": "a0-3",
+      "message": "m0-3",
+      "user": 3,
+      "group": 0,
+      "wave": 0,
+      "sent": 28527.695583,
+      "ackMs": 18.28387500000099,
+      "timeout": false,
+      "lateAck": false,
+      "error": null,
+      "persisted": true,
+      "events": [
+        {
+          "user": 3,
+          "latencyMs": 18.04833399999916
+        },
+        {
+          "user": 0,
+          "latencyMs": 18.087542000001122
+        },
+        {
+          "user": 1,
+          "latencyMs": 18.74383400000079
+        },
+        {
+          "user": 2,
+          "latencyMs": 18.77691699999923
+        },
+        {
+          "user": 4,
+          "latencyMs": 18.87816699999894
+        }
+      ]
+    },
+    {
+      "attempt": "a0-4",
+      "message": "m0-4",
+      "user": 4,
+      "group": 0,
+      "wave": 0,
+      "sent": 28527.742625,
+      "ackMs": 23.454792000000452,
+      "timeout": false,
+      "lateAck": false,
+      "error": null,
+      "persisted": true,
+      "events": [
+        {
+          "user": 4,
+          "latencyMs": 23.40479200000118
+        },
+        {
+          "user": 1,
+          "latencyMs": 23.485082999999577
+        },
+        {
+          "user": 2,
+          "latencyMs": 23.51375000000189
+        },
+        {
+          "user": 3,
+          "latencyMs": 23.875707999999577
+        },
+        {
+          "user": 0,
+          "latencyMs": 23.914333000000624
+        }
+      ]
+    },
+    {
+      "attempt": "a0-5",
+      "message": "m0-5",
+      "user": 5,
+      "group": 1,
+      "wave": 0,
+      "sent": 28527.781875,
+      "ackMs": 22.03637499999968,
+      "timeout": false,
+      "lateAck": false,
+      "error": null,
+      "persisted": true,
+      "events": [
+        {
+          "user": 5,
+          "latencyMs": 21.95604199999798
+        },
+        {
+          "user": 7,
+          "latencyMs": 21.993999999998778
+        },
+        {
+          "user": 6,
+          "latencyMs": 22.066666999999143
+        },
+        {
+          "user": 8,
+          "latencyMs": 22.297458000000915
+        },
+        {
+          "user": 9,
+          "latencyMs": 22.33104199999798
+        }
+      ]
+    },
+    {
+      "attempt": "a0-6",
+      "message": "m0-6",
+      "user": 6,
+      "group": 1,
+      "wave": 0,
+      "sent": 28527.822167,
+      "ackMs": 20.093166000002384,
+      "timeout": false,
+      "lateAck": false,
+      "error": null,
+      "persisted": true,
+      "events": [
+        {
+          "user": 6,
+          "latencyMs": 19.867708000001585
+        },
+        {
+          "user": 7,
+          "latencyMs": 19.919083000000683
+        },
+        {
+          "user": 5,
+          "latencyMs": 19.949458000002778
+        },
+        {
+          "user": 8,
+          "latencyMs": 20.460791000001336
+        },
+        {
+          "user": 9,
+          "latencyMs": 20.52100000000064
+        }
+      ]
+    },
+    {
+      "attempt": "a0-7",
+      "message": "m0-7",
+      "user": 7,
+      "group": 1,
+      "wave": 0,
+      "sent": 28527.860167,
+      "ackMs": 26.37750000000233,
+      "timeout": false,
+      "lateAck": false,
+      "error": null,
+      "persisted": true,
+      "events": [
+        {
+          "user": 6,
+          "latencyMs": 26.207875000000058
+        },
+        {
+          "user": 5,
+          "latencyMs": 26.247125000001688
+        },
+        {
+          "user": 7,
+          "latencyMs": 26.289333000000624
+        },
+        {
+          "user": 8,
+          "latencyMs": 26.494541000000027
+        },
+        {
+          "user": 9,
+          "latencyMs": 26.523333000001003
+        }
+      ]
+    },
+    {
+      "attempt": "a0-8",
+      "message": "m0-8",
+      "user": 8,
+      "group": 1,
+      "wave": 0,
+      "sent": 28527.893792,
+      "ackMs": 23.5212500000016,
+      "timeout": false,
+      "lateAck": false,
+      "error": null,
+      "persisted": true,
+      "events": [
+        {
+          "user": 8,
+          "latencyMs": 23.39050000000134
+        },
+        {
+          "user": 9,
+          "latencyMs": 23.444125000001804
+        },
+        {
+          "user": 6,
+          "latencyMs": 23.79933300000266
+        },
+        {
+          "user": 7,
+          "latencyMs": 23.829375000001164
+        },
+        {
+          "user": 5,
+          "latencyMs": 23.861625000001368
+        }
+      ]
+    },
+    {
+      "attempt": "a0-9",
+      "message": "m0-9",
+      "user": 9,
+      "group": 1,
+      "wave": 0,
+      "sent": 28528.121333,
+      "ackMs": 24.636916999999812,
+      "timeout": false,
+      "lateAck": false,
+      "error": null,
+      "persisted": true,
+      "events": [
+        {
+          "user": 9,
+          "latencyMs": 24.585084000002098
+        },
+        {
+          "user": 8,
+          "latencyMs": 24.754166999999143
+        },
+        {
+          "user": 5,
+          "latencyMs": 24.943500000001222
+        },
+        {
+          "user": 7,
+          "latencyMs": 24.990208999999595
+        },
+        {
+          "user": 6,
+          "latencyMs": 25.01995900000111
+        }
+      ]
+    },
+    {
+      "attempt": "a1-0",
+      "message": "m1-0",
+      "user": 0,
+      "group": 0,
+      "wave": 1,
+      "sent": 29525.758917,
+      "ackMs": 22.84900000000198,
+      "timeout": false,
+      "lateAck": false,
+      "error": null,
+      "persisted": true,
+      "events": [
+        {
+          "user": 0,
+          "latencyMs": 22.834125000001222
+        },
+        {
+          "user": 3,
+          "latencyMs": 22.88629100000253
+        },
+        {
+          "user": 4,
+          "latencyMs": 23.32574999999997
+        },
+        {
+          "user": 2,
+          "latencyMs": 23.36054100000183
+        },
+        {
+          "user": 1,
+          "latencyMs": 23.561083000000508
+        }
+      ]
+    },
+    {
+      "attempt": "a1-1",
+      "message": "m1-1",
+      "user": 1,
+      "group": 0,
+      "wave": 1,
+      "sent": 29526.527167,
+      "ackMs": 11.548541000000114,
+      "timeout": false,
+      "lateAck": false,
+      "error": null,
+      "persisted": true,
+      "events": [
+        {
+          "user": 4,
+          "latencyMs": 11.479458000001614
+        },
+        {
+          "user": 1,
+          "latencyMs": 11.537499999998545
+        },
+        {
+          "user": 2,
+          "latencyMs": 11.59191600000122
+        },
+        {
+          "user": 3,
+          "latencyMs": 11.961166000000958
+        },
+        {
+          "user": 0,
+          "latencyMs": 11.99712499999805
+        }
+      ]
+    },
+    {
+      "attempt": "a1-2",
+      "message": "m1-2",
+      "user": 2,
+      "group": 0,
+      "wave": 1,
+      "sent": 29526.701083,
+      "ackMs": 14.332792000001064,
+      "timeout": false,
+      "lateAck": false,
+      "error": null,
+      "persisted": true,
+      "events": [
+        {
+          "user": 4,
+          "latencyMs": 14.129916999998386
+        },
+        {
+          "user": 2,
+          "latencyMs": 14.317666999999346
+        },
+        {
+          "user": 1,
+          "latencyMs": 14.432499999998981
+        },
+        {
+          "user": 0,
+          "latencyMs": 15.141584000000876
+        },
+        {
+          "user": 3,
+          "latencyMs": 15.196667000000161
+        }
+      ]
+    },
+    {
+      "attempt": "a1-3",
+      "message": "m1-3",
+      "user": 3,
+      "group": 0,
+      "wave": 1,
+      "sent": 29526.892542,
+      "ackMs": 17.560040999997,
+      "timeout": false,
+      "lateAck": false,
+      "error": null,
+      "persisted": true,
+      "events": [
+        {
+          "user": 3,
+          "latencyMs": 17.294874999999593
+        },
+        {
+          "user": 0,
+          "latencyMs": 17.348249999999098
+        },
+        {
+          "user": 2,
+          "latencyMs": 17.9653330000001
+        },
+        {
+          "user": 1,
+          "latencyMs": 18.000499999998283
+        },
+        {
+          "user": 4,
+          "latencyMs": 18.033207999997103
+        }
+      ]
+    },
+    {
+      "attempt": "a1-4",
+      "message": "m1-4",
+      "user": 4,
+      "group": 0,
+      "wave": 1,
+      "sent": 29527.088875,
+      "ackMs": 19.824916999998095,
+      "timeout": false,
+      "lateAck": false,
+      "error": null,
+      "persisted": true,
+      "events": [
+        {
+          "user": 4,
+          "latencyMs": 19.677207999997336
+        },
+        {
+          "user": 2,
+          "latencyMs": 19.707624999999098
+        },
+        {
+          "user": 1,
+          "latencyMs": 19.737374999996973
+        },
+        {
+          "user": 3,
+          "latencyMs": 20.2220419999976
+        },
+        {
+          "user": 0,
+          "latencyMs": 20.265666999999667
+        }
+      ]
+    },
+    {
+      "attempt": "a1-5",
+      "message": "m1-5",
+      "user": 5,
+      "group": 1,
+      "wave": 1,
+      "sent": 29527.232875,
+      "ackMs": 10.727917000000161,
+      "timeout": false,
+      "lateAck": false,
+      "error": null,
+      "persisted": true,
+      "events": [
+        {
+          "user": 6,
+          "latencyMs": 10.524666999997862
+        },
+        {
+          "user": 5,
+          "latencyMs": 10.620041999998648
+        },
+        {
+          "user": 7,
+          "latencyMs": 10.6717499999977
+        },
+        {
+          "user": 9,
+          "latencyMs": 11.151999999998225
+        },
+        {
+          "user": 8,
+          "latencyMs": 11.20433299999786
+        }
+      ]
+    },
+    {
+      "attempt": "a1-6",
+      "message": "m1-6",
+      "user": 6,
+      "group": 1,
+      "wave": 1,
+      "sent": 29527.343958,
+      "ackMs": 13.425541999997222,
+      "timeout": false,
+      "lateAck": false,
+      "error": null,
+      "persisted": true,
+      "events": [
+        {
+          "user": 6,
+          "latencyMs": 12.547749999997905
+        },
+        {
+          "user": 7,
+          "latencyMs": 12.649249999998574
+        },
+        {
+          "user": 5,
+          "latencyMs": 12.694499999997788
+        },
+        {
+          "user": 9,
+          "latencyMs": 14.071208999997907
+        },
+        {
+          "user": 8,
+          "latencyMs": 14.118249999999534
+        }
+      ]
+    },
+    {
+      "attempt": "a1-7",
+      "message": "m1-7",
+      "user": 7,
+      "group": 1,
+      "wave": 1,
+      "sent": 29527.438875,
+      "ackMs": 16.41358300000138,
+      "timeout": false,
+      "lateAck": false,
+      "error": null,
+      "persisted": true,
+      "events": [
+        {
+          "user": 6,
+          "latencyMs": 16.302082999998674
+        },
+        {
+          "user": 7,
+          "latencyMs": 16.394875000001775
+        },
+        {
+          "user": 5,
+          "latencyMs": 16.453166999999667
+        },
+        {
+          "user": 8,
+          "latencyMs": 17.063916999999492
+        },
+        {
+          "user": 9,
+          "latencyMs": 17.099624999998923
+        }
+      ]
+    },
+    {
+      "attempt": "a1-8",
+      "message": "m1-8",
+      "user": 8,
+      "group": 1,
+      "wave": 1,
+      "sent": 29527.535333,
+      "ackMs": 21.38141700000051,
+      "timeout": false,
+      "lateAck": false,
+      "error": null,
+      "persisted": true,
+      "events": [
+        {
+          "user": 9,
+          "latencyMs": 21.278291999999055
+        },
+        {
+          "user": 8,
+          "latencyMs": 21.31566699999894
+        },
+        {
+          "user": 6,
+          "latencyMs": 21.748959000000468
+        },
+        {
+          "user": 5,
+          "latencyMs": 21.81366699999853
+        },
+        {
+          "user": 7,
+          "latencyMs": 21.83837499999936
+        }
+      ]
+    },
+    {
+      "attempt": "a1-9",
+      "message": "m1-9",
+      "user": 9,
+      "group": 1,
+      "wave": 1,
+      "sent": 29527.656833,
+      "ackMs": 18.645583999998053,
+      "timeout": false,
+      "lateAck": false,
+      "error": null,
+      "persisted": true,
+      "events": [
+        {
+          "user": 8,
+          "latencyMs": 18.54095899999811
+        },
+        {
+          "user": 9,
+          "latencyMs": 18.6284169999999
+        },
+        {
+          "user": 6,
+          "latencyMs": 18.970249999998487
+        },
+        {
+          "user": 7,
+          "latencyMs": 19.03254200000083
+        },
+        {
+          "user": 5,
+          "latencyMs": 19.07224999999744
+        }
+      ]
+    }
+  ],
+  "abort": null,
+  "closedWaves": [
+    {
+      "wave": 0,
+      "emitted": 10,
+      "failures": 0
+    },
+    {
+      "wave": 1,
+      "emitted": 10,
+      "failures": 0
+    }
+  ]
+}

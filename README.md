@@ -1,12 +1,12 @@
 # Sistema de chat distribuído
 
-Fase 1 de usuários/autenticação implementada: persistência, cadastro, login/JWT, consultas protegidas e interface responsiva. Chat autentica HTTP e Socket.IO. R2 acrescenta conversas privadas, envio e interface com sincronização de histórico; grupos têm backend e interface de criação e mensagens. Consulte [arquitetura](docs/ARQUITETURA.md), [contratos](docs/CONTRATOS.md) e [progresso](docs/PROGRESSO.md).
+Fase 1 de usuários/autenticação implementada: persistência, cadastro, login/JWT, consultas protegidas e interface responsiva. Chat autentica HTTP e Socket.IO. R2 acrescenta conversas privadas, envio e interface com sincronização de histórico; grupos têm backend e interface de criação e mensagens. Consulte [arquitetura](docs/ARQUITETURA.md), [contratos](docs/CONTRATOS.md), [progresso](docs/PROGRESSO.md) e [medições de carga](docs/evidencias/carga/intensidade/RESULTADOS.md).
 
 ## Requisitos
 
 Git, Node.js 22.19.0 (npm 10.9.3 na revisão Q4) e Docker Engine com Compose v2.20+ ou Docker Desktop com containers Linux. Reserve a porta local 8080 e acesso ao npm/Docker Hub. No Windows, execute Docker Desktop ou use Docker Engine no WSL2. Não é necessário instalar PostgreSQL, Redis ou Traefik no host.
 
-Para uma verificação agregada em instalação nova, execute `npm ci` e `npm run verify:local`. Ela reúne formatação, lint, tipos, build, guardrails e 66 testes Node: backend com PostgreSQL/Redis isolados, diagnósticos, prazo e controlador web. Exige Docker CLI e daemon acessível, além de acesso ao npm e ao Docker Hub para instalação e primeiras imagens; não inicia a stack Compose nem usa a porta 8080. `npm run test:local` executa as sete suítes após um build prévio. O agregado não substitui integrações Compose, navegador ou R4 e não mede carga.
+Para uma verificação agregada em instalação nova, execute `npm ci` e `npm run verify:local`. Ela reúne formatação, lint, tipos, build, guardrails e testes Node: backend com PostgreSQL/Redis isolados, diagnósticos, prazo e controlador web. Exige Docker CLI e daemon acessível, além de acesso ao npm e ao Docker Hub para instalação e primeiras imagens; não inicia a stack Compose nem usa a porta 8080. `npm run test:local` executa as suítes locais após um build prévio. O agregado não substitui integrações Compose, navegador ou R4 e não mede carga.
 
 Os comandos de qualidade requerem Node.js 22.13 ou superior na série 22. Após `npm ci`, use `npm run quality` para conferir formatação, lint e tipos; `npm run format` aplica a formatação aos arquivos de código e configuração previstos, e `npm run format:check` apenas verifica. `npm run test:contract-guardrails` verifica exemplos positivos e negativos dos contratos e eventos usados pelo Chat.
 
@@ -58,7 +58,7 @@ docker compose down
 
 Se `up --wait` falhar, confira `docker compose ps -a` e logs. Se a porta estiver ocupada, altere `PORT` no `.env` e use `BASE_URL` correspondente no smoke. Se houver acesso negado ao socket Docker no WSL, use um terminal com acesso ao daemon ou solicite ao administrador a configuração do usuário. Não registre o conteúdo do `.env` nos logs de evidência.
 
-Alta disponibilidade de infraestrutura e exigência de máquinas distintas aguardam confirmação da professora; isso não impede a preparação local. A fase 1 está concluída; a execução de R2–R4 foi autorizada em subetapas conforme [EXECUCAO](docs/EXECUCAO.md). Carga, relatório e apresentação ficam para depois.
+Alta disponibilidade de infraestrutura e exigência de máquinas distintas aguardam confirmação da professora; isso não impede a preparação local. A fase 1 está concluída; a execução de R2–R4 foi autorizada em subetapas conforme [EXECUCAO](docs/EXECUCAO.md). R5/carga foi concluída e revisada; [resultados e limites](docs/evidencias/carga/intensidade/RESULTADOS.md). Relatório e apresentação permanecem pendentes.
 
 ## Cadastro e usuários fictícios
 
@@ -179,3 +179,21 @@ Respostas de Auth e Chat trazem `X-SCD-Instance`. `GET /diagnostics/sockets`, ac
 Para repetir a integração R4 I1, use projeto e porta inéditos: `COMPOSE_PROJECT_NAME=scdr4teste PORT=18120 bash scripts/test-r4-i1.sh`. O runner recusa colisões, cria credenciais temporárias, usa sockets pelo proxy e publica portas efêmeras de Chat apenas para diagnóstico. Restaura cadastro desabilitado, encerra sem `-v` e preserva o volume isolado. Não representa carga nem recuperação de Chat.
 
 Para repetir os cenários de R4 I2 com Docker, Python 3 e Chromium disponíveis, use um projeto e porta inéditos: `COMPOSE_PROJECT_NAME=scdr4falhas PORT=18121 npm run test:r4-i2`. O runner cria credenciais efêmeras, recusa colisões, expõe portas temporárias de serviços somente em localhost para diagnóstico e teste, restaura cadastro desabilitado e encerra sem remover o volume de teste. Ele interrompe réplicas e dependências apenas na stack isolada. Os 105 envios sequenciais são uma fixture funcional de paginação, não estudo de carga. As medições e limitações constam em [R4 I2](docs/R4_I2.md).
+
+### Instrumento de teste de carga
+
+Os comandos atuais usam nomes funcionais e variáveis `LOAD_*`. As evidências históricas mantêm os comandos e hashes originais; depois da renomeação, crie uma nova referência com `LOAD_BUILD=1` para repetir os experimentos.
+
+O instrumento usa contas e grupos sintéticos, tráfego por Traefik e projeto Compose isolado. Requer Docker, Python 3, OpenSSL e Node 22. Execute os testes do contabilizador e da agenda com `npm run test:load-unit`. O plano, as metas e as limitações estão em [Instrumento de carga](docs/INSTRUMENTO_DE_CARGA.md); as seis mínimas e o par intenso foram executados e [revisados independentemente](docs/evidencias/carga/intensidade/REVISAO.md).
+
+Crie previamente apenas o diretório pai de evidências e escolha projeto, porta e diretório de resultado inéditos. Exemplo pequeno, com duas Auth, uma Chat, dois grupos de cinco, duas ondas e drenagem de 1,5 s:
+
+```sh
+mkdir -p docs/evidencias/carga/instrumento
+LOAD_PROJECT=scdloadexemplo1 LOAD_PORT=18901 LOAD_EVIDENCE=docs/evidencias/carga/instrumento/exemplo1 \
+  LOAD_CHAT_REPLICAS=1 LOAD_GROUPS=2 LOAD_WAVES=2 LOAD_INTERVAL_MS=1000 LOAD_DRAIN_MS=1500 npm run test:load
+```
+
+Os padrões da carga mínima são 20 grupos, 24 ondas, intervalo de 5 s e drenagem de 15 s. Para comparar rodadas, use a mesma seed hexadecimal de 16 caracteres em `LOAD_SEED`; sem ela, uma seed é gerada e registrada. Para reutilizar as mesmas imagens de uma execução anterior, informe `LOAD_BUILD=0 LOAD_IMAGE_EVIDENCE=docs/evidencias/carga/instrumento/exemplo1`, além de novos projeto, porta e diretório. O runner confere os hashes das fontes e IDs das imagens; a tag padrão é `scdload-load:local`, configurável por `LOAD_IMAGE_TAG`. Use `LOAD_CHAT_REPLICAS=2` para a outra condição, mantendo duas Auth. `LOAD_NEGATIVE=1` suprime eventos de um receptor no cliente para testar a detecção; esse resultado controlado não representa perda real de rede.
+
+A saída contém manifest, resultado JSON, amostras Docker e resumo de CPU/memória, IDs das imagens, estado da stack `scd` e nomes dos volumes retidos. Latências usam relógio monotônico do cliente; ausência de push e recuperação por histórico são contadas separadamente. CPU Docker pode ultrapassar 100%, e memória de container não é memória total do host. O runner recusa projeto, porta e evidência ocupados, usa credenciais temporárias, encerra somente seu projeto sem `-v` e preserva seu volume. Um erro de teardown preserva os arquivos temporários para recuperação. Não executa túnel nem altera a stack `scd`.
