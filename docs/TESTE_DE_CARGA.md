@@ -2,7 +2,7 @@
 
 ## Nomes funcionais
 
-Em 29/11/2026, os arquivos do instrumento foram renomeados para `load-test-*`, com entrada em `scripts/run-load-test.sh`. Os comandos atuais são `npm run test:load-unit` e `npm run test:load`, com variáveis `LOAD_*`; consulte os exemplos no [README](../README.md#instrumento-de-teste-de-carga).
+Em 29/11/2026, os arquivos do instrumento foram renomeados para `load-test-*`, com entrada em `scripts/run-load-test.sh`. Os comandos atuais são `npm run test:load-unit` e `npm run test:load`, com variáveis `LOAD_*`; consulte os exemplos no [guia de operação](OPERACAO.md#instrumento-de-teste-de-carga).
 
 As evidências estão em `evidencias/carga/instrumento`, `evidencias/carga/comparacao` e `evidencias/carga/intensidade`, anteriormente `r5/i1`, `r5/i2` e `r5/i3`. Os logs, comandos executados e manifests brutos mantêm seu conteúdo original, inclusive nomes e hashes históricos. Os planos abaixo também preservam comandos históricos; para novas execuções, use o README atual e crie uma nova referência com `LOAD_BUILD=1`. Os hashes anteriores não representam os arquivos após a renomeação.
 

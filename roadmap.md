@@ -1,6 +1,6 @@
 # Roadmap de implementação e entrega
 
-Preparado em 26/11/2026 a partir do enunciado, da documentação e da inspeção do código na base `ec7ab11`. A fotografia inicial e os planos históricos estão preservados abaixo. Estado atual em 29/11/2026: fases 1–5 **concluídas**, conforme [PROGRESSO](docs/PROGRESSO.md); fase 6 **pendente**. O planejamento, isoladamente, não comprova implementação.
+Preparado em 26/11/2026 a partir do enunciado, da documentação e da inspeção do código na base `ec7ab11`. A fotografia inicial e os planos históricos estão preservados abaixo. Estado atual em 29/11/2026: fases 1–5 **concluídas**, conforme [PROGRESSO](docs/PROGRESSO.md); fase 6 **em andamento**. O planejamento, isoladamente, não comprova implementação.
 
 **Fonte principal:** [enunciado original — SD_TP_Final_2026.pdf](docs/enunciado/SD_TP_Final_2026.pdf). As referências a páginas abaixo usam a numeração das duas páginas do PDF.
 
@@ -12,7 +12,7 @@ Prompt sugerido:
 
 > Leia AGENTS.md, roadmap.md, docs/ARQUITETURA.md, docs/CONTRATOS.md, docs/PROGRESSO.md e as páginas pertinentes de docs/enunciado/SD_TP_Final_2026.pdf. Quero planejar a fase N deste roadmap. Confira a implementação e as dependências, diferencie o que já existe do que falta e proponha a menor entrega integrada com validações e critérios de conclusão. Nesta mensagem estou pedindo planejamento; implementação dependerá da minha instrução. Não avance para outras fases nem faça commits, push, PR ou publicação sem pedido explícito.
 
-Este roadmap organiza as fases e seus critérios; as autorizações posteriores constam em [FASE1.md](docs/FASE1.md), [EXECUCAO.md](docs/EXECUCAO.md) e [TESTE_DE_CARGA.md](docs/TESTE_DE_CARGA.md). O usuário autorizou R2–R4 e, em 28/11/2026, R5 em subetapas; relatório e apresentação permanecem para depois.
+Este roadmap organiza as fases e seus critérios; as autorizações posteriores constam em [FASE1.md](docs/FASE1.md), [EXECUCAO.md](docs/EXECUCAO.md) e [TESTE_DE_CARGA.md](docs/TESTE_DE_CARGA.md). O usuário autorizou R2–R4 e, em 28/11/2026, R5 em subetapas; em 29/11/2026, o usuário autorizou a preparação local do relatório e da apresentação, depois centralizada no README com remoção do roteiro separado, sem publicação.
 
 ## Contexto compartilhado e fontes
 
@@ -240,7 +240,7 @@ Pontos de partida: `tests/`, scripts de dados fictícios, scripts npm, configura
 
 ## Fase 6 — Acabamento, relatório e apresentação
 
-**Estado:** pendente; depende das evidências anteriores. **Fonte:** [PDF original, página 1, seção 1](docs/enunciado/SD_TP_Final_2026.pdf), relatório de até 10 páginas, URL do código e apresentação em sala; página 2, interface responsiva e resultados dos testes.
+**Estado:** em andamento. [Relatório local](docs/entrega/README.md) preservado e [apresentação centralizada no README](README.md#demonstração-passo-a-passo) em 29/11/2026; ensaio, clone limpo atual, acesso da avaliadora e interpretação acadêmica de disponibilidade permanecem pendentes. **Fonte:** [PDF original, página 1, seção 1](docs/enunciado/SD_TP_Final_2026.pdf), relatório de até 10 páginas, URL do código e apresentação em sala; página 2, interface responsiva e resultados dos testes.
 
 ### Contexto de entrada
 
@@ -271,7 +271,7 @@ O sistema deve chegar funcional e testado. O relatório descreve decisões e res
 - [ ] Clone limpo sobe pelo README e oferece o fluxo funcional completo.
 - [ ] Uso em desktop/celular foi conferido visualmente e os problemas encontrados foram tratados.
 - [ ] Relatório revisado tem no máximo 10 páginas e URL válida/acessível do código.
-- [ ] Resultados apresentados correspondem às evidências salvas.
+- [x] Resultados apresentados correspondem às evidências salvas; oito JSONs de carga conferidos na preparação documental.
 - [ ] Demonstração ensaiada, com dados fictícios, ambiente restaurável e alternativa local.
 - [ ] Interpretação de alta disponibilidade resolvida e atendida no escopo confirmado.
 - [ ] PROGRESSO registra estado final e pendências reais, sem estimativas percentuais.

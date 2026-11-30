@@ -30,25 +30,9 @@ O banco relacional atende à persistência mínima. O uso de banco NoSQL é uma 
 
 Escolha de projeto: TypeScript, React/Vite, Node.js/Express, Socket.IO, PostgreSQL, Redis, Traefik e Docker Compose. Versões estão fixadas nos manifests, lockfile e imagens do Compose. [README.md](../README.md) documenta execução; [CONTRATOS.md](CONTRATOS.md) detalha REST e eventos. A base usa configuração de rotas Traefik por arquivo e nomes explícitos para duas réplicas de cada serviço; evidências de recuperação constam em [R4 I2](R4_I2.md).
 
-```mermaid
-flowchart TD
-    U[Navegadores] --> P[Traefik]
-    U -. Link HTTPS temporário .-> T[Cloudflare Tunnel]
-    T --> P
-    P --> W[Interface React]
-    P --> A1[Auth réplica 1]
-    P --> A2[Auth réplica 2]
-    P --> C1[Chat réplica 1]
-    P --> C2[Chat réplica 2]
-    A1 --> DB[(PostgreSQL)]
-    A2 --> DB
-    C1 --> DB
-    C2 --> DB
-    C1 --> P
-    C2 --> P
-    C1 <--> R[(Redis)]
-    C2 <--> R
-```
+![Implantação local: uma caixa por container.](entrega/arquitetura.svg)
+
+Cada caixa com símbolo do Docker representa uma instância separada. As conexões dos grupos Auth/Chat valem para ambas as réplicas; a seta tracejada entre grupos indica a consulta lógica de Chat ao Auth via Traefik interno. Auth e Chat têm duas réplicas cada; PostgreSQL, Redis, Traefik e web têm uma instância cada. O container `migrate` é temporário: aplica migrações e termina. O navegador fica fora do Docker. O túnel opcional de demonstração não faz parte da stack padrão.
 
 Auth é proprietário dos usuários e credenciais. Chat é proprietário das conversas, membros e mensagens. Cada serviço possui seu esquema e suas migrações. Chat consulta a API interna de usuários pelo entrypoint privado do Traefik, balanceado entre as Auth, com prazo total de dois segundos e erro explícito se Auth estiver indisponível. As réplicas compartilham o estado persistido e executam a mesma versão da aplicação.
 
@@ -64,7 +48,7 @@ Traefik expõe uma entrada na porta 8080, roteia `/api/auth`, `/api/chat` e `/so
 
 ## Leitura e manutenção
 
-A ordem de leitura e os comandos de validação estão no [README](../README.md#leitura-e-manutenção). Contratos e segurança precedem a composição de cada serviço; transporte projeta erros, aplicação valida e coordena, persistência concentra SQL e transações e a integração de Chat consulta Auth. No web, sessão detém token e socket; `Chat.tsx` compõe controlador e componentes, e os módulos de sincronização, tentativas, merge e diretório mantêm o estado local. Preserve locks, cliente transacional único e publicação após commit ao alterar esses fluxos.
+A ordem de leitura e os comandos de validação estão no [guia de operação](OPERACAO.md#leitura-e-manutenção). Contratos e segurança precedem a composição de cada serviço; transporte projeta erros, aplicação valida e coordena, persistência concentra SQL e transações e a integração de Chat consulta Auth. No web, sessão detém token e socket; `Chat.tsx` compõe controlador e componentes, e os módulos de sincronização, tentativas, merge e diretório mantêm o estado local. Preserve locks, cliente transacional único e publicação após commit ao alterar esses fluxos.
 
 ## Contratos e dados
 

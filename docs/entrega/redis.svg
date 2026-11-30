@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="453.5433072000001" height="164.9248389818182" preserveAspectRatio="xMinYMin meet" viewBox="0 0 453 164" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="453.5433072000001" height="164.9248389818182"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-164)" style="clip-path: url(#clip)">
+		<g transform=" matrix(0.412312,0,0,0.412312,0,0)">
+			<rect x="0" y="0" width="1100.0" height="400.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="246.417236328125" y="364.5" style="font-family: Diagram-Bold; font-size: 25.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,729) scale(1,-1)">Redis: levar a mensagem de uma Chat para a outra</text>
+			<rect x="20.0" y="215.0" width="140.0" height="65.0" rx="8" ry="8" style="stroke: rgb(47%,54%,59%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="65.98388671875" y="252.36" style="font-family: Diagram; font-size: 18.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,504) scale(1,-1)">Pedro</text>
+			<text x="47.46533203124999" y="230.4" style="font-family: Diagram; font-size: 18.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,460) scale(1,-1)">navegador</text>
+			<rect x="250.0" y="215.0" width="140.0" height="65.0" rx="8" ry="8" style="stroke: rgb(47%,54%,59%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="294.986328125" y="252.36" style="font-family: Diagram; font-size: 18.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,504) scale(1,-1)">chat-1</text>
+			<text x="291.4794921875" y="230.4" style="font-family: Diagram; font-size: 18.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,460) scale(1,-1)">publica</text>
+			<rect x="260.6666666666667" y="266.5833333333333" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<rect x="264.3333333333333" y="266.5833333333333" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<rect x="268.0" y="266.5833333333333" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<rect x="264.3333333333333" y="270.25" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<rect x="268.0" y="270.25" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<rect x="257.0" y="266.5833333333333" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<polygon points="257 265.6667, 272.5833 265.6667, 273.9583 267.5, 273.9583 269.7917, 275.7917 267.9583, 276.25 266.125, 279 266.5833, 277.1667 264.2917, 274.875 263.8333, 273.0417 260.625, 269.8333 258.7917, 262.5 258.7917, 259.2917 260.625, 257.4583 263.375" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<circle cx="260.2083333333333" cy="263.8333333333333" r="0.4583333333333333" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="480.0" y="215.0" width="140.0" height="65.0" rx="8" ry="8" style="stroke: rgb(35%,54%,35%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(90%,95%,90%); fill-rule: evenodd;"/>
+			<text x="526.990234375" y="252.36" style="font-family: Diagram; font-size: 18.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,504) scale(1,-1)">Redis</text>
+			<text x="515.47216796875" y="230.4" style="font-family: Diagram; font-size: 18.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,460) scale(1,-1)">Pub/Sub</text>
+			<rect x="490.6666666666667" y="266.5833333333333" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<rect x="494.3333333333333" y="266.5833333333333" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<rect x="498.0" y="266.5833333333333" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<rect x="494.3333333333333" y="270.25" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<rect x="498.0" y="270.25" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<rect x="487.0" y="266.5833333333333" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<polygon points="487 265.6667, 502.5833 265.6667, 503.9583 267.5, 503.9583 269.7917, 505.7917 267.9583, 506.25 266.125, 509 266.5833, 507.1667 264.2917, 504.875 263.8333, 503.0417 260.625, 499.8333 258.7917, 492.5 258.7917, 489.2917 260.625, 487.4583 263.375" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<circle cx="490.2083333333333" cy="263.8333333333333" r="0.4583333333333333" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="710.0" y="215.0" width="140.0" height="65.0" rx="8" ry="8" style="stroke: rgb(47%,54%,59%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="754.986328125" y="252.36" style="font-family: Diagram; font-size: 18.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,504) scale(1,-1)">chat-2</text>
+			<text x="752.4814453125" y="230.4" style="font-family: Diagram; font-size: 18.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,460) scale(1,-1)">recebe</text>
+			<rect x="720.6666666666666" y="266.5833333333333" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<rect x="724.3333333333334" y="266.5833333333333" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<rect x="728.0" y="266.5833333333333" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<rect x="724.3333333333334" y="270.25" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<rect x="728.0" y="270.25" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<rect x="717.0" y="266.5833333333333" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<polygon points="717 265.6667, 732.5833 265.6667, 733.9583 267.5, 733.9583 269.7917, 735.7917 267.9583, 736.25 266.125, 739 266.5833, 737.1667 264.2917, 734.875 263.8333, 733.0417 260.625, 729.8333 258.7917, 722.5 258.7917, 719.2917 260.625, 717.4583 263.375" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<circle cx="720.2083333333334" cy="263.8333333333333" r="0.4583333333333333" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="940.0" y="215.0" width="140.0" height="65.0" rx="8" ry="8" style="stroke: rgb(47%,54%,59%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="985.98388671875" y="252.36" style="font-family: Diagram; font-size: 18.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,504) scale(1,-1)">Lucas</text>
+			<text x="967.46533203125" y="230.4" style="font-family: Diagram; font-size: 18.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,460) scale(1,-1)">navegador</text>
+			<path d="M 160,248 L 250,248 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1.4;"/>
+			<polygon points="250 248, 240.0477 252.6853, 240.0477 243.3147" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.5; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+			<path d="M 390,248 L 480,248 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1.4;"/>
+			<polygon points="480 248, 470.0477 252.6853, 470.0477 243.3147" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.5; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+			<path d="M 620,248 L 710,248 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1.4;"/>
+			<polygon points="710 248, 700.0477 252.6853, 700.0477 243.3147" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.5; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+			<path d="M 850,248 L 940,248 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1.4;"/>
+			<polygon points="940 248, 930.0477 252.6853, 930.0477 243.3147" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.5; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+			<text x="179.70703125" y="291.24" style="font-family: Diagram; font-size: 14.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,582) scale(1,-1)">1. Envia</text>
+			<text x="404.2587890625" y="291.24" style="font-family: Diagram; font-size: 14.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,582) scale(1,-1)">3. Publica</text>
+			<text x="629.58984375" y="291.24" style="font-family: Diagram; font-size: 14.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,582) scale(1,-1)">4. Repassa</text>
+			<text x="862.7001953125" y="291.24" style="font-family: Diagram; font-size: 14.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,582) scale(1,-1)">5. Entrega</text>
+			<rect x="250.0" y="55.0" width="280.0" height="60.0" rx="8" ry="8" style="stroke: rgb(58%,45%,65%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(88%,83%,90%); fill-rule: evenodd;"/>
+			<text x="338.2509765625" y="90.13" style="font-family: Diagram; font-size: 19.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,180) scale(1,-1)">PostgreSQL</text>
+			<text x="305.515869140625" y="66.94999999999999" style="font-family: Diagram; font-size: 19.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,133) scale(1,-1)">histórico persistente</text>
+			<rect x="260.6666666666667" y="101.58333333333333" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<rect x="264.3333333333333" y="101.58333333333333" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<rect x="268.0" y="101.58333333333333" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<rect x="264.3333333333333" y="105.25" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<rect x="268.0" y="105.25" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<rect x="257.0" y="101.58333333333333" width="2.75" height="2.75" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<polygon points="257 100.6667, 272.5833 100.6667, 273.9583 102.5, 273.9583 104.7917, 275.7917 102.9583, 276.25 101.125, 279 101.5833, 277.1667 99.29167, 274.875 98.83333, 273.0417 95.625, 269.8333 93.79167, 262.5 93.79167, 259.2917 95.625, 257.4583 98.375" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,58%,92%); fill-rule: evenodd;"/>
+			<circle cx="260.2083333333333" cy="98.83333333333333" r="0.4583333333333333" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<path d="M 320,215 L 320,115 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1.4;"/>
+			<polygon points="320 115, 324.6853 124.9523, 315.3147 124.9523" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.5; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+			<text x="348.0" y="170.85999999999999" style="font-family: Diagram; font-size: 18.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,341) scale(1,-1)">2. Grava e conclui a transação</text>
+			<text x="348.0" y="148.89999999999998" style="font-family: Diagram; font-size: 18.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,297) scale(1,-1)">antes de publicar no Redis.</text>
+			<text x="722.42333984375" y="132.32" style="font-family: Diagram; font-size: 18.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,264) scale(1,-1)">Redis repassa o evento agora.</text>
+			<text x="674.3955078125" y="110.35999999999999" style="font-family: Diagram; font-size: 18.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,220) scale(1,-1)">PostgreSQL guarda para consultar depois.</text>
+			<text x="696.904296875" y="88.39999999999999" style="font-family: Diagram; font-size: 18.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,176) scale(1,-1)">Cada Chat publica e recebe eventos;</text>
+			<text x="678.9130859375" y="66.44" style="font-family: Diagram; font-size: 18.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,132) scale(1,-1)">a figura mostra o sentido Pedro → Lucas.</text>
+			<text x="212.82519531249994" y="19.88" style="font-family: Diagram-Italic; font-size: 18.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,39) scale(1,-1)">Os navegadores usam WebSocket; quem se conecta ao Redis são as réplicas Chat.</text>
+		</g>
+	</g>
+</svg>

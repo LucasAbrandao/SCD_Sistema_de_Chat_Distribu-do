@@ -71,7 +71,7 @@ Estado: **concluído**, aprovado na revisão independente em 26/11/2026. Sem alt
 
 Revisor independente repetiu tipos, build, os 20 testes, smoke e diff/check, todos aprovados. Cenários adicionais com PostgreSQL exclusivo: 45 contas paginadas em 20/20/5 sem lacunas/duplicações, parâmetros repetidos codificados, controles inválidos, claims assinados adversos nos dois endpoints protegidos e header Authorization duplicado recusado com 401. Conferiu cadastro false nas duas Auth, oito componentes healthy e migrate exit 0; não refez o build Docker, executado pelo executor. Sem achados bloqueantes.
 
-Contrato técnico do verificador e API interna em [CONTRATOS.md](CONTRATOS.md#login-e-usuários-implementados-r1-i2); comandos em [README](../README.md#login-token-e-consultas-de-usuários). Chaves dos testes são efêmeras; tokens ficam só em memória/headers, sem logs ou URLs. Nenhum commit/push/PR/publicação; `clean-clone.mjs` não executado.
+Contrato técnico do verificador e API interna em [CONTRATOS.md](CONTRATOS.md#login-e-usuários-implementados-r1-i2); comandos em [guia de operação](OPERACAO.md#login-token-e-consultas-de-usuários). Chaves dos testes são efêmeras; tokens ficam só em memória/headers, sem logs ou URLs. Nenhum commit/push/PR/publicação; `clean-clone.mjs` não executado.
 
 ## Evidências executadas em 26/11/2026 — R1 I3
 

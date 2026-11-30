@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="453.5433072000001" height="166.29921264000004" preserveAspectRatio="xMinYMin meet" viewBox="0 0 453 166" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="453.5433072000001" height="166.29921264000004"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-166)" style="clip-path: url(#clip)">
+		<g transform=" matrix(0.503937,0,0,0.503937,0,0)">
+			<rect x="0" y="0" width="900.0" height="330.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="5.0" y="10.0" width="270.0" height="315.0" rx="8" ry="8" style="stroke: rgb(35%,54%,35%); stroke-linecap: butt; stroke-width: 2.0; fill: none; fill-rule: evenodd; stroke-dasharray: 9, 7;"/>
+			<rect x="310.0" y="10.0" width="580.0" height="315.0" rx="8" ry="8" style="stroke: rgb(20%,40%,60%); stroke-linecap: butt; stroke-width: 2.0; fill: none; fill-rule: evenodd; stroke-dasharray: 9, 7;"/>
+			<text x="63.8330078125" y="297.2" style="font-family: Diagram-Italic; font-size: 20.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,594) scale(1,-1)">Identidade · Auth</text>
+			<text x="459.375" y="297.2" style="font-family: Diagram-Italic; font-size: 20.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,594) scale(1,-1)">Conversas e mensagens · Chat</text>
+			<rect x="25.0" y="200.0" width="230.0" height="65.0" rx="8" ry="8" style="stroke: rgb(20%,20%,20%); stroke-linecap: butt; stroke-width: 1.4; fill: rgb(96%,96%,96%); fill-rule: evenodd;"/>
+			<text x="90.970947265625" y="238.17000000000002" style="font-family: Diagram; font-size: 21.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,476) scale(1,-1)">auth.users</text>
+			<text x="43.70556640625" y="212.55" style="font-family: Diagram; font-size: 21.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,425) scale(1,-1)">id · username · hash</text>
+			<rect x="460.0" y="215.0" width="290.0" height="60.0" rx="8" ry="8" style="stroke: rgb(20%,20%,20%); stroke-linecap: butt; stroke-width: 1.4; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="525.7900390625" y="250.12999999999997" style="font-family: Diagram; font-size: 19.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,500) scale(1,-1)">chat.conversations</text>
+			<text x="479.862548828125" y="226.94999999999996" style="font-family: Diagram; font-size: 19.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,453) scale(1,-1)">tipo · nome · próxima posição</text>
+			<rect x="440.0" y="120.0" width="330.0" height="55.0" rx="8" ry="8" style="stroke: rgb(20%,20%,20%); stroke-linecap: butt; stroke-width: 1.4; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="485.66552734375" y="152.63" style="font-family: Diagram; font-size: 19.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,305) scale(1,-1)">chat.conversation_members</text>
+			<text x="502.82861328125" y="129.45" style="font-family: Diagram; font-size: 19.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,258) scale(1,-1)">conversa + usuário (PK)</text>
+			<rect x="335.0" y="27.0" width="530.0" height="53.0" rx="8" ry="8" style="stroke: rgb(20%,20%,20%); stroke-linecap: butt; stroke-width: 1.4; fill: rgb(96%,96%,96%); fill-rule: evenodd;"/>
+			<text x="536.10693359375" y="58.63" style="font-family: Diagram; font-size: 19.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,117) scale(1,-1)">chat.messages</text>
+			<text x="386.138671875" y="35.45" style="font-family: Diagram; font-size: 19.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,70) scale(1,-1)">conteúdo · remetente · posição · horário · tentativa</text>
+			<path d="M 605,215 L 605,175 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1.3;"/>
+			<polygon points="605 175, 609.6853 184.9523, 600.3147 184.9523" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.5; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+			<path d="M 255,233 L 345,233 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1.3; stroke-dasharray: 7, 5;"/>
+			<path d="M 345,233 L 345,148 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1.3; stroke-dasharray: 7, 5;"/>
+			<path d="M 345,148 L 440,148 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1.3; stroke-dasharray: 7, 5;"/>
+			<polygon points="440 148, 430.0477 152.6853, 430.0477 143.3147" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.5; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+			<text x="345.132080078125" y="106.59" style="font-family: Diagram-Italic; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,213) scale(1,-1)">referência lógica</text>
+			<text x="380.572265625" y="85.85000000000001" style="font-family: Diagram-Italic; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,171) scale(1,-1)">via API</text>
+			<path d="M 605,120 L 605,80 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1.3;"/>
+			<polygon points="605 80, 609.6853 89.95227, 600.3147 89.95227" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.5; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+		</g>
+	</g>
+</svg>
