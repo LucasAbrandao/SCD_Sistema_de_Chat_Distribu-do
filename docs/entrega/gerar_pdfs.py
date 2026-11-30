@@ -147,12 +147,12 @@ def build(source,target):
     if pages!=10: raise SystemExit(f'Relatório deveria ter 10 páginas; obtidas {pages}. Revisar paginação.')
 
 def export_previews():
-    """Exporta os diagramas didáticos e o gráfico em PNG; requer Poppler."""
+    """Exporta a arquitetura, os diagramas didáticos e o gráfico em PNG; requer Poppler."""
     import subprocess
     from tempfile import TemporaryDirectory
     from reportlab.graphics import renderPDF
     with TemporaryDirectory(prefix='scd-diagramas-') as temporary:
-        for name in ['postgres', 'redis', 'latencias']:
+        for name in ['arquitetura', 'postgres', 'redis', 'latencias']:
             source = Path(temporary) / f'{name}.pdf'
             renderPDF.drawToFile(DIAGRAMS[name], str(source))
             subprocess.run(['pdftoppm', '-singlefile', '-scale-to', '1600', '-png',

@@ -22,7 +22,7 @@ Chat com login, mensagens privadas, grupos e histórico persistente. Este README
 
 ## Arquitetura
 
-![Uma caixa por container; duas réplicas para Auth e Chat.](docs/entrega/arquitetura.svg)
+![Uma caixa por container; duas réplicas para Auth e Chat.](docs/entrega/arquitetura.png)
 
 São **dois microsserviços, Auth e Chat**, cada um com duas réplicas: cópias do mesmo programa em containers separados.
 
