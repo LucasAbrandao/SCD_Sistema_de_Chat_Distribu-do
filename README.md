@@ -1,53 +1,256 @@
-# Sistema de chat distribuído
+# Sistema de Chat Distribuído
 
-Base do marco **Ambiente e contratos**. Autenticação e mensagens funcionais pertencem aos próximos marcos. Consulte [arquitetura](docs/ARQUITETURA.md), [contratos](docs/CONTRATOS.md) e [progresso](docs/PROGRESSO.md).
+Trabalho Final de Sistemas Distribuídos do CEFET-MG, por **Pedro Augusto de Portilho Ronzani** e **Lucas Andrade Brandão**. Professora: **Michelle Hanne**.
 
-## Requisitos
+Chat com login, mensagens privadas, grupos e histórico persistente. Este README é o roteiro para apresentar a arquitetura, demonstrar o sistema e discutir os resultados.
 
-Git, Node.js 22.19.0 (npm 11) e Docker Engine com Compose v2.20+ ou Docker Desktop com containers Linux. Reserve a porta local 8080 e acesso ao npm/Docker Hub. No Windows, execute Docker Desktop ou use Docker Engine no WSL2. Não é necessário instalar PostgreSQL, Redis ou Traefik no host.
+## Índice
 
-## Iniciar a partir de um clone limpo
+1. [Tecnologias](#tecnologias)
+2. [Arquitetura](#arquitetura)
+3. [Executar localmente](#executar-localmente)
+4. [Demonstração passo a passo](#demonstração-passo-a-passo)
+5. [Teste de carga](#teste-de-carga)
+6. [Documentação](#documentação)
 
-Na raiz do clone, execute:
+## Tecnologias
+
+- **Interface:** React, Vite e TypeScript.
+- **Backend:** Node.js/Express, Socket.IO, JWT RS256 e Argon2id.
+- **Infraestrutura:** PostgreSQL, Redis, Traefik, Nginx e Docker Compose.
+- **Testes:** Node Test Runner, Playwright e gerador de carga com clientes Socket.IO.
+
+## Arquitetura
+
+![Uma caixa por container; duas réplicas para Auth e Chat.](docs/entrega/arquitetura.svg)
+
+São **dois microsserviços, Auth e Chat**, cada um com duas réplicas: cópias do mesmo programa em containers separados.
+
+| Container | Função |
+|---|---|
+| `auth-1` | Login, cadastro e consultas de usuários. |
+| `auth-2` | Segunda réplica de Auth. |
+| `chat-1` | Conversas, mensagens e histórico. |
+| `chat-2` | Segunda réplica de Chat. |
+| `postgres` | Banco único de usuários e mensagens. |
+| `redis` | Propaga eventos entre as réplicas Chat. |
+| `web` | Nginx que entrega a interface React. |
+| `traefik` | Encaminha requisições e balanceia as réplicas. |
+| `migrate` | Aplica as migrações do banco e encerra. |
+
+São **oito containers contínuos e um temporário**. No diagrama, o símbolo Docker identifica cada container; as setas dos grupos valem para as duas réplicas.
+
+### O que é o Traefik?
+
+O **Traefik encaminha as requisições conforme o prefixo da URL**, distribuindo o atendimento entre as réplicas disponíveis:
+
+| Prefixo | Destino |
+|---|---|
+| `/api/auth` | `auth-1` ou `auth-2` |
+| `/api/chat` e `/socket.io` | `chat-1` ou `chat-2` |
+| Demais caminhos (`/`) | `web`, que entrega a interface |
+
+### Por que existe o migrate?
+
+Prepara as tabelas e demais estruturas do PostgreSQL. A sequência é **banco pronto → migrações concluídas → início de Auth e Chat**.
+
+### PostgreSQL: onde ficam os dados
+
+**Guarda usuários, conversas, participantes e mensagens.** É um único banco compartilhado pelas réplicas, com tabelas agrupadas nos schemas `auth` e `chat`:
+
+![Diagrama das tabelas PostgreSQL, com colunas, tipos e relacionamentos.](docs/entrega/postgres.png)
+
+Diagrama gerado das migrações, no estilo de um visualizador de banco. **PK** é chave primária; **FK** liga tabelas. O vínculo com usuários é lógico, validado pela API de Auth.
+
+### Redis: como a mensagem chega à outra réplica
+
+Neste exemplo, Pedro está conectado à `chat-1` e Lucas à `chat-2`. **Cada Chat mantém as conexões dos seus próprios usuários.** Gravar no PostgreSQL preserva a mensagem, mas não a envia automaticamente pela conexão de Lucas.
+
+![Mensagem de Pedro passando por PostgreSQL, Redis e outra réplica até Lucas.](docs/entrega/redis.png)
+
+O adaptador Socket.IO usa **Pub/Sub**: `chat-1` publica no Redis e `chat-2`, que assina os canais, recebe o evento e entrega a Lucas. As duas réplicas publicam e recebem; a figura mostra um sentido.
+
+**PostgreSQL guarda para consultar depois; Redis repassa o evento agora.** Redis não guarda o histórico. Se um evento não chegar, a sincronização busca a mensagem no PostgreSQL. **Persistida significa gravada, não lida.**
+
+## Executar localmente
+
+Se a instalação já foi feita, vá direto para [execução normal](#execução-normal). Execute os comandos na raiz do repositório, em Bash/Zsh ou Linux no WSL, com Docker ativo.
+
+### Instalação inicial
+
+Faça uma vez, com Node.js **22.19.0**, npm **10.9.3** e Docker com Compose:
 
 ```sh
 npm ci
 npm run setup
-npm run typecheck
 npm run build
-docker compose config --quiet
-docker compose up --build -d --wait --wait-timeout 180
-npm run smoke
 ```
 
-Abra http://localhost:8080. `setup` gera `.env` com senha local aleatória e um par RSA em `secrets/`, preservando arquivos existentes. Não versionar esses arquivos. As chaves estão preparadas para o próximo marco e ainda não são usadas para emitir JWT. `.env.example` documenta a configuração sem segredos reais. Apenas Traefik publica porta, ligada a 127.0.0.1; nenhuma infraestrutura externa é criada.
+`setup` cria `.env` e chaves locais, que devem ficar fora do Git. Depois, siga a execução normal; na primeira subida, use `--build` para construir as imagens.
 
-Se Docker estiver apenas no WSL, mantenha um terminal Ubuntu aberto e execute os comandos `docker compose ...` na mesma pasta (ou prefixe-os com `wsl -u root --` se o usuário Linux ainda não tiver acesso ao socket). O terminal mantém a distribuição ativa; encerrá-la pode parar também os containers. Node e npm podem rodar no PowerShell. Não compartilhe `node_modules` entre instalações Node Linux/Windows; o build Docker usa seu próprio `npm ci`.
+### Execução normal
 
-## Organização e operação
-
-- `apps/web`: React/Vite, página inicial responsiva com estado dos serviços; imagem Nginx.
-- `services/auth` e `services/chat`: processos Express separados; Chat prepara Socket.IO e adaptador Redis. Transporte em `src/index.ts`; regras e repositórios serão separados quando implementados.
-- `packages/contracts`: tipos públicos REST e eventos; `docs/CONTRATOS.md` define semântica e validação futura.
-- `docs`: arquitetura, contratos e progresso; `docs/enunciado` guarda o PDF original da professora.
-- `infra`: Nginx e configuração dinâmica de Traefik via arquivo, sem acesso ao socket Docker.
-- `tests/smoke.mjs`: verifica interface, duas réplicas por serviço, healthchecks, respostas 501 e recusa do handshake pelo proxy.
-
-Compose inicia PostgreSQL com volume persistente, Redis, tarefa única `migrate`, duas réplicas de cada serviço, web e Traefik. Migrações versionadas criam apenas os esquemas `auth` e `chat`, são transacionais e idempotentes; nenhuma tabela de negócio foi criada. Próximas migrações devem ter executor versionado antes de incluir alterações não idempotentes. Esta base compartilha um usuário PostgreSQL de desenvolvimento; isolamento de propriedade é por esquema.
+**Mantenha o mesmo projeto e porta usados anteriormente** para reutilizar o banco e as contas. Os exemplos usam `scd` e `8080`:
 
 ```sh
-docker compose ps
-docker compose logs --tail=100
-docker compose run --rm migrate
+export COMPOSE_PROJECT_NAME=scd
+export PORT=8080
+export BASE_URL=http://localhost:8080
+docker compose up -d --wait --wait-timeout 180
+```
+
+Abra [http://localhost:8080](http://localhost:8080). Repita os três `export` nos demais terminais da demonstração.
+
+Na primeira subida ou após alterar o código, reconstrua as imagens:
+
+```sh
+docker compose up --build -d --wait --wait-timeout 180
+```
+
+### Cadastro e usuários fictícios
+
+Faça apenas se ainda precisar preparar as contas da demonstração.
+
+No `.env`, coloque temporariamente `REGISTRATION_ENABLED=true` e aplique:
+
+```sh
+docker compose up -d --wait auth-1 auth-2
+```
+
+Salve estas contas fictícias em `/tmp/scd-usuarios-demo.json`:
+
+```json
+[
+  {"username":"pedro","password":"pedro12345678"},
+  {"username":"lucas","password":"lucas12345678"},
+  {"username":"michele","password":"michele12345678"}
+]
+```
+
+```sh
+npm run provision:users -- /tmp/scd-usuarios-demo.json
+```
+
+Restaure `REGISTRATION_ENABLED=false` no `.env` e confira o ambiente:
+
+```sh
+docker compose up -d --wait auth-1 auth-2
+SMOKE_USERS_FILE=/tmp/scd-usuarios-demo.json npm run smoke
+```
+
+Contas existentes são preservadas, incluindo a senha original. Se necessário, escolha novos nomes fictícios. Receitas de instalação e diagnóstico estão no [guia de operação](docs/OPERACAO.md).
+
+### Encerrar o ambiente
+
+```sh
 docker compose down
 ```
 
-`down` preserva o volume PostgreSQL. Não executar `down -v` em dados que devam ser preservados. Não há seed neste marco. Para reiniciar, use `docker compose up -d --wait`; para reconstruir, `npm run up`. Rotas públicas `/api/auth`, `/api/chat`, `/socket.io` e `/` preservam os prefixos; `/internal` não é exposto como API. Healthchecks do proxy retiram instâncias não aptas. A URL interna de Auth está preparada para a primeira réplica; balanceamento da consulta interna será entregue no marco de réplicas antes dos testes de falha.
+O banco é preservado. Para retomar, use o mesmo projeto e `docker compose up -d --wait`. Remova o JSON de credenciais fictícias após o uso.
 
-Se `up --wait` falhar, confira `docker compose ps -a` e logs. Se a porta estiver ocupada, altere `PORT` no `.env` e use `BASE_URL` correspondente no smoke. Se houver acesso negado ao socket Docker no WSL, use um terminal com acesso ao daemon ou solicite ao administrador a configuração do usuário. Não registre o conteúdo do `.env` nos logs de evidência.
+## Demonstração passo a passo
 
-Alta disponibilidade de infraestrutura e exigência de máquinas distintas aguardam confirmação da professora; isso não impede a preparação local. Não iniciar o próximo marco sem nova tarefa.
+Deixe este README e o terminal abertos. Prepare três sessões de navegador: Pedro, Lucas e Michele.
 
-## Verificação isolada de clone limpo
+### 1. Mostrar a arquitetura
 
-`node tests/clean-clone.mjs` exige também RTK no PATH (convenção deste ambiente). O verificador copia somente arquivos não ignorados, cria um snapshot Git temporário e faz um clone local, sem criar commits no repositório da dupla. Executa os passos acima usando a porta 8081 e projeto Compose exclusivo; no Windows usa Docker no WSL como root. Ao terminar, remove os containers e preserva o snapshot e o volume de teste, informando seus caminhos. O uso normal pelo README não exige RTK.
+Apresente o primeiro diagrama e confira:
+
+```sh
+docker compose ps -a
+```
+
+### 2. Fazer login
+
+Entre como Pedro e Lucas em sessões distintas. Mostre uma tentativa com senha incorreta e depois o login correto. Reduza a janela para mostrar a interface responsiva.
+
+### 3. Trocar mensagens privadas
+
+Em Pedro, busque `lucas`, clique em **Conversar** e envie uma mensagem. Responda pela sessão de Lucas.
+
+### 4. Criar um grupo
+
+Em Pedro, clique em **Criar grupo**, informe um nome, adicione Lucas e confirme. Troque mensagens entre Pedro e Lucas; deixe Michele fora para a próxima etapa.
+
+### 5. Mostrar o usuário externo
+
+Entre como Michele e deixe essa conta fora do grupo.
+
+### 6. Mostrar a persistência do histórico
+
+Atualize a página de Pedro, entre novamente e abra a conversa privada e o grupo.
+
+### 7. Parar as réplicas de Chat, uma por vez
+
+Pare a primeira réplica:
+
+```sh
+docker compose stop chat-1
+```
+
+Troque uma nova mensagem entre Pedro e Lucas. Aguarde a reconexão das sessões que forem afetadas.
+
+Restaure a primeira réplica e aguarde ficar saudável:
+
+```sh
+docker compose up -d --wait --wait-timeout 180 chat-1
+```
+
+Agora pare a segunda e troque outra mensagem:
+
+```sh
+docker compose stop chat-2
+```
+
+Depois restaure:
+
+```sh
+docker compose up -d --wait --wait-timeout 180 chat-2
+```
+
+### 8. Parar as réplicas de Auth, uma por vez
+
+Pare a primeira réplica:
+
+```sh
+docker compose stop auth-1
+```
+
+Saia de uma sessão e faça um novo login após a detecção da falha.
+
+Restaure a primeira e aguarde ficar saudável:
+
+```sh
+docker compose up -d --wait --wait-timeout 180 auth-1
+```
+
+Agora pare a segunda e repita o logout e o login:
+
+```sh
+docker compose stop auth-2
+```
+
+Depois restaure:
+
+```sh
+docker compose up -d --wait --wait-timeout 180 auth-2
+```
+
+## Teste de carga
+
+- **Cenário:** 100 usuários simultâneos, em 20 grupos de cinco pessoas.
+- **Comparação:** uma e duas réplicas de Chat; dois minutos por execução.
+- **Carga mínima:** uma mensagem por usuário a cada cinco segundos.
+- **Carga intensa:** uma mensagem por usuário por segundo.
+
+**Resumo das medições de p95**
+
+- **p95:** tempo até receber 95% das confirmações de gravação no PostgreSQL, em milissegundos.
+- **Barras:** mediana de três p95 na carga mínima; p95 de uma execução na intensa.
+
+![Resumo do p95 de confirmação por cenário e quantidade de réplicas.](docs/entrega/latencias.png)
+
+- **Latências próximas:** cerca de 8 ms a menos com duas réplicas, sem ganho geral de desempenho demonstrado.
+- **Mesma carga atendida:** 20 mensagens/s na mínima e 100 na intensa, nas duas configurações.
+- **Resultado:** 38.400 mensagens confirmadas e verificadas no histórico; sem erros ou duplicatas nos contadores avaliados.
+- **Limite:** teste local, sem medir capacidade máxima. Detalhes no [relatório](docs/relatorio/relatorio.pdf).

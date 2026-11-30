@@ -1,1 +1,23 @@
-{"name":"@scd/auth","version":"0.1.0","private":true,"type":"module","scripts":{"build":"tsc -p tsconfig.json","typecheck":"tsc -p tsconfig.json --noEmit","start":"node dist/index.js"},"dependencies":{"express":"5.1.0","pg":"8.16.3"},"devDependencies":{"@types/express":"5.0.5","@types/pg":"8.15.6"}}
+{
+  "name": "@scd/auth",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm run build --workspace @scd/security && npm run build --workspace @scd/contracts && tsc -p tsconfig.json",
+    "typecheck": "npm run build --workspace @scd/security && npm run build --workspace @scd/contracts && tsc -p tsconfig.json --noEmit",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@scd/security": "^0.1.0",
+    "argon2": "^0.44.0",
+    "express": "5.1.0",
+    "jose": "6.1.0",
+    "pg": "8.16.3",
+    "@scd/contracts": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.5",
+    "@types/pg": "8.15.6"
+  }
+}

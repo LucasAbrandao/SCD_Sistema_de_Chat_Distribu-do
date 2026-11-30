@@ -5,6 +5,7 @@ COPY apps/web/package.json apps/web/package.json
 COPY services/auth/package.json services/auth/package.json
 COPY services/chat/package.json services/chat/package.json
 COPY packages/contracts/package.json packages/contracts/package.json
+COPY packages/security/package.json packages/security/package.json
 RUN npm ci
 COPY . .
 RUN npm run build

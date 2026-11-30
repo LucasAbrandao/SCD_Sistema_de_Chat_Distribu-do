@@ -1,0 +1,58 @@
+2026-11-29T02:03:10Z
+EOF
+EOF
+stats sample failed
+2026-11-29T02:03:13Z
+scdr5i1d1128-auth-1-1 0.00% 28.27MiB / 3.826GiB
+scdr5i1d1128-auth-2-1 0.00% 29.48MiB / 3.826GiB
+scdr5i1d1128-chat-1-1 0.28% 46.2MiB / 3.826GiB
+scdr5i1d1128-chat-2-1 0.00% 42.05MiB / 3.826GiB
+scdr5i1d1128-postgres-1 0.03% 27.88MiB / 3.826GiB
+scdr5i1d1128-redis-1 0.63% 9.211MiB / 3.826GiB
+scdr5i1d1128-traefik-1 0.01% 20.32MiB / 3.826GiB
+scdr5i1d1128-web-1 0.00% 8.523MiB / 3.826GiB
+2026-11-29T02:03:17Z
+scdr5i1d1128-auth-1-1 0.01% 30.42MiB / 3.826GiB
+scdr5i1d1128-auth-2-1 0.00% 31.6MiB / 3.826GiB
+scdr5i1d1128-chat-1-1 0.02% 46.23MiB / 3.826GiB
+scdr5i1d1128-chat-2-1 5.66% 42.9MiB / 3.826GiB
+scdr5i1d1128-postgres-1 0.06% 31.43MiB / 3.826GiB
+scdr5i1d1128-redis-1 0.74% 8.961MiB / 3.826GiB
+scdr5i1d1128-traefik-1 0.00% 20.33MiB / 3.826GiB
+scdr5i1d1128-web-1 0.00% 8.578MiB / 3.826GiB
+2026-11-29T02:03:20Z
+scdr5i1d1128-auth-1-1 0.18% 30.46MiB / 3.826GiB
+scdr5i1d1128-auth-2-1 0.00% 31.6MiB / 3.826GiB
+scdr5i1d1128-chat-1-1 0.24% 46.69MiB / 3.826GiB
+scdr5i1d1128-chat-2-1 0.00% 42.66MiB / 3.826GiB
+scdr5i1d1128-postgres-1 0.08% 31.43MiB / 3.826GiB
+scdr5i1d1128-redis-1 0.72% 9.211MiB / 3.826GiB
+scdr5i1d1128-traefik-1 0.22% 22.34MiB / 3.826GiB
+scdr5i1d1128-web-1 0.01% 8.605MiB / 3.826GiB
+2026-11-29T02:03:23Z
+scdr5i1d1128-auth-1-1 2.52% 21.39MiB / 3.826GiB
+scdr5i1d1128-auth-2-1 1.93% 23.62MiB / 3.826GiB
+scdr5i1d1128-chat-1-1 0.00% 46.69MiB / 3.826GiB
+scdr5i1d1128-chat-2-1 0.00% 42.73MiB / 3.826GiB
+scdr5i1d1128-postgres-1 0.06% 31.43MiB / 3.826GiB
+scdr5i1d1128-redis-1 0.77% 8.961MiB / 3.826GiB
+scdr5i1d1128-traefik-1 0.00% 22.33MiB / 3.826GiB
+scdr5i1d1128-web-1 0.00% 8.605MiB / 3.826GiB
+2026-11-29T02:03:26Z
+scdr5i1d1128-auth-1-1 0.00% 21.61MiB / 3.826GiB
+scdr5i1d1128-auth-2-1 0.00% 22.75MiB / 3.826GiB
+scdr5i1d1128-chat-1-1 5.00% 46.71MiB / 3.826GiB
+scdr5i1d1128-chat-2-1 0.04% 42.75MiB / 3.826GiB
+scdr5i1d1128-postgres-1 0.06% 31.43MiB / 3.826GiB
+scdr5i1d1128-redis-1 0.88% 9.215MiB / 3.826GiB
+scdr5i1d1128-traefik-1 0.00% 22.34MiB / 3.826GiB
+scdr5i1d1128-web-1 0.00% 8.605MiB / 3.826GiB
+2026-11-29T02:03:30Z
+scdr5i1d1128-auth-1-1 0.00% 21.61MiB / 3.826GiB
+scdr5i1d1128-auth-2-1 0.29% 22.86MiB / 3.826GiB
+scdr5i1d1128-chat-1-1 1.88% 48.02MiB / 3.826GiB
+scdr5i1d1128-chat-2-1 1.97% 43.98MiB / 3.826GiB
+scdr5i1d1128-postgres-1 1.81% 47.43MiB / 3.826GiB
+scdr5i1d1128-redis-1 0.67% 8.992MiB / 3.826GiB
+scdr5i1d1128-traefik-1 0.68% 22.46MiB / 3.826GiB
+scdr5i1d1128-web-1 0.00% 8.605MiB / 3.826GiB

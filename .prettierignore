@@ -1,0 +1,15 @@
+node_modules
+dist
+.git
+.env*
+secrets
+*.pem
+*.key
+*.log
+coverage
+test-results
+playwright-report
+docs/evidencias
+*.pdf
+*.md
+package-lock.json

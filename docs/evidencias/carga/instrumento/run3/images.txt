@@ -1,0 +1,6 @@
+scdr5i1c1128-chat-1 74531c25a364
+scdr5i1c1128-auth-1 ce3de6d8906e
+scdr5i1c1128-auth-2 630c669be832
+scdr5i1c1128-migrate 6051fb6f2a1d
+scdr5i1c1128-chat-2 eb7eb560a6de
+scdr5i1c1128-web 1c72e9b688ba

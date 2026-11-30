@@ -1,0 +1,131 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device" version="32.5.5">
+  <diagram name="PostgreSQL - tabelas de negocio" id="PostgreSQL - tabelas de negocio">
+    <mxGraphModel page="1" pageScale="1" pageWidth="1000" pageHeight="665" background="#FFFFFF" grid="1" gridSize="10">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" vertex="1" value="PostgreSQL · tabelas de negócio" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=24;fontStyle=1;">
+          <mxGeometry as="geometry" x="20" y="8" width="960" height="35" />
+        </mxCell>
+        <mxCell id="users" parent="1" vertex="1" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;">
+          <mxGeometry as="geometry" x="35" y="70" width="330" height="127" />
+        </mxCell>
+        <mxCell id="users-header" parent="1" vertex="1" value="auth.users" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;fillColor=#E5EEF5;strokeColor=#7A8A98;fontStyle=1;fontSize=19;">
+          <mxGeometry as="geometry" x="35" y="70" width="330" height="35" />
+        </mxCell>
+        <mxCell id="users-field-0" parent="1" vertex="1" value="PK  id: uuid" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;align=left;spacingLeft=3;">
+          <mxGeometry as="geometry" x="45" y="110" width="310" height="24" />
+        </mxCell>
+        <mxCell id="users-field-1" parent="1" vertex="1" value="UQ  username: varchar(32)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;align=left;spacingLeft=3;">
+          <mxGeometry as="geometry" x="45" y="135" width="310" height="24" />
+        </mxCell>
+        <mxCell id="users-field-2" parent="1" vertex="1" value="password_hash: text" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;align=left;spacingLeft=3;">
+          <mxGeometry as="geometry" x="45" y="160" width="310" height="24" />
+        </mxCell>
+        <mxCell id="conversations" parent="1" vertex="1" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;">
+          <mxGeometry as="geometry" x="565" y="70" width="400" height="227" />
+        </mxCell>
+        <mxCell id="conversations-header" parent="1" vertex="1" value="chat.conversations" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;fillColor=#E5EEF5;strokeColor=#7A8A98;fontStyle=1;fontSize=19;">
+          <mxGeometry as="geometry" x="565" y="70" width="400" height="35" />
+        </mxCell>
+        <mxCell id="conversations-field-0" parent="1" vertex="1" value="PK  id: uuid" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;align=left;spacingLeft=3;">
+          <mxGeometry as="geometry" x="575" y="110" width="380" height="24" />
+        </mxCell>
+        <mxCell id="conversations-field-1" parent="1" vertex="1" value="type: text (private / group)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;align=left;spacingLeft=3;">
+          <mxGeometry as="geometry" x="575" y="135" width="380" height="24" />
+        </mxCell>
+        <mxCell id="conversations-field-2" parent="1" vertex="1" value="name: text" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;align=left;spacingLeft=3;">
+          <mxGeometry as="geometry" x="575" y="160" width="380" height="24" />
+        </mxCell>
+        <mxCell id="conversations-field-3" parent="1" vertex="1" value="created_at: timestamptz" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;align=left;spacingLeft=3;">
+          <mxGeometry as="geometry" x="575" y="185" width="380" height="24" />
+        </mxCell>
+        <mxCell id="conversations-field-4" parent="1" vertex="1" value="next_position: bigint" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;align=left;spacingLeft=3;">
+          <mxGeometry as="geometry" x="575" y="210" width="380" height="24" />
+        </mxCell>
+        <mxCell id="conversations-field-5" parent="1" vertex="1" value="private_low: uuid" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;align=left;spacingLeft=3;">
+          <mxGeometry as="geometry" x="575" y="235" width="380" height="24" />
+        </mxCell>
+        <mxCell id="conversations-field-6" parent="1" vertex="1" value="private_high: uuid" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;align=left;spacingLeft=3;">
+          <mxGeometry as="geometry" x="575" y="260" width="380" height="24" />
+        </mxCell>
+        <mxCell id="members" parent="1" vertex="1" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;">
+          <mxGeometry as="geometry" x="35" y="370" width="365" height="102" />
+        </mxCell>
+        <mxCell id="members-header" parent="1" vertex="1" value="chat.conversation_members" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;fillColor=#E5EEF5;strokeColor=#7A8A98;fontStyle=1;fontSize=19;">
+          <mxGeometry as="geometry" x="35" y="370" width="365" height="35" />
+        </mxCell>
+        <mxCell id="members-field-0" parent="1" vertex="1" value="PK, FK  conversation_id: uuid" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;align=left;spacingLeft=3;">
+          <mxGeometry as="geometry" x="45" y="410" width="345" height="24" />
+        </mxCell>
+        <mxCell id="members-field-1" parent="1" vertex="1" value="PK  user_id: uuid" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;align=left;spacingLeft=3;">
+          <mxGeometry as="geometry" x="45" y="435" width="345" height="24" />
+        </mxCell>
+        <mxCell id="messages" parent="1" vertex="1" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;">
+          <mxGeometry as="geometry" x="565" y="355" width="400" height="227" />
+        </mxCell>
+        <mxCell id="messages-header" parent="1" vertex="1" value="chat.messages" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;fillColor=#E5EEF5;strokeColor=#7A8A98;fontStyle=1;fontSize=19;">
+          <mxGeometry as="geometry" x="565" y="355" width="400" height="35" />
+        </mxCell>
+        <mxCell id="messages-field-0" parent="1" vertex="1" value="PK  id: uuid" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;align=left;spacingLeft=3;">
+          <mxGeometry as="geometry" x="575" y="395" width="380" height="24" />
+        </mxCell>
+        <mxCell id="messages-field-1" parent="1" vertex="1" value="FK*  conversation_id: uuid" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;align=left;spacingLeft=3;">
+          <mxGeometry as="geometry" x="575" y="420" width="380" height="24" />
+        </mxCell>
+        <mxCell id="messages-field-2" parent="1" vertex="1" value="FK*  sender_id: uuid" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;align=left;spacingLeft=3;">
+          <mxGeometry as="geometry" x="575" y="445" width="380" height="24" />
+        </mxCell>
+        <mxCell id="messages-field-3" parent="1" vertex="1" value="client_message_id: uuid" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;align=left;spacingLeft=3;">
+          <mxGeometry as="geometry" x="575" y="470" width="380" height="24" />
+        </mxCell>
+        <mxCell id="messages-field-4" parent="1" vertex="1" value="content: text" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;align=left;spacingLeft=3;">
+          <mxGeometry as="geometry" x="575" y="495" width="380" height="24" />
+        </mxCell>
+        <mxCell id="messages-field-5" parent="1" vertex="1" value="position: bigint" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;align=left;spacingLeft=3;">
+          <mxGeometry as="geometry" x="575" y="520" width="380" height="24" />
+        </mxCell>
+        <mxCell id="messages-field-6" parent="1" vertex="1" value="created_at: timestamptz" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;align=left;spacingLeft=3;">
+          <mxGeometry as="geometry" x="575" y="545" width="380" height="24" />
+        </mxCell>
+        <mxCell id="members-conv" parent="1" edge="1" source="members" target="conversations" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeWidth=1.4;exitX=1;exitY=0.490196;exitDx=0;exitDy=0;entryX=0;entryY=0.237885;entryDx=0;entryDy=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="400" y="420" />
+            <mxPoint as="targetPoint" x="565" y="124" />
+            <Array as="points">
+              <mxPoint x="475" y="420" />
+              <mxPoint x="475" y="124" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="messages-member" parent="1" edge="1" source="messages" target="members" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeWidth=1.4;exitX=0;exitY=0.387665;exitDx=0;exitDy=0;entryX=1;entryY=0.784314;entryDx=0;entryDy=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="565" y="443" />
+            <mxPoint as="targetPoint" x="400" y="450" />
+            <Array as="points">
+              <mxPoint x="510" y="443" />
+              <mxPoint x="510" y="450" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="member-user-logical" parent="1" edge="1" source="members" target="users" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeWidth=1.4;dashed=1;exitX=0;exitY=0.735294;exitDx=0;exitDy=0;entryX=0;entryY=0.4251968503937008;entryDx=0;entryDy=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="35" y="445" />
+            <mxPoint as="targetPoint" x="35" y="124" />
+            <Array as="points">
+              <mxPoint x="15" y="445" />
+              <mxPoint x="15" y="124" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="logical" parent="1" vertex="1" value="user_id é resolvido pela API de Auth.&lt;br&gt;Tracejado: referência lógica,&lt;br&gt;sem chave estrangeira entre schemas." style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;">
+          <mxGeometry as="geometry" x="40" y="242" width="330" height="72" />
+        </mxCell>
+        <mxCell id="legend" parent="1" vertex="1" value="PK: chave primária · FK: chave estrangeira · UQ: único&lt;br&gt;FK*: (conversation_id, sender_id) referencia a participação na conversa." style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7A8A98;strokeWidth=1.2;fontFamily=Arial;fontSize=18;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontSize=17;">
+          <mxGeometry as="geometry" x="30" y="598" width="940" height="48" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

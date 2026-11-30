@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device" version="32.5.5">
+  <diagram name="Dados e propriedade" id="Dados e propriedade">
+    <mxGraphModel grid="1" gridSize="10" guides="1" page="1" pageScale="1" pageWidth="900" pageHeight="330" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="auth-frame" parent="1" vertex="1" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=1.4;fontFamily=Arial;fontSize=21;align=center;verticalAlign=middle;fillColor=none;strokeColor=#5A8A5A;strokeWidth=2;dashed=1;arcSize=10;">
+          <mxGeometry as="geometry" x="5" y="5" width="270" height="315" />
+        </mxCell>
+        <mxCell id="chat-frame" parent="1" vertex="1" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=1.4;fontFamily=Arial;fontSize=21;align=center;verticalAlign=middle;fillColor=none;strokeColor=#336699;strokeWidth=2;dashed=1;arcSize=10;">
+          <mxGeometry as="geometry" x="310" y="5" width="580" height="315" />
+        </mxCell>
+        <mxCell id="auth-label" parent="1" vertex="1" value="Identidade · Auth" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=1.4;fontFamily=Arial;fontSize=21;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontStyle=2;fontSize=20;">
+          <mxGeometry as="geometry" x="15" y="12" width="250" height="28" />
+        </mxCell>
+        <mxCell id="chat-label" parent="1" vertex="1" value="Conversas e mensagens · Chat" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=1.4;fontFamily=Arial;fontSize=21;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontStyle=2;fontSize=20;">
+          <mxGeometry as="geometry" x="320" y="12" width="560" height="28" />
+        </mxCell>
+        <mxCell id="users" parent="1" vertex="1" value="auth.users&lt;br&gt;id · username · hash" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=1.4;fontFamily=Arial;fontSize=21;align=center;verticalAlign=middle;fillColor=#F5F5F5;">
+          <mxGeometry as="geometry" x="25" y="65" width="230" height="65" />
+        </mxCell>
+        <mxCell id="conv" parent="1" vertex="1" value="chat.conversations&lt;br&gt;tipo · nome · próxima posição" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=1.4;fontFamily=Arial;fontSize=21;align=center;verticalAlign=middle;fontSize=19;">
+          <mxGeometry as="geometry" x="460" y="55" width="290" height="60" />
+        </mxCell>
+        <mxCell id="members" parent="1" vertex="1" value="chat.conversation_members&lt;br&gt;conversa + usuário (PK)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=1.4;fontFamily=Arial;fontSize=21;align=center;verticalAlign=middle;fontSize=19;">
+          <mxGeometry as="geometry" x="440" y="155" width="330" height="55" />
+        </mxCell>
+        <mxCell id="messages" parent="1" vertex="1" value="chat.messages&lt;br&gt;conteúdo · remetente · posição · horário · tentativa" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=1.4;fontFamily=Arial;fontSize=21;align=center;verticalAlign=middle;fillColor=#F5F5F5;fontSize=19;">
+          <mxGeometry as="geometry" x="335" y="250" width="530" height="53" />
+        </mxCell>
+        <mxCell id="conv-members" parent="1" edge="1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;fontFamily=Arial;fontSize=18;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" source="conv" target="members">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="605" y="115" />
+            <mxPoint as="targetPoint" x="605" y="155" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users-members" parent="1" edge="1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;fontFamily=Arial;fontSize=18;labelBackgroundColor=#FFFFFF;dashed=1;exitX=1;exitY=0.492308;exitDx=0;exitDy=0;entryX=0;entryY=0.490909;entryDx=0;entryDy=0;" source="users" target="members">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="255" y="97" />
+            <mxPoint as="targetPoint" x="440" y="182" />
+            <Array as="points">
+              <mxPoint x="345" y="97" />
+              <mxPoint x="345" y="182" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="logical-label" parent="1" vertex="1" value="referência lógica&lt;br&gt;via API" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=1.4;fontFamily=Arial;fontSize=21;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontStyle=2;fontSize=17;">
+          <mxGeometry as="geometry" x="325" y="211" width="165" height="34" />
+        </mxCell>
+        <mxCell id="members-messages" parent="1" edge="1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;fontFamily=Arial;fontSize=18;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.509434;entryY=0;entryDx=0;entryDy=0;" source="members" target="messages">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="605" y="210" />
+            <mxPoint as="targetPoint" x="605" y="250" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

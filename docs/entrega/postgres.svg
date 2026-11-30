@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="453.5433072000001" height="301.60629928800006" preserveAspectRatio="xMinYMin meet" viewBox="0 0 453 301" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="453.5433072000001" height="301.60629928800006"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-301)" style="clip-path: url(#clip)">
+		<g transform=" matrix(0.453543,0,0,0.453543,0,0)">
+			<rect x="0" y="0" width="1000.0" height="665.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="311.9609375" y="631.34" style="font-family: Diagram-Bold; font-size: 24.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,1262) scale(1,-1)">PostgreSQL · tabelas de negócio</text>
+			<rect x="35.0" y="468.0" width="330.0" height="127.0" rx="8" ry="8" style="stroke: rgb(47%,54%,59%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="35.0" y="560.0" width="330.0" height="35.0" rx="8" ry="8" style="stroke: rgb(47%,54%,59%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(89%,93%,96%); fill-rule: evenodd;"/>
+			<text x="151.957275390625" y="571.04" style="font-family: Diagram-Bold; font-size: 19.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,1142) scale(1,-1)">auth.users</text>
+			<text x="48.0" y="537.22" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,1074) scale(1,-1)">PK  id: uuid</text>
+			<text x="48.0" y="512.22" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,1024) scale(1,-1)">UQ  username: varchar(32)</text>
+			<text x="48.0" y="487.22" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,974) scale(1,-1)">password_hash: text</text>
+			<rect x="565.0" y="368.0" width="400.0" height="227.0" rx="8" ry="8" style="stroke: rgb(47%,54%,59%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="565.0" y="560.0" width="400.0" height="35.0" rx="8" ry="8" style="stroke: rgb(47%,54%,59%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(89%,93%,96%); fill-rule: evenodd;"/>
+			<text x="678.41455078125" y="571.04" style="font-family: Diagram-Bold; font-size: 19.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,1142) scale(1,-1)">chat.conversations</text>
+			<text x="578.0" y="537.22" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,1074) scale(1,-1)">PK  id: uuid</text>
+			<text x="578.0" y="512.22" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,1024) scale(1,-1)">type: text (private / group)</text>
+			<text x="578.0" y="487.22" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,974) scale(1,-1)">name: text</text>
+			<text x="578.0" y="462.22" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,924) scale(1,-1)">created_at: timestamptz</text>
+			<text x="578.0" y="437.22" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,874) scale(1,-1)">next_position: bigint</text>
+			<text x="578.0" y="412.22" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,824) scale(1,-1)">private_low: uuid</text>
+			<text x="578.0" y="387.22" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,774) scale(1,-1)">private_high: uuid</text>
+			<rect x="35.0" y="193.0" width="365.0" height="102.0" rx="8" ry="8" style="stroke: rgb(47%,54%,59%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="35.0" y="260.0" width="365.0" height="35.0" rx="8" ry="8" style="stroke: rgb(47%,54%,59%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(89%,93%,96%); fill-rule: evenodd;"/>
+			<text x="88.670166015625" y="271.04" style="font-family: Diagram-Bold; font-size: 19.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,542) scale(1,-1)">chat.conversation_members</text>
+			<text x="48.0" y="237.22" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,474) scale(1,-1)">PK, FK  conversation_id: uuid</text>
+			<text x="48.0" y="212.22" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,424) scale(1,-1)">PK  user_id: uuid</text>
+			<rect x="565.0" y="83.0" width="400.0" height="227.0" rx="8" ry="8" style="stroke: rgb(47%,54%,59%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="565.0" y="275.0" width="400.0" height="35.0" rx="8" ry="8" style="stroke: rgb(47%,54%,59%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(89%,93%,96%); fill-rule: evenodd;"/>
+			<text x="696.87646484375" y="286.04" style="font-family: Diagram-Bold; font-size: 19.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,572) scale(1,-1)">chat.messages</text>
+			<text x="578.0" y="252.22" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,504) scale(1,-1)">PK  id: uuid</text>
+			<text x="578.0" y="227.22" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,454) scale(1,-1)">FK*  conversation_id: uuid</text>
+			<text x="578.0" y="202.22" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,404) scale(1,-1)">FK*  sender_id: uuid</text>
+			<text x="578.0" y="177.22" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,354) scale(1,-1)">client_message_id: uuid</text>
+			<text x="578.0" y="152.22" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,304) scale(1,-1)">content: text</text>
+			<text x="578.0" y="127.22" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,254) scale(1,-1)">position: bigint</text>
+			<text x="578.0" y="102.22" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,204) scale(1,-1)">created_at: timestamptz</text>
+			<path d="M 400,245 L 475,245 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1.4;"/>
+			<path d="M 475,245 L 475,541 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1.4;"/>
+			<path d="M 475,541 L 565,541 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1.4;"/>
+			<polygon points="565 541, 555.0477 545.6853, 555.0477 536.3147" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.5; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+			<path d="M 565,222 L 510,222 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1.4;"/>
+			<path d="M 510,222 L 510,215 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1.4;"/>
+			<path d="M 510,215 L 400,215 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1.4;"/>
+			<polygon points="400 215, 409.9523 210.3147, 409.9523 219.6853" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.5; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+			<path d="M 35,220 L 15,220 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1.4; stroke-dasharray: 7, 5;"/>
+			<path d="M 15,220 L 15,541 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1.4; stroke-dasharray: 7, 5;"/>
+			<path d="M 15,541 L 35,541 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1.4; stroke-dasharray: 7, 5;"/>
+			<polygon points="35 541, 25.04773 545.6853, 25.04773 536.3147" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.5; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+			<text x="65.135986328125" y="401.96000000000004" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,803) scale(1,-1)">user_id é resolvido pela API de Auth.</text>
+			<text x="97.74975585937499" y="381.22" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,762) scale(1,-1)">Tracejado: referência lógica,</text>
+			<text x="58.541015625" y="360.48" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,720) scale(1,-1)">sem chave estrangeira entre schemas.</text>
+			<text x="292.14013671875" y="47.589999999999996" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,95) scale(1,-1)">PK: chave primária · FK: chave estrangeira · UQ: único</text>
+			<text x="227.381591796875" y="26.849999999999998" style="font-family: Diagram; font-size: 17.0px;fill: rgb(6%,6%,6%); stroke:none;" transform="translate(0,53) scale(1,-1)">FK*: (conversation_id, sender_id) referencia a participação na conversa.</text>
+		</g>
+	</g>
+</svg>

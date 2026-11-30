@@ -1,0 +1,305 @@
+
+> scd-chat@0.1.0 test:web-groups-compose
+> bash scripts/test-web-groups-compose.sh
+
+ Image scdr5web1128-web Building 
+ Image scdr5web1128-chat-1 Building 
+ Image scdr5web1128-auth-2 Building 
+ Image scdr5web1128-chat-2 Building 
+ Image scdr5web1128-migrate Building 
+ Image scdr5web1128-auth-1 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 3.38kB done
+#1 DONE 0.0s
+
+#2 [chat-1 internal] load build definition from Dockerfile
+#2 DONE 0.0s
+
+#2 [web internal] load build definition from Dockerfile
+#2 transferring dockerfile: 726B done
+#2 DONE 0.0s
+
+#3 [auth-2 internal] load metadata for docker.io/library/node:22.19.0-bookworm-slim
+#3 DONE 0.8s
+
+#4 [web internal] load .dockerignore
+#4 transferring context: 101B done
+#4 DONE 0.0s
+
+#5 [web build  1/11] FROM docker.io/library/node:22.19.0-bookworm-slim@sha256:4a4884e8a44826194dff92ba316264f392056cbe243dcc9fd3551e71cea02b90
+#5 resolve docker.io/library/node:22.19.0-bookworm-slim@sha256:4a4884e8a44826194dff92ba316264f392056cbe243dcc9fd3551e71cea02b90 done
+#5 DONE 0.0s
+
+#6 [web internal] load build context
+#6 transferring context: 70.55kB 0.0s done
+#6 DONE 0.0s
+
+#7 [web build  2/11] WORKDIR /app
+#7 CACHED
+
+#8 [web internal] load metadata for docker.io/library/nginx:1.28.0-alpine
+#8 DONE 0.9s
+
+#9 [auth-1 build  3/11] COPY package*.json ./
+#9 DONE 0.0s
+
+#10 [web web 1/3] FROM docker.io/library/nginx:1.28.0-alpine@sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284
+#10 resolve docker.io/library/nginx:1.28.0-alpine@sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284 0.0s done
+#10 DONE 0.0s
+
+#11 [auth-1 build  4/11] COPY apps/web/package.json apps/web/package.json
+#11 DONE 0.0s
+
+#12 [chat-1 build  5/11] COPY services/auth/package.json services/auth/package.json
+#12 DONE 0.0s
+
+#13 [auth-1 build  6/11] COPY services/chat/package.json services/chat/package.json
+#13 DONE 0.0s
+
+#14 [migrate build  7/11] COPY packages/contracts/package.json packages/contracts/package.json
+#14 DONE 0.0s
+
+#15 [web build  8/11] COPY packages/security/package.json packages/security/package.json
+#15 DONE 0.0s
+
+#16 [migrate build  9/11] RUN npm ci
+#16 2.359 
+#16 2.359 added 270 packages, and audited 276 packages in 2s
+#16 2.359 
+#16 2.359 68 packages are looking for funding
+#16 2.359   run `npm fund` for details
+#16 2.359 
+#16 2.359 found 0 vulnerabilities
+#16 2.360 npm notice
+#16 2.360 npm notice New major version of npm available! 10.9.3 -> 12.2.3
+#16 2.360 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#16 2.360 npm notice To update run: npm install -g npm@12.2.3
+#16 2.360 npm notice
+#16 DONE 2.5s
+
+#17 [auth-1 build 10/11] COPY . .
+#17 DONE 0.0s
+
+#18 [chat-1 build 11/11] RUN npm run build
+#18 0.120 
+#18 0.120 > scd-chat@0.1.0 build
+#18 0.120 > npm run build --workspaces --if-present
+#18 0.120 
+#18 0.162 
+#18 0.162 > @scd/web@0.1.0 build
+#18 0.162 > npm run build --workspace @scd/contracts && tsc --noEmit && vite build
+#18 0.162 
+#18 0.208 
+#18 0.208 > @scd/contracts@0.1.0 build
+#18 0.208 > tsc -p tsconfig.json
+#18 0.208 
+#18 1.328 vite v7.3.8 building client environment for production...
+#18 1.357 transforming...
+#18 1.704 ✓ 70 modules transformed.
+#18 1.774 rendering chunks...
+#18 1.783 computing gzip size...
+#18 1.787 dist/index.html                   0.40 kB │ gzip:  0.28 kB
+#18 1.788 dist/assets/index-O4b8wF6i.css    6.39 kB │ gzip:  2.07 kB
+#18 1.788 dist/assets/index-DMGdE6y3.js   256.70 kB │ gzip: 80.37 kB
+#18 1.788 ✓ built in 446ms
+#18 1.798 
+#18 1.798 > @scd/auth@0.1.0 build
+#18 1.798 > npm run build --workspace @scd/security && npm run build --workspace @scd/contracts && tsc -p tsconfig.json
+#18 1.798 
+#18 1.844 
+#18 1.844 > @scd/security@0.1.0 build
+#18 1.844 > tsc -p tsconfig.json
+#18 1.844 
+#18 2.286 
+#18 2.286 > @scd/contracts@0.1.0 build
+#18 2.286 > tsc -p tsconfig.json
+#18 2.286 
+#18 3.173 
+#18 3.173 > @scd/chat@0.1.0 build
+#18 3.173 > npm run build --workspace @scd/security && npm run build --workspace @scd/contracts && tsc -p tsconfig.json
+#18 3.173 
+#18 3.216 
+#18 3.216 > @scd/security@0.1.0 build
+#18 3.216 > tsc -p tsconfig.json
+#18 3.216 
+#18 3.622 
+#18 3.622 > @scd/contracts@0.1.0 build
+#18 3.622 > tsc -p tsconfig.json
+#18 3.622 
+#18 5.014 
+#18 5.014 > @scd/contracts@0.1.0 build
+#18 5.014 > tsc -p tsconfig.json
+#18 5.014 
+#18 5.380 
+#18 5.380 > @scd/security@0.1.0 build
+#18 5.380 > tsc -p tsconfig.json
+#18 5.380 
+#18 DONE 5.8s
+
+#19 [web web 2/3] COPY --from=build /app/apps/web/dist /usr/share/nginx/html
+#19 CACHED
+
+#20 [web web 3/3] COPY infra/nginx.conf /etc/nginx/conf.d/default.conf
+#20 CACHED
+
+#21 [web] exporting to image
+#21 exporting layers done
+#21 exporting manifest sha256:9cfbc685c000d195e49f1862499971029e4c842e8584166cfa2738dd35344ebb 0.0s done
+#21 exporting config sha256:7ef2e18a2b41cb3d051f5028dd00759d6024b17adc9fdbbe385d84b2cb986843 0.0s done
+#21 exporting attestation manifest sha256:c58514dad968f175eb4c056711d756eb11d5671cfc0a8c049f2f03689b87597d 0.0s done
+#21 exporting manifest list sha256:c093715e3cf008ce148778d32697230380233538dd378ff3c487a4eca92923af done
+#21 naming to docker.io/library/scdr5web1128-web:latest done
+#21 unpacking to docker.io/library/scdr5web1128-web:latest done
+#21 DONE 0.2s
+
+#22 [web] resolving provenance for metadata file
+#22 DONE 0.0s
+
+#23 [migrate] exporting to image
+#23 exporting layers 2.6s done
+#23 exporting manifest sha256:6dae55da353c42fc03f8f17af7ca2d3e9f8668844c9053b77e811c56f1752d67 0.0s done
+#23 exporting config sha256:d7e2104226b7eff5d630cbfdb21043ae2c3411e8f0513d5315207d3cd083c4c5 0.0s done
+#23 exporting attestation manifest sha256:88fd9e705a896f86bf8ec85c99dfb8b4f94d93847411f889ec7917169aee51b4 0.0s done
+#23 exporting manifest list sha256:b87c9a589db20c9a8512a9d596328492c4d6ce28985e99dd13537eca29400ae3
+#23 exporting manifest list sha256:b87c9a589db20c9a8512a9d596328492c4d6ce28985e99dd13537eca29400ae3 0.0s done
+#23 naming to docker.io/library/scdr5web1128-migrate:latest done
+#23 unpacking to docker.io/library/scdr5web1128-migrate:latest
+#23 unpacking to docker.io/library/scdr5web1128-migrate:latest 1.5s done
+#23 DONE 4.3s
+
+#24 [chat-1] exporting to image
+#24 exporting layers 2.6s done
+#24 exporting manifest sha256:53534db5e15384877a010a20aa08c69e8b638601ff50664bb23e6608be169c58 0.0s done
+#24 exporting config sha256:38677da143601c477f9ad6aadf6a708db34b93296f702786d91fbf265e0fbc6f 0.0s done
+#24 exporting attestation manifest sha256:d0baa051c34ed357be449451563278d7f8100ee4e7173caddbb0099990ab810c 0.0s done
+#24 exporting manifest list sha256:56d20be707cf701ebe49d345aee01e6db5897c317188bcae8adf155ac6cc65b0 0.0s done
+#24 naming to docker.io/library/scdr5web1128-chat-1:latest done
+#24 unpacking to docker.io/library/scdr5web1128-chat-1:latest 1.5s done
+#24 DONE 4.3s
+
+#25 [auth-1] exporting to image
+#25 exporting layers 2.6s done
+#25 exporting manifest sha256:a86ae250501148ae1c01f9ccf7d00134b983396c549c9cc6d5df2ca57441c3a5 0.0s done
+#25 exporting config sha256:718ed88abbe676cadd5c2299259e89f85145b247ade5034714895d5b34df6a51 0.0s done
+#25 exporting attestation manifest sha256:a9c30944365ecaa4702f32517eb3b704a4cb3def07581fa081467e5eb00d45ae 0.0s done
+#25 exporting manifest list sha256:294ee959eb9d78b7dd27a3b01657925c8515adfa04d02a180e679a7cc1caecf7 0.0s done
+#25 naming to docker.io/library/scdr5web1128-auth-1:latest done
+#25 unpacking to docker.io/library/scdr5web1128-auth-1:latest 1.5s done
+#25 DONE 4.3s
+
+#26 [auth-2] exporting to image
+#26 exporting layers 2.6s done
+#26 exporting manifest sha256:e2a8581964fb38927dbbbe6e15ace357d09e31fbe9544e0ce5ed4f2fffea92d8 0.0s done
+#26 exporting config sha256:7f86dd2b7be49792f7aeccf6fce0b526851df26151ba656cf71512e7063972e2 0.0s done
+#26 exporting attestation manifest sha256:525bb916532d8da7c8951c923379acd990695f2b12255a65eaa550c36a3d843d 0.0s done
+#26 exporting manifest list sha256:05bb857702c952d921815960286e5680ea43e0cc4ede120f4af453f8211059cd 0.0s done
+#26 naming to docker.io/library/scdr5web1128-auth-2:latest done
+#26 unpacking to docker.io/library/scdr5web1128-auth-2:latest 1.5s done
+#26 DONE 4.3s
+
+#27 [chat-2] exporting to image
+#27 exporting layers 2.6s done
+#27 exporting manifest sha256:ffbcc0bc97906f8e59e6e8fc563e920cfe4a18e82a8be92ea135912093276b61 0.0s done
+#27 exporting config sha256:7de59981db0262c9f506526dd533fff3d3fc0d185e7bfb6c0e1c11fdefab7769 0.0s done
+#27 exporting attestation manifest sha256:5fab9fa6533ee96cb80f48c83f01a20b50b7acc5130756ef847239bb3bbaa9e7 0.0s done
+#27 exporting manifest list sha256:eebbef555a8ce24ce6039e8efe35b1684b83b8505b6d71e2c4387a9de8d233a7 0.0s done
+#27 naming to docker.io/library/scdr5web1128-chat-2:latest done
+#27 unpacking to docker.io/library/scdr5web1128-chat-2:latest 1.5s done
+#27 DONE 4.3s
+
+#28 [migrate] resolving provenance for metadata file
+#28 ...
+
+#29 [auth-1] resolving provenance for metadata file
+#29 DONE 0.1s
+
+#28 [migrate] resolving provenance for metadata file
+#28 DONE 0.1s
+
+#30 [auth-2] resolving provenance for metadata file
+#30 DONE 0.1s
+
+#31 [chat-2] resolving provenance for metadata file
+#31 DONE 0.1s
+
+#32 [chat-1] resolving provenance for metadata file
+#32 DONE 0.0s
+ Image scdr5web1128-migrate Built 
+ Image scdr5web1128-auth-2 Built 
+ Image scdr5web1128-web Built 
+ Image scdr5web1128-auth-1 Built 
+ Image scdr5web1128-chat-1 Built 
+ Image scdr5web1128-chat-2 Built 
+ Network scdr5web1128_default Creating 
+ Network scdr5web1128_default Created 
+ Volume scdr5web1128_postgres-data Creating 
+ Volume scdr5web1128_postgres-data Created 
+ Container scdr5web1128-traefik-1 Creating 
+ Container scdr5web1128-web-1 Creating 
+ Container scdr5web1128-redis-1 Creating 
+ Container scdr5web1128-postgres-1 Creating 
+ Container scdr5web1128-web-1 Created 
+ Container scdr5web1128-traefik-1 Created 
+ Container scdr5web1128-postgres-1 Created 
+ Container scdr5web1128-migrate-1 Creating 
+ Container scdr5web1128-redis-1 Created 
+ Container scdr5web1128-migrate-1 Created 
+ Container scdr5web1128-auth-2-1 Creating 
+ Container scdr5web1128-chat-1-1 Creating 
+ Container scdr5web1128-chat-2-1 Creating 
+ Container scdr5web1128-auth-1-1 Creating 
+ Container scdr5web1128-auth-1-1 Created 
+ Container scdr5web1128-chat-2-1 Created 
+ Container scdr5web1128-chat-1-1 Created 
+ Container scdr5web1128-auth-2-1 Created 
+ Container scdr5web1128-postgres-1 Starting 
+ Container scdr5web1128-redis-1 Starting 
+ Container scdr5web1128-traefik-1 Starting 
+ Container scdr5web1128-web-1 Starting 
+ Container scdr5web1128-redis-1 Started 
+ Container scdr5web1128-traefik-1 Started 
+ Container scdr5web1128-postgres-1 Started 
+ Container scdr5web1128-postgres-1 Waiting 
+ Container scdr5web1128-web-1 Started 
+ Container scdr5web1128-postgres-1 Healthy 
+ Container scdr5web1128-migrate-1 Starting 
+ Container scdr5web1128-migrate-1 Started 
+ Container scdr5web1128-migrate-1 Waiting 
+ Container scdr5web1128-migrate-1 Waiting 
+ Container scdr5web1128-redis-1 Waiting 
+ Container scdr5web1128-migrate-1 Waiting 
+ Container scdr5web1128-redis-1 Waiting 
+ Container scdr5web1128-migrate-1 Waiting 
+ Container scdr5web1128-migrate-1 Exited 
+ Container scdr5web1128-migrate-1 Exited 
+ Container scdr5web1128-auth-1-1 Starting 
+ Container scdr5web1128-migrate-1 Exited 
+ Container scdr5web1128-auth-2-1 Starting 
+ Container scdr5web1128-redis-1 Healthy 
+ Container scdr5web1128-chat-2-1 Starting 
+ Container scdr5web1128-redis-1 Healthy 
+ Container scdr5web1128-migrate-1 Exited 
+ Container scdr5web1128-chat-1-1 Starting 
+ Container scdr5web1128-chat-1-1 Started 
+ Container scdr5web1128-chat-2-1 Started 
+ Container scdr5web1128-auth-1-1 Started 
+ Container scdr5web1128-auth-2-1 Started 
+ Container scdr5web1128-chat-1-1 Waiting 
+ Container scdr5web1128-chat-2-1 Waiting 
+ Container scdr5web1128-auth-2-1 Waiting 
+ Container scdr5web1128-postgres-1 Waiting 
+ Container scdr5web1128-migrate-1 Waiting 
+ Container scdr5web1128-traefik-1 Waiting 
+ Container scdr5web1128-redis-1 Waiting 
+ Container scdr5web1128-web-1 Waiting 
+ Container scdr5web1128-auth-1-1 Waiting 
+ Container scdr5web1128-postgres-1 Healthy 
+ Container scdr5web1128-migrate-1 Exited 
+ Container scdr5web1128-redis-1 Healthy 
+ Container scdr5web1128-traefik-1 Healthy 
+ Container scdr5web1128-web-1 Healthy 
+ Container scdr5web1128-auth-2-1 Healthy 
+ Container scdr5web1128-chat-2-1 Healthy 
+ Container scdr5web1128-chat-1-1 Healthy 
+ Container scdr5web1128-auth-1-1 Healthy 
+OK grupo UI, três remetentes, externo HTTP, restart planejado e histórico.

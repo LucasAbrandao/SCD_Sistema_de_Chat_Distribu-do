@@ -1,0 +1,206 @@
+{
+  "errors": 0,
+  "units": "Docker CPU percent; container memory bytes",
+  "global": {
+    "services": {
+      "scdr5i3v201-auth-1-1": {
+        "cpuPercent": {
+          "n": 52,
+          "mean": 0.470769230769231,
+          "max": 5.57
+        },
+        "memoryBytes": {
+          "n": 52,
+          "mean": 22713769.353846148,
+          "max": 23037214.72
+        }
+      },
+      "scdr5i3v201-auth-2-1": {
+        "cpuPercent": {
+          "n": 52,
+          "mean": 0.45038461538461544,
+          "max": 5.47
+        },
+        "memoryBytes": {
+          "n": 52,
+          "mean": 24198310.990769245,
+          "max": 24526192.64
+        }
+      },
+      "scdr5i3v201-chat-1-1": {
+        "cpuPercent": {
+          "n": 52,
+          "mean": 0.8280769230769229,
+          "max": 5.91
+        },
+        "memoryBytes": {
+          "n": 52,
+          "mean": 45911496.86153845,
+          "max": 47290777.6
+        }
+      },
+      "scdr5i3v201-postgres-1": {
+        "cpuPercent": {
+          "n": 52,
+          "mean": 0.6126923076923076,
+          "max": 3.32
+        },
+        "memoryBytes": {
+          "n": 52,
+          "mean": 38952178.60923074,
+          "max": 49796874.24
+        }
+      },
+      "scdr5i3v201-redis-1": {
+        "cpuPercent": {
+          "n": 52,
+          "mean": 0.8811538461538462,
+          "max": 1.99
+        },
+        "memoryBytes": {
+          "n": 52,
+          "mean": 9826165.366153834,
+          "max": 10120855.552
+        }
+      },
+      "scdr5i3v201-traefik-1": {
+        "cpuPercent": {
+          "n": 52,
+          "mean": 0.36730769230769245,
+          "max": 3.27
+        },
+        "memoryBytes": {
+          "n": 52,
+          "mean": 23640145.920000024,
+          "max": 25375539.2
+        }
+      },
+      "scdr5i3v201-web-1": {
+        "cpuPercent": {
+          "n": 52,
+          "mean": 0.07192307692307692,
+          "max": 0.9
+        },
+        "memoryBytes": {
+          "n": 52,
+          "mean": 8978069.03138462,
+          "max": 8982102.016
+        }
+      }
+    },
+    "total": {
+      "cpuPercent": {
+        "n": 26,
+        "mean": 3.6823076923076923,
+        "max": 18
+      },
+      "memoryBytes": {
+        "n": 26,
+        "mean": 174220136.1329231,
+        "max": 186334052.35200003
+      },
+      "incompleteSeconds": 0
+    }
+  },
+  "window": {
+    "services": {
+      "scdr5i3v201-auth-1-1": {
+        "cpuPercent": {
+          "n": 4,
+          "mean": 0.005,
+          "max": 0.02
+        },
+        "memoryBytes": {
+          "n": 4,
+          "mean": 22575841.28,
+          "max": 22575841.28
+        }
+      },
+      "scdr5i3v201-auth-2-1": {
+        "cpuPercent": {
+          "n": 4,
+          "mean": 0.0075,
+          "max": 0.03
+        },
+        "memoryBytes": {
+          "n": 4,
+          "mean": 24064819.2,
+          "max": 24064819.2
+        }
+      },
+      "scdr5i3v201-chat-1-1": {
+        "cpuPercent": {
+          "n": 4,
+          "mean": 2.3425,
+          "max": 3.54
+        },
+        "memoryBytes": {
+          "n": 4,
+          "mean": 45775585.28,
+          "max": 46609203.2
+        }
+      },
+      "scdr5i3v201-postgres-1": {
+        "cpuPercent": {
+          "n": 4,
+          "mean": 2.01,
+          "max": 3.32
+        },
+        "memoryBytes": {
+          "n": 4,
+          "mean": 44855459.84,
+          "max": 49545216
+        }
+      },
+      "scdr5i3v201-redis-1": {
+        "cpuPercent": {
+          "n": 4,
+          "mean": 0.5275,
+          "max": 0.75
+        },
+        "memoryBytes": {
+          "n": 4,
+          "mean": 9784524.8,
+          "max": 9793699.84
+        }
+      },
+      "scdr5i3v201-traefik-1": {
+        "cpuPercent": {
+          "n": 4,
+          "mean": 0.39,
+          "max": 0.64
+        },
+        "memoryBytes": {
+          "n": 4,
+          "mean": 23233822.72,
+          "max": 23257415.68
+        }
+      },
+      "scdr5i3v201-web-1": {
+        "cpuPercent": {
+          "n": 4,
+          "mean": 0,
+          "max": 0
+        },
+        "memoryBytes": {
+          "n": 4,
+          "mean": 8977907.712,
+          "max": 8977907.712
+        }
+      }
+    },
+    "total": {
+      "cpuPercent": {
+        "n": 3,
+        "mean": 4.403333333333333,
+        "max": 7.919999999999999
+      },
+      "memoryBytes": {
+        "n": 3,
+        "mean": 177608152.40533337,
+        "max": 184824102.91200003
+      },
+      "incompleteSeconds": 0
+    }
+  }
+}

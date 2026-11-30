@@ -1,0 +1,306 @@
+{
+  "schema": 1,
+  "parameters": {
+    "groupsCount": 2,
+    "users": 10,
+    "waves": 2,
+    "interval": 1000,
+    "duration": 2000,
+    "drain": 1500,
+    "negative": false
+  },
+  "errors": [],
+  "seed": "c118ea7c47fb49af",
+  "registrationFailures": 0,
+  "confirmedMissing": 0,
+  "windowStartUtc": "2026-11-29T02:12:39.329Z",
+  "windowEndUtc": "2026-11-29T02:12:41.329Z",
+  "loginAttempts": [
+    {
+      "user": 6,
+      "started": 121.929833,
+      "finished": 147.489,
+      "status": 200,
+      "instance": "3bc7b55ccb89"
+    },
+    {
+      "user": 0,
+      "started": 121.538541,
+      "finished": 147.876666,
+      "status": 200,
+      "instance": "b450c4807a3f"
+    },
+    {
+      "user": 8,
+      "started": 121.989291,
+      "finished": 148.765333,
+      "status": 200,
+      "instance": "3bc7b55ccb89"
+    },
+    {
+      "user": 4,
+      "started": 121.8715,
+      "finished": 156.813041,
+      "status": 200,
+      "instance": "b450c4807a3f"
+    },
+    {
+      "user": 2,
+      "started": 121.794,
+      "finished": 156.953875,
+      "status": 200,
+      "instance": "3bc7b55ccb89"
+    },
+    {
+      "user": 7,
+      "started": 121.957458,
+      "finished": 157.6945,
+      "status": 200,
+      "instance": "b450c4807a3f"
+    },
+    {
+      "user": 5,
+      "started": 121.90125,
+      "finished": 158.191416,
+      "status": 200,
+      "instance": "b450c4807a3f"
+    },
+    {
+      "user": 3,
+      "started": 121.836208,
+      "finished": 158.676583,
+      "status": 200,
+      "instance": "3bc7b55ccb89"
+    },
+    {
+      "user": 9,
+      "started": 122.016708,
+      "finished": 161.736541,
+      "status": 200,
+      "instance": "3bc7b55ccb89"
+    },
+    {
+      "user": 1,
+      "started": 121.735416,
+      "finished": 165.359583,
+      "status": 200,
+      "instance": "b450c4807a3f"
+    }
+  ],
+  "loginLatency": {
+    "n": 10,
+    "p50": 35.155958,
+    "p95": 43.62012499999999,
+    "p99": 43.62012499999999
+  },
+  "authInstances": {
+    "3bc7b55ccb89": 5,
+    "b450c4807a3f": 5
+  },
+  "scheduleDelay": {
+    "n": 20,
+    "p50": 2.181291999997484,
+    "p95": 3.1951669999980368,
+    "p99": 3.288083999999799
+  },
+  "push": {
+    "planned": 20,
+    "emitted": 20,
+    "ackOk": 20,
+    "ackTimeout": 0,
+    "lateAck": 0,
+    "errors": {},
+    "persisted": 0,
+    "expectedPairs": 100,
+    "ackWithinWindow": 20,
+    "pushWithinWindow": 100,
+    "expectedRecipientPairs": 80,
+    "expectedEchoes": 20,
+    "expectedPersistedPairs": 0,
+    "observedPairs": 100,
+    "observedRecipients": 80,
+    "observedEchoes": 20,
+    "missing": 0,
+    "missingPersisted": 0,
+    "onTime": 100,
+    "late": 0,
+    "rawEvents": 100,
+    "duplicates": 0,
+    "unknown": 0,
+    "unauthorized": 0,
+    "inconsistent": 0,
+    "historyDuplicates": 0,
+    "ackLatency": {
+      "n": 20,
+      "p50": 21.135041000001365,
+      "p95": 27.90666699999929,
+      "p99": 29.486000000000786
+    },
+    "deliveryLatency": {
+      "n": 80,
+      "p50": 21.50133300000016,
+      "p95": 28.164582999997947,
+      "p99": 29.661040999999386
+    },
+    "echoLatency": {
+      "n": 20,
+      "p50": 21.083416000001307,
+      "p95": 27.83745799999815,
+      "p99": 29.362333000000945
+    },
+    "lateDeliveryLatency": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    }
+  },
+  "audited": {
+    "planned": 20,
+    "emitted": 20,
+    "ackOk": 20,
+    "ackTimeout": 0,
+    "lateAck": 0,
+    "errors": {},
+    "persisted": 20,
+    "expectedPairs": 100,
+    "ackWithinWindow": 20,
+    "pushWithinWindow": 100,
+    "expectedRecipientPairs": 80,
+    "expectedEchoes": 20,
+    "expectedPersistedPairs": 100,
+    "observedPairs": 100,
+    "observedRecipients": 80,
+    "observedEchoes": 20,
+    "missing": 0,
+    "missingPersisted": 0,
+    "onTime": 100,
+    "late": 0,
+    "rawEvents": 100,
+    "duplicates": 0,
+    "unknown": 0,
+    "unauthorized": 0,
+    "inconsistent": 0,
+    "historyDuplicates": 0,
+    "ackLatency": {
+      "n": 20,
+      "p50": 21.135041000001365,
+      "p95": 27.90666699999929,
+      "p99": 29.486000000000786
+    },
+    "deliveryLatency": {
+      "n": 80,
+      "p50": 21.50133300000016,
+      "p95": 28.164582999997947,
+      "p99": 29.661040999999386
+    },
+    "echoLatency": {
+      "n": 20,
+      "p50": 21.083416000001307,
+      "p95": 27.83745799999815,
+      "p99": 29.362333000000945
+    },
+    "lateDeliveryLatency": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    }
+  },
+  "diagnostics": [
+    {
+      "elapsed": 28575.095916,
+      "instances": [
+        {
+          "instance": "28f2fcfad073",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a3c158b8a825",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    },
+    {
+      "elapsed": 29585.842,
+      "instances": [
+        {
+          "instance": "28f2fcfad073",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a3c158b8a825",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    },
+    {
+      "elapsed": 30585.666583,
+      "instances": [
+        {
+          "instance": "28f2fcfad073",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a3c158b8a825",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    },
+    {
+      "elapsed": 31586.98475,
+      "instances": [
+        {
+          "instance": "28f2fcfad073",
+          "current": 5,
+          "accepted": 5
+        },
+        {
+          "instance": "a3c158b8a825",
+          "current": 5,
+          "accepted": 5
+        }
+      ]
+    }
+  ],
+  "generatorResources": [
+    {
+      "elapsed": 29580.858875,
+      "rssBytes": 73482240,
+      "cpu": {
+        "user": 260938,
+        "system": 42575
+      }
+    },
+    {
+      "elapsed": 30581.0265,
+      "rssBytes": 73629696,
+      "cpu": {
+        "user": 271457,
+        "system": 44631
+      }
+    },
+    {
+      "elapsed": 31582.7575,
+      "rssBytes": 73580544,
+      "cpu": {
+        "user": 276691,
+        "system": 46144
+      }
+    }
+  ],
+  "eventLoopDelayMs": {
+    "max": 23.478271,
+    "p95": 21.102591
+  },
+  "disconnects": [],
+  "offeredPerSecond": 10,
+  "ackPerSecondDuringWindow": 10,
+  "pushPairsPerSecondDuringWindow": 50
+}

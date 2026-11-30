@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="453.5433072000001" height="226" preserveAspectRatio="xMinYMin meet" viewBox="0 0 453 226" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="453.5433072000001" height="226"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-226)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="453.5433072000001" height="226" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="8" y="209" style="font-family: Diagram-Bold; font-size: 12px;fill: rgb(18%,32%,42%); stroke:none;" transform="translate(0,418) scale(1,-1)">Confirmação das mensagens · p95 (ms)</text>
+			<text x="8" y="187" style="font-family: Diagram-Bold; font-size: 10px;fill: rgb(18%,32%,42%); stroke:none;" transform="translate(0,374) scale(1,-1)">CARGA MÍNIMA · mediana de três p95 por configuração</text>
+			<text x="8" y="94" style="font-family: Diagram-Bold; font-size: 10px;fill: rgb(18%,32%,42%); stroke:none;" transform="translate(0,188) scale(1,-1)">CARGA INTENSA · p95 de uma execução por configuração</text>
+			<text x="60.2021484375" y="160" style="font-family: Diagram; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,320) scale(1,-1)">1 réplica</text>
+			<rect x="110" y="157" width="199.82600000000002" height="13" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0; fill: rgb(65%,70%,74%); fill-rule: evenodd;"/>
+			<text x="319.826" y="160" style="font-family: Diagram-Bold; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,320) scale(1,-1)">64,46</text>
+			<text x="55.2021484375" y="129" style="font-family: Diagram; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,258) scale(1,-1)">2 réplicas</text>
+			<rect x="110" y="126" width="172.82500000000005" height="13" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0; fill: rgb(18%,32%,42%); fill-rule: evenodd;"/>
+			<text x="292.82500000000005" y="129" style="font-family: Diagram-Bold; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,258) scale(1,-1)">55,75</text>
+			<text x="60.2021484375" y="67" style="font-family: Diagram; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,134) scale(1,-1)">1 réplica</text>
+			<rect x="110" y="64" width="191.921" height="13" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0; fill: rgb(65%,70%,74%); fill-rule: evenodd;"/>
+			<text x="311.921" y="67" style="font-family: Diagram-Bold; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,134) scale(1,-1)">61,91</text>
+			<text x="55.2021484375" y="36" style="font-family: Diagram; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,72) scale(1,-1)">2 réplicas</text>
+			<rect x="110" y="33" width="167.02800000000002" height="13" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0; fill: rgb(18%,32%,42%); fill-rule: evenodd;"/>
+			<text x="287.028" y="36" style="font-family: Diagram-Bold; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,72) scale(1,-1)">53,88</text>
+		</g>
+	</g>
+</svg>

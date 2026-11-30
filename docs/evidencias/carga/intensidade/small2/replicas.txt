@@ -1,0 +1,4 @@
+ Container scdr5i3small2-chat-1-1 Running 
+ Container scdr5i3small2-auth-1-1 Running 
+ Container scdr5i3small2-chat-2-1 Running 
+ Container scdr5i3small2-auth-2-1 Running 

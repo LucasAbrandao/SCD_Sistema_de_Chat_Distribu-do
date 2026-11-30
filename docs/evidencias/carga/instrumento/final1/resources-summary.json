@@ -1,0 +1,102 @@
+{
+  "errors": 3,
+  "units": "Docker CPU percent; container memory bytes",
+  "services": {
+    "scdr5i1e1128-auth-2-1": {
+      "cpuPercent": {
+        "n": 6,
+        "mean": 0.2733333333333334,
+        "max": 0.91
+      },
+      "memoryBytes": {
+        "n": 6,
+        "mean": 26586644.48,
+        "max": 31509708.8
+      }
+    },
+    "scdr5i1e1128-auth-1-1": {
+      "cpuPercent": {
+        "n": 6,
+        "mean": 0.6483333333333333,
+        "max": 3.26
+      },
+      "memoryBytes": {
+        "n": 6,
+        "mean": 27385309.866666663,
+        "max": 32170311.68
+      }
+    },
+    "scdr5i1e1128-chat-1-1": {
+      "cpuPercent": {
+        "n": 6,
+        "mean": 0.19666666666666668,
+        "max": 0.61
+      },
+      "memoryBytes": {
+        "n": 6,
+        "mean": 49996103.68,
+        "max": 52261027.84
+      }
+    },
+    "scdr5i1e1128-postgres-1": {
+      "cpuPercent": {
+        "n": 6,
+        "mean": 0.45333333333333337,
+        "max": 1.52
+      },
+      "memoryBytes": {
+        "n": 6,
+        "mean": 33627832.32,
+        "max": 49744445.44
+      }
+    },
+    "scdr5i1e1128-redis-1": {
+      "cpuPercent": {
+        "n": 6,
+        "mean": 0.7116666666666666,
+        "max": 1.33
+      },
+      "memoryBytes": {
+        "n": 6,
+        "mean": 3989132.6293333336,
+        "max": 4165992.448
+      }
+    },
+    "scdr5i1e1128-traefik-1": {
+      "cpuPercent": {
+        "n": 6,
+        "mean": 1.0233333333333334,
+        "max": 4.13
+      },
+      "memoryBytes": {
+        "n": 6,
+        "mean": 21633870.50666667,
+        "max": 22502440.96
+      }
+    },
+    "scdr5i1e1128-web-1": {
+      "cpuPercent": {
+        "n": 6,
+        "mean": 0,
+        "max": 0
+      },
+      "memoryBytes": {
+        "n": 6,
+        "mean": 8960955.733333332,
+        "max": 8982102.016
+      }
+    }
+  },
+  "total": {
+    "cpuPercent": {
+      "n": 7,
+      "mean": 2.8342857142857136,
+      "max": 6.52
+    },
+    "memoryBytes": {
+      "n": 7,
+      "mean": 147582727.89942858,
+      "max": 183227121.66400003
+    }
+  }
+}
