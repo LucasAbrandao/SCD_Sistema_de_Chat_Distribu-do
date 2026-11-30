@@ -10,7 +10,7 @@ Chat com login, mensagens privadas, grupos e histórico persistente. Este README
 2. [Arquitetura](#arquitetura)
 3. [Executar localmente](#executar-localmente)
 4. [Demonstração passo a passo](#demonstração-passo-a-passo)
-5. [Teste de carga](#teste-de-carga)
+5. [Testes](#testes): [unitários](#testes-unitários), [integração](#testes-de-integração) e [carga](#teste-de-carga)
 6. [Documentação](#documentação)
 
 ## Tecnologias
@@ -236,7 +236,28 @@ Depois restaure:
 docker compose up -d --wait --wait-timeout 180 auth-2
 ```
 
-## Teste de carga
+## Testes
+
+### Testes unitários
+
+Verificam regras isoladas:
+
+- **Segurança:** validação de tokens JWT.
+- **Interface:** validação de grupos e tratamento de respostas atrasadas.
+- **Mensagens:** ordenação, deduplicação e reenvio.
+- **Gerador de carga:** contagens, percentis e controle dos envios.
+
+### Testes de integração
+
+Verificam os componentes trabalhando juntos:
+
+- **Acesso:** cadastro, login e permissões.
+- **Chat:** conversas privadas, grupos e histórico no banco.
+- **Consistência:** envios simultâneos e reenvios sem duplicação.
+- **Réplicas e falhas:** entrega entre instâncias, reconexão e recuperação do histórico.
+- **Navegador:** fluxos pela interface com Playwright.
+
+### Teste de carga
 
 - **Cenário:** 100 usuários simultâneos, em 20 grupos de cinco pessoas.
 - **Comparação:** uma e duas réplicas de Chat; dois minutos por execução.
